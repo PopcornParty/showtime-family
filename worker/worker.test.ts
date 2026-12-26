@@ -2,13 +2,41 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "./index";
 
-test("Worker health endpoint reports the Durable Objects runtime", async () => {
-  const response = await worker.fetch(new Request("https://showtime.example/health"), {} as never);
+const healthyEnv = {
+  ROOMS: {
+    idFromName: (name: string) => name,
+    get: () => ({ fetch: async (request: Request) => {
+      assert.equal(new URL(request.url).pathname, "/internal-health");
+      return Response.json({ ok: true, activeRooms: 0 });
+    } })
+  }
+} as never;
+
+test("Worker health endpoint verifies the Durable Object runtime", async () => {
+  const response = await worker.fetch(new Request("https://showtime.example/health"), healthyEnv);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
     ok: true,
     service: "showtime",
-    runtime: "cloudflare-durable-objects"
+    runtime: "cloudflare-durable-objects",
+    durableObject: "ready"
+  });
+});
+
+test("Worker health endpoint reports unavailable when the Durable Object cannot respond", async () => {
+  const unavailableEnv = {
+    ROOMS: {
+      idFromName: () => "showtime-global",
+      get: () => ({ fetch: async () => { throw new Error("unavailable"); } })
+    }
+  } as never;
+  const response = await worker.fetch(new Request("https://showtime.example/health"), unavailableEnv);
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), {
+    ok: false,
+    service: "showtime",
+    runtime: "cloudflare-durable-objects",
+    durableObject: "unavailable"
   });
 });
 
