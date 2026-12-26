@@ -75,6 +75,14 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
     catch { await delay(250); }
   }
   assert.equal(ready, true, "local Wrangler Worker should become healthy: " + output);
+  const health = await fetch(url + "/health");
+  assert.equal(health.status, 200, "health should confirm the Durable Object is reachable");
+  assert.deepEqual(await health.json(), {
+    ok: true,
+    service: "showtime",
+    runtime: "cloudflare-durable-objects",
+    durableObject: "ready"
+  });
 
   const host = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(host);
