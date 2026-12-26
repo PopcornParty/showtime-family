@@ -80,29 +80,42 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   sockets.push(host);
   const created = await send(host, "create-room", {}, 1);
   assert.equal(created.ok, true, "host should create a room");
-  const player = await openSocket(url.replace("http:", "ws:") + "/ws");
-  sockets.push(player);
-  const joined = await send(player, "join-room", { roomCode: created.roomCode, name: "Test Player" }, 2);
-  assert.equal(joined.ok, true, "player should join the Durable Object room");
+  const players: WebSocket[] = [];
+  for (let index = 0; index < 4; index += 1) {
+    const player = await openSocket(url.replace("http:", "ws:") + "/ws");
+    sockets.push(player);
+    players.push(player);
+    const joined = await send(player, "join-room", { roomCode: created.roomCode, name: "Test Player " + (index + 1) }, index + 2);
+    assert.equal(joined.ok, true, "each of four players should join the Durable Object room");
+  }
+  const fifth = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(fifth);
+  const rejected = await send(fifth, "join-room", { roomCode: created.roomCode, name: "Player Five" }, 6);
+  assert.equal(rejected.ok, false, "the Worker must reject a fifth player");
 
-  const questionPromise = waitForEvent(player, "state", (state) => state.phase === "question");
-  const started = await send(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "start" }, 3);
+  const questionPromise = waitForEvent(players[0], "state", (state) => state.phase === "question");
+  const started = await send(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "start" }, 7);
   assert.equal(started.ok, true);
   const questionState = await questionPromise;
   assert.ok(questionState.question?.options?.length, "first Big Quiz question should have choices");
   assert.equal(questionState.question.answer, undefined, "correct answer must remain private");
   assert.equal(questionState.correctAnswer, null);
 
-  const privateStatePromise = waitForEvent(host, "state", (state) => state.phase === "question" && state.answersReceived === 1);
-  const submitted = await send(player, "submit-answer", { roomCode: created.roomCode, value: questionState.question.options[0] }, 4);
-  assert.equal(submitted.ok, true);
+  const privateStatePromise = waitForEvent(host, "state", (state) => state.phase === "question" && state.answersReceived === 4);
+  for (let index = 0; index < players.length; index += 1) {
+    const submitted = await send(players[index], "submit-answer", {
+      roomCode: created.roomCode,
+      value: questionState.question.options[index % questionState.question.options.length]
+    }, 10 + index);
+    assert.equal(submitted.ok, true, "each player should be able to submit exactly one answer");
+  }
   const privateState = await privateStatePromise;
   assert.equal(privateState.revealedAnswers, null);
   assert.equal(privateState.correctAnswer, null);
 
-  const revealPromise = waitForEvent(player, "state", (state) => state.phase === "reveal");
-  const revealed = await send(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "reveal" }, 5);
+  const revealPromise = waitForEvent(players[0], "state", (state) => state.phase === "reveal");
+  const revealed = await send(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "reveal" }, 20);
   assert.equal(revealed.ok, true);
   const finalState = await revealPromise;
-  assert.ok(finalState.revealedAnswers?.length, "answer details should appear after reveal");
+  assert.equal(finalState.revealedAnswers?.length, 4, "all four answers should be revealed together");
 });
