@@ -8,6 +8,10 @@ The current build includes a responsive host display and phone controllers, a So
 
 GitHub Actions runs type-checking, unit tests, a four-player Socket.IO integration test, and a production build. SHOWTIME is not publicly hosted yet: the multiplayer server still needs a persistent Node host, and room state is currently in memory. See `docs/DEPLOYMENT.md` for the exact deployment requirements.
 
+## Privacy
+
+Answers stay in server memory during a round and are not written to application logs or a database. Other players receive only the answer count until reveal. See [the privacy notes](docs/PRIVACY.md) for the exact boundaries and limitations.
+
 ## Run locally
 
 ```bash
