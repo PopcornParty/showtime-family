@@ -67,7 +67,7 @@ test("the curated bank contains exactly the planned 123 questions", () => {
   for (const [roundId, expected] of Object.entries(expectedCounts)) {
     assert.equal(roundQuestions(roundId as keyof typeof expectedCounts).length, expected, `${roundId} should contain exactly ${expected} questions`);
   }
-  assert.equal(QUESTIONS.length, 126, "the complete Full Show bank should contain exactly 123 questions");
+  assert.equal(QUESTIONS.length, 126, "the complete Full Show bank should contain exactly 126 questions");
 });
 
 test("a shuffled Full Show includes each question once and never repeats one", () => {
