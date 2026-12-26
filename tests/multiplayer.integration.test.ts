@@ -8,6 +8,7 @@ import testCase from "node:test";
 type Ack = { ok: boolean; error?: string; roomCode?: string; token?: string; playerId?: string };
 type Snapshot = {
   phase: string;
+  questionIndex: number;
   answersReceived: number;
   question: { options?: string[]; answer?: unknown; explanation?: unknown } | null;
   correctAnswer: unknown;
@@ -175,5 +176,9 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   const scoresBeforeDuplicateReveal = revealed.players?.map((player) => player.score);
   const duplicateReveal = await emitAck<Ack>(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "reveal" });
   assert.equal(duplicateReveal.ok, true);
-  assert.deepEqual(revealed.players?.map((player) => player.score), scoresBeforeDuplicateReveal);
+  const nextQuestionPromise = waitForState(host, (state) => state.phase === "question" && state.questionIndex === 1);
+  const advanced = await emitAck<Ack>(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "next" });
+  assert.equal(advanced.ok, true);
+  const nextQuestion = await nextQuestionPromise;
+  assert.deepEqual(nextQuestion.players?.map((player) => player.score), scoresBeforeDuplicateReveal);
 });
