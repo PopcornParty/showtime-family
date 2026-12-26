@@ -88,7 +88,7 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   const replacementHost = await connect(url);
   sockets.push(replacementHost);
   const hostReconnectedState = waitForState(replacementHost, (state) => state.phase === "lobby" && state.players?.some((player) => player.id === created.playerId && player.connected) === true);
-  const answerLockResumed = await emitAck<Ack>(answerLockHost, "resume-host", { roomCode: created.roomCode, token: created.token });
+  const hostResumed = await emitAck<Ack>(replacementHost, "resume-host", { roomCode: created.roomCode, token: created.token });
   assert.equal(hostResumed.ok, true, "the host can reconnect using the host credential");
   host.disconnect();
   const stillConnectedHost = await hostReconnectedState;
@@ -175,18 +175,18 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   const hostAnswer = await emitAck<Ack>(host, "submit-answer", { roomCode: created.roomCode, value: submittedValue });
   assert.equal(hostAnswer.ok, true);
   host.disconnect();
-  let answerLockHost = await connect(url);
+  const answerLockHost = await connect(url);
   sockets.push(answerLockHost);
   const lockPromise = new Promise<void>((resolve, reject) => {
     const timeout = setTimeout(() => reject(new Error("host answer lock was not restored after reconnect")), 3000);
     answerLockHost.once("answer-locked", () => { clearTimeout(timeout); resolve(); });
   });
   const pausedStatePromise = waitForState(answerLockHost, (state) => state.phase === "question" && state.paused === true);
-  const hostResumed = await emitAck<Ack>(replacementHost, "resume-host", { roomCode: created.roomCode, token: created.token });
+  const answerLockResumed = await emitAck<Ack>(answerLockHost, "resume-host", { roomCode: created.roomCode, token: created.token });
   assert.equal(answerLockResumed.ok, true);
   await pausedStatePromise;
   await lockPromise;
-  host = replacementHost;
+  host = answerLockHost;
   const resumedQuestion = await emitAck<Ack>(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "resume" });
   assert.equal(resumedQuestion.ok, true, "the host can resume the paused question after reconnect");
 
