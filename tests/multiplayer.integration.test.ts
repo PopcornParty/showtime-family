@@ -88,13 +88,13 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   const replacementHost = await connect(url);
   sockets.push(replacementHost);
   const hostReconnectedState = waitForState(replacementHost, (state) => state.phase === "lobby" && state.players?.some((player) => player.id === created.playerId && player.connected) === true);
-  const hostResumed = await emitAck<Ack>(replacementHost, "resume-host", { roomCode: created.roomCode, token: created.token });
+  const hostResumed = await emitAck<Ack>(answerLockHost, "resume-host", { roomCode: created.roomCode, token: created.token });
   assert.equal(hostResumed.ok, true, "the host can reconnect using the host credential");
   host.disconnect();
   const stillConnectedHost = await hostReconnectedState;
   await delay(100);
   assert.equal(stillConnectedHost.players?.find((player) => player.id === created.playerId)?.connected, true, "closing the old host socket must not disconnect the replacement host player");
-  host = replacementHost;
+  host = answerLockHost;
 
   const players: Socket[] = [];
   const playerSessions: { playerId: string; token: string }[] = [];
@@ -175,13 +175,13 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   const hostAnswer = await emitAck<Ack>(host, "submit-answer", { roomCode: created.roomCode, value: submittedValue });
   assert.equal(hostAnswer.ok, true);
   host.disconnect();
-  let replacementHost = await connect(url);
-  sockets.push(replacementHost);
+  let answerLockHost = await connect(url);
+  sockets.push(answerLockHost);
   const lockPromise = new Promise<void>((resolve, reject) => {
     const timeout = setTimeout(() => reject(new Error("host answer lock was not restored after reconnect")), 3000);
-    replacementHost.once("answer-locked", () => { clearTimeout(timeout); resolve(); });
+    answerLockHost.once("answer-locked", () => { clearTimeout(timeout); resolve(); });
   });
-  const pausedStatePromise = waitForState(replacementHost, (state) => state.phase === "question" && state.paused === true);
+  const pausedStatePromise = waitForState(answerLockHost, (state) => state.phase === "question" && state.paused === true);
   const hostResumed = await emitAck<Ack>(replacementHost, "resume-host", { roomCode: created.roomCode, token: created.token });
   assert.equal(hostResumed.ok, true);
   await pausedStatePromise;
