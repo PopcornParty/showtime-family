@@ -29,3 +29,5 @@ interface WebSocket {
   serializeAttachment(value: unknown): void;
   deserializeAttachment(): unknown;
 }
+
+interface ResponseInit { webSocket?: WebSocket; }
