@@ -4,7 +4,9 @@ A family game-show experience with one shared TV/PC host display and four privat
 
 ## Status
 
-The first implementation milestone establishes the complete responsive app shell, host lobby, phone joining flow, and a local playable show engine. The production multiplayer server is a separate deployment target and is documented in `docs/ARCHITECTURE.md`.
+The current build includes a responsive host display and phone controllers, a Socket.IO multiplayer server, all six round types, 93 curated questions, Full and Quick Show modes, shuffled question sets, reconnect credentials, server-side scoring, and poll vote breakdowns.
+
+GitHub Actions runs type-checking, unit tests, a four-player Socket.IO integration test, and a production build. SHOWTIME is not publicly hosted yet: the multiplayer server still needs a persistent Node host, and room state is currently in memory. See `docs/DEPLOYMENT.md` for the exact deployment requirements.
 
 ## Run locally
 
