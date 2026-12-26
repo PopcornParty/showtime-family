@@ -197,17 +197,24 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   });
   assert.equal(deniedHostAction.ok, false);
 
+  // A disconnected player who has not answered must not block the connected players.
+  const disconnectedPlayerId = playerSessions[2].playerId;
+  const disconnectedPlayerState = waitForState(host, (state) =>
+    state.phase === "question" && state.players?.some((player) => player.id === disconnectedPlayerId && !player.connected) === true
+  );
+  players[2].disconnect();
+  await disconnectedPlayerState;
   const revealPromise = waitForState(host, (state) => state.phase === "reveal");
-  for (let index = 1; index < players.length; index += 1) {
-    const answer = questionState.question!.options![index % questionState.question!.options!.length];
-    const result = await emitAck<Ack>(players[index], "submit-answer", {
-      roomCode: created.roomCode,
-      value: answer
-    });
-    assert.equal(result.ok, true);
-  }
+  const finalConnectedAnswer = await emitAck<Ack>(players[1], "submit-answer", {
+    roomCode: created.roomCode,
+    value: questionState.question!.options![1 % questionState.question!.options!.length]
+  });
+  assert.equal(finalConnectedAnswer.ok, true);
   const revealed = await revealPromise;
+  assert.equal(revealed.revealedAnswers?.length, 3, "only the three connected players should be revealed");
   assert.ok(revealed.revealedAnswers);
+  assert.ok(revealed.players?.filter((player) => player.connected).every((player) => player.score > 0), "connected players should receive server-calculated points");
+  assert.equal(revealed.players?.find((player) => player.id === disconnectedPlayerId)?.score, 0, "the disconnected unanswered player should receive no points");
   assert.notEqual(revealed.correctAnswer, null);
   assert.equal(serverOutput.includes(JSON.stringify({ roomCode: created.roomCode, value: submittedValue })), false, "server logs must never contain a submitted answer payload");
   const scoresBeforeDuplicateReveal = revealed.players?.map((player) => player.score);
