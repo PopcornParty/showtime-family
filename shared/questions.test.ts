@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { QUESTIONS, ROUNDS, roundQuestions } from "./questions";
+import { shuffleWith } from "./shuffle";
 
 test("the show contains all six unique rounds", () => {
   assert.equal(ROUNDS.length, 6);
@@ -67,4 +68,14 @@ test("the curated bank contains exactly the planned 123 questions", () => {
     assert.equal(roundQuestions(roundId as keyof typeof expectedCounts).length, expected, `${roundId} should contain exactly ${expected} questions`);
   }
   assert.equal(QUESTIONS.length, 123, "the complete Full Show bank should contain exactly 123 questions");
+});
+
+test("a shuffled Full Show includes each question once and never repeats one", () => {
+  for (const round of ROUNDS) {
+    const original = roundQuestions(round.id);
+    const selected = shuffleWith(original, (max) => max - 1);
+    assert.equal(selected.length, original.length, `${round.id} must keep every question`);
+    assert.equal(new Set(selected.map((question) => question.id)).size, selected.length, `${round.id} must not repeat a question`);
+    assert.deepEqual([...selected.map((question) => question.id)].sort(), [...original.map((question) => question.id)].sort());
+  }
 });
