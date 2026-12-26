@@ -64,7 +64,9 @@ class WorkerSocket {
       } catch { /* Ignore malformed server messages. */ }
     });
     ws.addEventListener("close", () => {
+      const wasConnected = this.connected;
       this.connected = false;
+      if (wasConnected) this.dispatch("disconnect");
       if (this.closed || this.retryTimer) return;
       this.retryTimer = setTimeout(() => {
         this.retryTimer = null;
