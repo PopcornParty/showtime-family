@@ -119,8 +119,10 @@ export class ShowtimeHub {
       const room = this.rooms.get(roomCode);
       if (!this.allow(attachment.ip || attachment.socketId, "resume-host", 20, 60000)) return ack({ ok: false, error: "Too many reconnect attempts. Try again shortly." });
       if (!room || room.tokenHash !== await hash(String(payload.token || ""))) return ack({ ok: false, error: "Host session expired." });
+      const previousSocketId = room.hostSocketId;
       room.hostSocketId = attachment.socketId;
       ws.serializeAttachment({ ...attachment, roomCode, playerId: null });
+      this.closePreviousSocket(roomCode, previousSocketId, null);
       this.broadcastEvent(roomCode, "host-reconnected", null);
       ack({ ok: true }); this.broadcast(room); await this.touch(room); return;
     }
@@ -132,8 +134,10 @@ export class ShowtimeHub {
       const player = room?.players.find((p) => p.id === playerId);
       if (!this.allow(attachment.ip || attachment.socketId, "resume-player", 20, 60000)) return ack({ ok: false, error: "Too many reconnect attempts. Try again shortly." });
       if (!room || !player || room.playerTokens[playerId] !== await hash(String(payload.token || ""))) return ack({ ok: false, error: "Player session expired." });
+      const previousSocketId = room.playerSockets[playerId];
       room.playerSockets[playerId] = attachment.socketId; player.connected = true;
       ws.serializeAttachment({ ...attachment, roomCode, playerId });
+      this.closePreviousSocket(roomCode, previousSocketId, playerId);
       ack({ ok: true }); this.broadcast(room); if (room.answers.some((answer) => answer.playerId === playerId)) emit("answer-locked", { playerId }); await this.touch(room); return;
     }
 
@@ -240,6 +244,16 @@ export class ShowtimeHub {
       this.broadcastEvent(room.code, "host-disconnected", null); this.broadcast(room);
     }
     await this.touch(room);
+  }
+
+  private closePreviousSocket(roomCode: string, previousSocketId: string | undefined, playerId: string | null) {
+    if (!previousSocketId) return;
+    for (const socket of this.state.getWebSockets()) {
+      const attachment = (socket.deserializeAttachment() || {}) as { socketId?: string; roomCode?: string | null; playerId?: string | null };
+      if (attachment.roomCode === roomCode && attachment.socketId === previousSocketId && attachment.playerId === playerId && socket.readyState === WebSocket.OPEN) {
+        try { socket.close(4001, "Session resumed on another connection"); } catch {}
+      }
+    }
   }
 
   private allow(key: string, event: string, limit: number, windowMs: number): boolean {
