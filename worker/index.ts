@@ -1,4 +1,5 @@
 import { ROUNDS, roundQuestions } from "../shared/questions";
+import { allConnectedPlayersAnswered } from "../shared/answers";
 import type { GameState, Player, Question } from "../shared/types";
 import { closestWinsPoints, summarizePoll } from "../shared/scoring";
 import { shuffleWith } from "../shared/shuffle";
@@ -217,8 +218,7 @@ export class ShowtimeHub {
       ack({ ok: true }); this.broadcast(room);
       // A disconnected player must not hold the round open indefinitely.
       // Their existing locked answer is still retained if they answered before disconnecting.
-      const connectedPlayers = room.players.filter((candidate) => candidate.connected);
-      if (connectedPlayers.every((candidate) => room.answers.some((answer) => answer.playerId === candidate.id))) this.reveal(room);
+      if (allConnectedPlayersAnswered(room.players, room.answers)) this.reveal(room);
       await this.touch(room); return;
     }
     ack({ ok: false, error: "Unknown event." });
