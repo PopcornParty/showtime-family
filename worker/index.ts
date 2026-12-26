@@ -258,6 +258,11 @@ export class ShowtimeHub {
         room.paused = true; room.deadline = null; room.nextClueAt = null;
       }
       this.broadcastEvent(room.code, "host-disconnected", null); this.broadcast(room);
+    } else if (a.playerId && room.phase === "question" && !room.paused) {
+      const connectedPlayers = room.players.filter((player) => player.connected);
+      if (connectedPlayers.length > 0 && connectedPlayers.every((player) => room.answers.some((answer) => answer.playerId === player.id))) {
+        this.reveal(room);
+      }
     }
     await this.touch(room);
   }
