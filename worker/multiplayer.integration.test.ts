@@ -33,11 +33,11 @@ function send(socket: WebSocket, event: string, payload: unknown, id: number): P
   });
 }
 
-function waitForEvent(socket: WebSocket, event: string, predicate: (data: any) => boolean): Promise<any> {
+function waitForEvent(socket: WebSocket, event: string, predicate: (data: any) => boolean, label = event): Promise<any> {
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => {
       socket.removeEventListener("message", onMessage);
-      reject(new Error("Timed out waiting for Worker event: " + event));
+      reject(new Error("Timed out waiting for Worker event: " + label));
     }, 10000);
     const onMessage = (raw: MessageEvent) => {
       const message = JSON.parse(String(raw.data)) as WireMessage;
@@ -104,7 +104,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const rateLimited = await send(fifth, "join-room", { roomCode: invalidCode, name: "Invalid" }, 40);
   assert.match(rateLimited.error || "", /too many join attempts/i, "unknown room codes must still be rate limited");
 
-  const questionPromise = waitForEvent(players[0], "state", (state) => state.phase === "question");
+  const questionPromise = waitForEvent(players[0], "state", (state) => state.phase === "question", "initial question");
   const started = await send(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "start" }, 7);
   assert.equal(started.ok, true);
   const questionState = await questionPromise;
@@ -119,13 +119,13 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const resumedHost = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(resumedHost);
   const hostResumedEvent = waitForEvent(players[0], "host-reconnected", () => true);
-  const hostStatePromise = waitForEvent(resumedHost, "state", (state) => state.phase === "question" && state.paused);
+  const hostStatePromise = waitForEvent(resumedHost, "state", (state) => state.phase === "question" && state.paused, "paused state after host reconnect");
   const hostResume = await send(resumedHost, "resume-host", { roomCode: created.roomCode, token: created.token }, 50);
   assert.equal(hostResume.ok, true, "host should resume using its session token");
   await hostResumedEvent;
   const hostState = await hostStatePromise;
   assert.equal(hostState.paused, true, "host reconnect must preserve the paused question");
-  const unpausedState = waitForEvent(players[0], "state", (state) => state.phase === "question" && !state.paused);
+  const unpausedState = waitForEvent(players[0], "state", (state) => state.phase === "question" && !state.paused, "resumed question after host reconnect");
   const resumed = await send(resumedHost, "host-action", { roomCode: created.roomCode, token: created.token, action: "resume" }, 51);
   assert.equal(resumed.ok, true);
   await unpausedState;
@@ -136,7 +136,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   await delay(150);
   const resumedPlayer = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(resumedPlayer);
-  const playerReconnectedPromise = waitForEvent(resumedHost, "state", (state) => state.players.some((p: any) => p.id === playerSessions[0].playerId && p.connected));
+  const playerReconnectedPromise = waitForEvent(resumedHost, "state", (state) => state.players.some((p: any) => p.id === playerSessions[0].playerId && p.connected), "player reconnected state");
   const playerResume = await send(resumedPlayer, "resume-player", {
     roomCode: created.roomCode,
     playerId: playerSessions[0].playerId,
@@ -147,7 +147,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const playerReconnected = await playerReconnectedPromise;
   assert.ok(playerReconnected.players.find((p: any) => p.id === playerSessions[0].playerId), "reconnected player should retain the same player ID");
 
-  const privateStatePromise = waitForEvent(host, "state", (state) => state.phase === "question" && state.answersReceived === 1);
+  const privateStatePromise = waitForEvent(host, "state", (state) => state.phase === "question" && state.answersReceived === 1, "private first-answer state");
   const firstAnswer = await send(players[0], "submit-answer", {
     roomCode: created.roomCode,
     value: questionState.question.options[0]
@@ -157,7 +157,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.equal(privateState.revealedAnswers, null);
   assert.equal(privateState.correctAnswer, null);
 
-  const revealPromise = waitForEvent(players[0], "state", (state) => state.phase === "reveal");
+  const revealPromise = waitForEvent(players[0], "state", (state) => state.phase === "reveal", "final reveal state");
   for (let index = 1; index < players.length; index += 1) {
     const submitted = await send(players[index], "submit-answer", {
       roomCode: created.roomCode,
