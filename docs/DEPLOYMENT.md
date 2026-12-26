@@ -34,6 +34,6 @@ In the Cloudflare Git-connected Worker build settings use:
 
 Do not create the `ROOMS` binding manually in the dashboard. The binding, `ShowtimeHub` class and first Durable Object migration are declared in `wrangler.toml`; Wrangler applies them during deployment. Keep the Worker name aligned with the `name` field in that file (`showtime-family`).
 
-The browser uses `/ws` on the same origin for its WebSocket connection. The `/health` endpoint provides a basic runtime check. The existing Express/Socket.IO server remains available for local development; Cloudflare production uses the Worker implementation.
+The browser uses `/ws` on the same origin for its WebSocket connection. The `/health` endpoint performs a readiness check against the `ShowtimeHub` Durable Object and returns HTTP 503 if the Durable Object cannot respond; a successful response confirms the Worker can reach its realtime coordinator. The existing Express/Socket.IO server remains available for local development; Cloudflare production uses the Worker implementation.
 
 The Durable Object stores room snapshots in its persistent storage and schedules question deadlines, mystery clues and room expiry with alarms. A single named Durable Object coordinates all rooms in this initial deployment. This is a practical first deployment architecture; it should be load-tested before large public use.
