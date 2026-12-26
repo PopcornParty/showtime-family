@@ -77,8 +77,9 @@ class WorkerSocket {
 }
 
 export function createRealtimeClient(): any {
-  if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
-    return io("http://localhost:4000", { reconnection: true });
+  if (import.meta.env.DEV) {
+    const protocol = location.protocol === "https:" ? "https:" : "http:";
+    return io(`${protocol}//${location.hostname}:4000`, { reconnection: true });
   }
   return new WorkerSocket();
 }
