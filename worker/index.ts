@@ -148,7 +148,7 @@ export class ShowtimeHub {
       ack({ ok: true }); this.broadcast(room); if (room.answers.some((answer) => answer.playerId === playerId)) emit("answer-locked", { playerId }); await this.touch(room); return;
     }
 
-    if (message.event === "join-room" && !this.allow(attachment.ip || attachment.socketId, "join-room", 12, 60000)) return ack({ ok: false, error: "Too many join attempts. Try again shortly." });
+    if (message.event === "join-room" && !this.allow(attachment.ip || attachment.socketId, "join-room", 8, 60000)) return ack({ ok: false, error: "Too many join attempts. Try again shortly." });
     if (message.event === "submit-answer" && !this.allow(attachment.ip || attachment.socketId, "submit-answer", 10, 60000)) return ack({ ok: false, error: "Too many answer attempts. Try again shortly." });
     const roomCode = String(payload.roomCode || "").toUpperCase();
     const room = this.rooms.get(roomCode);
