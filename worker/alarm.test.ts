@@ -171,6 +171,34 @@ test("a stale host socket close cannot pause a game after host reconnection", as
   assert.equal(game.hostSocketId, "new-host-socket");
 });
 
+
+test("remaining players trigger automatic reveal when an unanswered player disconnects", async () => {
+  const { hub } = makeHub();
+  const game = room({
+    hostSocketId: "host-socket",
+    hostPlayerId: "p1",
+    players: [
+      { id: "p1", name: "Host", color: "#fff", score: 0, connected: true },
+      { id: "p2", name: "Leaving player", color: "#fff", score: 0, connected: true }
+    ],
+    playerSockets: { p1: "host-socket", p2: "leaving-socket" },
+    answers: [{ playerId: "p1", value: "A" }],
+    deadline: Date.now() + 30000,
+    phase: "question"
+  });
+  (hub as any).rooms.set("ABCDE", game);
+  const leavingSocket = {
+    deserializeAttachment: () => ({ socketId: "leaving-socket", roomCode: "ABCDE", playerId: "p2" })
+  } as unknown as WebSocket;
+
+  await hub.webSocketClose(leavingSocket);
+
+  assert.equal(game.players[1].connected, false);
+  assert.equal(game.phase, "reveal", "the only remaining connected player has already answered");
+  assert.equal(game.revealed?.length, 1);
+  assert.equal(game.players[0].score, 100);
+});
+
 test("closest wins reveal ranks by distance and shares tied places", () => {
   const { hub } = makeHub();
   const game = room({
