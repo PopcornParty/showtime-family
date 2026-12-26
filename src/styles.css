@@ -185,3 +185,34 @@ footer{margin-top:auto}
 @keyframes splash-in{from{opacity:0}to{opacity:1}}
 @keyframes splash-content{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.round-splash,.round-splash-inner{animation:none}}
+
+
+/* Distinct visual identities for all six rounds */
+.stage.live{--round-accent:#f3b94f;--round-glow:#f3b94f18;border-color:color-mix(in srgb,var(--round-accent) 34%,#ffffff18);background:radial-gradient(ellipse at 50% 0%,var(--round-glow),transparent 58%),linear-gradient(145deg,#211f28,#17161d)}
+.stage.live.round-big-quiz{--round-accent:#f3b94f;--round-glow:#f3b94f24}
+.stage.live.round-closest-wins{--round-accent:#72d3c0;--round-glow:#42bda51c}
+.stage.live.round-higher-lower{--round-accent:#8db8ff;--round-glow:#5c91e51f}
+.stage.live.round-prediction-room{--round-accent:#c49aff;--round-glow:#a477e51f}
+.stage.live.round-mystery-box{--round-accent:#ff9d70;--round-glow:#e77c501f}
+.stage.live.round-final-showdown{--round-accent:#ffcf69;--round-glow:#ffb52b2b}
+.stage.live:not(.finale)>label,.stage.live .category{color:var(--round-accent)}
+.stage.live:not(.finale)>label{padding:8px 12px;border:1px solid color-mix(in srgb,var(--round-accent) 40%,transparent);border-radius:30px;background:color-mix(in srgb,var(--round-accent) 9%,transparent)}
+.stage.live .progress{color:var(--round-accent)}
+.stage.live .choices>div{border-color:color-mix(in srgb,var(--round-accent) 22%,#ffffff18)}
+.stage.live .choices>div>i{color:var(--round-accent);background:color-mix(in srgb,var(--round-accent) 12%,transparent)}
+.stage.live .clue{border-left:2px solid var(--round-accent);background:color-mix(in srgb,var(--round-accent) 7%,transparent)}
+.stage.live .controls .timer b{color:var(--round-accent)}
+.question{--round-accent:#f3b94f;--round-soft:#f3b94f14}
+.question.round-closest-wins{--round-accent:#72d3c0;--round-soft:#42bda51a}
+.question.round-higher-lower{--round-accent:#8db8ff;--round-soft:#5c91e51a}
+.question.round-prediction-room{--round-accent:#c49aff;--round-soft:#a477e51a}
+.question.round-mystery-box{--round-accent:#ff9d70;--round-soft:#e77c501a}
+.question.round-final-showdown{--round-accent:#ffcf69;--round-soft:#ffb52b20}
+.question .qtop{color:var(--round-accent);padding:10px 12px;border:1px solid color-mix(in srgb,var(--round-accent) 30%,transparent);border-radius:9px;background:var(--round-soft)}
+.question .round-mode{font:500 9px 'DM Mono';letter-spacing:.12em;color:var(--round-accent);opacity:.85}
+.question .phone-options>button{border-color:color-mix(in srgb,var(--round-accent) 25%,#ffffff20);transition:background .18s,border-color .18s,transform .18s}
+.question .phone-options>button.selected{border-color:var(--round-accent);background:var(--round-soft);color:#fff;box-shadow:inset 3px 0 var(--round-accent)}
+.question .cluebox{border:1px solid color-mix(in srgb,var(--round-accent) 35%,transparent);background:var(--round-soft)}
+.question .cluebox small,.question .confidence small{color:var(--round-accent)}
+.question .confidence button.selected{border-color:var(--round-accent);background:var(--round-soft);color:var(--round-accent)}
+.question .submit{background:var(--round-accent);box-shadow:0 8px 28px var(--round-soft)}
