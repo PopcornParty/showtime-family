@@ -68,10 +68,7 @@ class WorkerSocket {
       const wasConnected = this.connected;
       this.connected = false;
       if (wasConnected) this.dispatch("disconnect");
-      for (const [id, callback] of this.callbacks) {
-        this.callbacks.delete(id);
-        callback({ ok: false, error: "Connection lost. Please try again." });
-      }
+      this.callbacks.clear();
       if (this.closed || this.retryTimer) return;
       this.retryTimer = setTimeout(() => {
         this.retryTimer = null;
