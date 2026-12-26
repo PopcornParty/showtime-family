@@ -263,6 +263,24 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.equal(privateState.revealedAnswers, null);
   assert.equal(privateState.correctAnswer, null);
 
+  // The host's own locked answer must be restored after a host-page refresh.
+  const hostAnswerBeforeReconnect = await send(resumedHost, "submit-answer", { roomCode: created.roomCode, value: correctAnswer }, 76);
+  assert.equal(hostAnswerBeforeReconnect.ok, true);
+  const hostDisconnectedAfterAnswer = waitForEvent(players[0], "host-disconnected", () => true);
+  resumedHost.close();
+  await hostDisconnectedAfterAnswer;
+  const answeredHostSocket = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(answeredHostSocket);
+  const hostAnswerLocked = waitForEvent(answeredHostSocket, "answer-locked", (data) => data.playerId === created.playerId, "restored host answer lock after reconnect");
+  const hostResumeAfterAnswer = await send(answeredHostSocket, "resume-host", { roomCode: created.roomCode, token: created.token }, 77);
+  assert.equal(hostResumeAfterAnswer.ok, true);
+  await hostAnswerLocked;
+  const hostResumeState = waitForEvent(answeredHostSocket, "state", (state) => state.phase === "question" && state.paused, "host question remains paused after answer restore");
+  const hostResumeAction = await send(answeredHostSocket, "host-action", { roomCode: created.roomCode, token: created.token, action: "resume" }, 78);
+  assert.equal(hostResumeAction.ok, true);
+  await hostResumeState;
+  resumedHost = answeredHostSocket;
+
   const revealPromise = waitForEvent(players[0], "state", (state) => state.phase === "reveal", "final reveal state");
   for (let index = 1; index < players.length; index += 1) {
     const submitted = await send(players[index], "submit-answer", {
