@@ -15,14 +15,9 @@ The PC must remain awake and connected while the game is running. This local mod
 
 ## Production hosting
 
-The frontend and multiplayer server are separate deployables. The frontend is a Vite static build (`npm run build`, output folder `dist`). The backend is the Node process started by `npm start`; it needs a persistent service with WebSocket support. GitHub Pages is only a static host and cannot run the Socket.IO server.
+The production target is one Cloudflare Worker serving both the Vite frontend and multiplayer WebSocket endpoint. A Durable Object named `ShowtimeHub` owns the live room state and persists snapshots between Worker activations. The older Express + Socket.IO server remains the local-development path.
 
-For a production frontend, set `VITE_SERVER_URL` to the public HTTPS origin of the backend before building. For the backend, set `NODE_ENV=production`, `CLIENT_ORIGIN` to the exact public frontend origin (multiple origins may be comma-separated), and `PORT` to the platform-provided port. Configure both origins to use HTTPS/WSS. Do not leave wildcard CORS enabled on a public deployment.
-
-## Current limitation
-
-The first implementation keeps room state in server memory. If the server restarts, active rooms end. A public family release still needs durable room storage, robust host takeover, browser/integration tests, and real-device testing before being treated as production-ready. Server-side token hashing, player reconnect credentials, event rate limits, payload size limits, room expiry and production origin restrictions are now implemented.
-
+GitHub Pages alone cannot host the multiplayer backend because it only serves static files.
 
 ## Cloudflare Workers deployment
 
