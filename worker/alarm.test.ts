@@ -17,7 +17,7 @@ function makeHub() {
     getWebSockets: () => []
   } as unknown as DurableObjectState;
   const hub = new ShowtimeHub(state, {} as never);
-  return { hub, getAlarm: () => alarmAt, getSaved: () => saved };
+  return { hub, getAlarm: () => alarmAt, getSaved: () => saved, restart: () => new ShowtimeHub(state, {} as never) };
 }
 
 function room(overrides: Record<string, unknown> = {}): any {
@@ -97,4 +97,26 @@ test("inactive rooms expire and are removed from durable state", async () => {
 
   assert.equal((hub as any).rooms.has("ABCDE"), false);
   assert.deepEqual(getSaved(), {});
+});
+
+test("active game state and timer deadline survive a Durable Object restart", async () => {
+  const { hub, getAlarm, restart } = makeHub();
+  const game = room({
+    deadline: Date.now() + 45_000,
+    lastActivity: Date.now(),
+    answers: [{ playerId: "p1", value: "A" }]
+  });
+  (hub as any).rooms.set("ABCDE", game);
+  await (hub as any).persist();
+  await (hub as any).schedule();
+
+  const recovered = restart();
+  await recovered.alarm();
+
+  const restored = (recovered as any).rooms.get("ABCDE");
+  assert.ok(restored, "the active room should load from Durable Object storage");
+  assert.equal(restored.phase, "question");
+  assert.equal(restored.answers.length, 1, "submitted answers should survive restart");
+  assert.equal(restored.players[0].score, 0, "scores must not be awarded before reveal");
+  assert.ok(getAlarm() && getAlarm()! > Date.now(), "the recovered question deadline should be scheduled again");
 });
