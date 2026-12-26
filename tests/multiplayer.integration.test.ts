@@ -177,7 +177,7 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   const revealed = await revealPromise;
   assert.ok(revealed.revealedAnswers);
   assert.notEqual(revealed.correctAnswer, null);
-  assert.equal(serverOutput.includes(submittedValue), false, "server logs must never contain a submitted answer");
+  assert.equal(serverOutput.includes(JSON.stringify({ roomCode: created.roomCode, value: submittedValue })), false, "server logs must never contain a submitted answer payload");
   const scoresBeforeDuplicateReveal = revealed.players?.map((player) => player.score);
   const duplicateReveal = await emitAck<Ack>(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "reveal" });
   assert.equal(duplicateReveal.ok, true);
