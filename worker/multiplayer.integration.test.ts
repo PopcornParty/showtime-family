@@ -171,7 +171,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.equal(hostReplacement.ok, true, "host should be able to resume on a replacement connection");
   const oldHostCloseEvent = await oldHostClose;
   assert.equal(oldHostCloseEvent.code, 4001, "the superseded host socket should close");
-  const replacementState = await replacementHostState;
+  const replacementHostStateSnapshot = await replacementHostState;
   assert.equal(replacementState.paused, false, "closing the old host socket must not pause the active show");
   resumedHost = replacementHost;
 
