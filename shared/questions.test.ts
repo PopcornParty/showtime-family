@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { QUESTIONS, ROUNDS, roundQuestions } from "./questions";
+
+test("the show contains all six unique rounds", () => {
+  assert.equal(ROUNDS.length, 6);
+  assert.equal(new Set(ROUNDS.map((round) => round.id)).size, ROUNDS.length);
+});
+
+test("every round has enough questions to play", () => {
+  for (const round of ROUNDS) {
+    assert.ok(roundQuestions(round.id).length >= 3, `${round.title} needs at least three questions`);
+  }
+});
+
+test("question IDs are unique and every question has valid core content", () => {
+  assert.equal(new Set(QUESTIONS.map((question) => question.id)).size, QUESTIONS.length);
+  for (const question of QUESTIONS) {
+    assert.ok(question.prompt.trim(), `${question.id} is missing a prompt`);
+    assert.ok(question.category.trim(), `${question.id} is missing a category`);
+    assert.ok(question.explanation.trim(), `${question.id} is missing an explanation`);
+    assert.ok(Number.isFinite(question.timeLimit) && question.timeLimit >= 10, `${question.id} has an invalid time limit`);
+  }
+});
+
+test("choice questions have distinct options and a valid answer", () => {
+  for (const question of QUESTIONS.filter((item) => item.type !== "number" && item.type !== "mystery")) {
+    assert.ok(question.options && question.options.length >= 2, `${question.id} needs at least two options`);
+    assert.equal(new Set(question.options).size, question.options.length, `${question.id} has duplicate options`);
+    if (question.answer !== "") {
+      assert.ok(question.options.includes(String(question.answer)), `${question.id} answer is not one of its options`);
+    }
+  }
+});
+
+test("estimation questions use finite numeric answers and units", () => {
+  for (const question of QUESTIONS.filter((item) => item.type === "number")) {
+    assert.equal(typeof question.answer, "number", `${question.id} answer must be numeric`);
+    assert.ok(Number.isFinite(question.answer), `${question.id} answer must be finite`);
+    assert.ok(question.unit?.trim(), `${question.id} needs a unit`);
+  }
+});
+
+test("mystery questions have exactly three usable clues", () => {
+  for (const question of QUESTIONS.filter((item) => item.type === "mystery")) {
+    assert.equal(question.clues?.length, 3, `${question.id} needs exactly three clues`);
+    assert.ok(question.clues?.every((clue) => clue.trim()), `${question.id} has an empty clue`);
+    assert.ok(String(question.answer).trim(), `${question.id} needs an answer`);
+  }
+});
