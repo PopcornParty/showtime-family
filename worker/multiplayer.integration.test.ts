@@ -147,7 +147,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const playerReconnected = await playerReconnectedPromise;
   assert.ok(playerReconnected.players.find((p: any) => p.id === playerSessions[0].playerId), "reconnected player should retain the same player ID");
 
-  const privateStatePromise = waitForEvent(host, "state", (state) => state.phase === "question" && state.answersReceived === 1, "private first-answer state");
+  const privateStatePromise = waitForEvent(resumedHost, "state", (state) => state.phase === "question" && state.answersReceived === 1, "private first-answer state");
   const firstAnswer = await send(players[0], "submit-answer", {
     roomCode: created.roomCode,
     value: questionState.question.options[0]
