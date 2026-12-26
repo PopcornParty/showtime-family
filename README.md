@@ -8,6 +8,12 @@ The current build includes a responsive host display and phone controllers, all 
 
 GitHub Actions runs type-checking, unit tests, local and Cloudflare multiplayer integration tests, a production frontend build, and a Wrangler Worker dry-run. See `docs/DEVICE_SETUP.md` for connecting the host-player phone, other phones and TV, and `docs/DEPLOYMENT.md` for Cloudflare deployment settings.
 
+## Family demo
+
+For a simple family play-through, follow [the family demo guide](docs/FAMILY_DEMO.md). It covers setup, Quick Show, troubleshooting and the final hands-on device checklist.
+
+**Readiness:** 348 automated tests pass, along with type-checking, the production build and a Cloudflare deployment dry-run. A live deployment and physical iPhone/Android/TV browser checks are still outstanding; a parent or guardian must manage the Cloudflare deployment.
+
 ## Privacy
 
 Answers stay in server memory during a round and are not written to application logs or a database. Other players receive only the answer count until reveal. See [the privacy notes](docs/PRIVACY.md) for the exact boundaries and limitations.
