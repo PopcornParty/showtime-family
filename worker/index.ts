@@ -202,7 +202,10 @@ export class ShowtimeHub {
       const value = q.type === "mystery" ? String(room.clueIndex + 1) + "|" + raw : raw;
       room.answers.push({ playerId, value });
       ack({ ok: true }); this.broadcast(room);
-      if (room.answers.length === room.players.length) this.reveal(room);
+      // A disconnected player must not hold the round open indefinitely.
+      // Their existing locked answer is still retained if they answered before disconnecting.
+      const connectedPlayers = room.players.filter((candidate) => candidate.connected);
+      if (connectedPlayers.every((candidate) => room.answers.some((answer) => answer.playerId === candidate.id))) this.reveal(room);
       await this.touch(room); return;
     }
     ack({ ok: false, error: "Unknown event." });
