@@ -413,3 +413,7 @@ footer i{color:#7657e8}
   .phone:after{content:"ROTATE YOUR PHONE TO LANDSCAPE";position:fixed;z-index:9999;inset:0;display:grid;place-items:center;text-align:center;padding:32px;background:#101015;color:#f4c15e;font:800 20px 'Space Grotesk';letter-spacing:.08em}
 }
 @media(prefers-reduced-motion:reduce){.tv-screen .stage h3,.tv-screen .choices,.tv-screen .category,.tv-screen .reveal{animation:none!important}}
+
+/* A TV is a passive audience screen, including while waiting in the lobby. */
+.tv-screen button{display:none!important}
+.tv-screen .brand{pointer-events:none;cursor:default}
