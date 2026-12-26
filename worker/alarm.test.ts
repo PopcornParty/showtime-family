@@ -1,0 +1,100 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { ShowtimeHub } from "./index";
+
+function makeHub() {
+  let saved: unknown;
+  let alarmAt: number | null = null;
+  const storage = {
+    get: async () => saved,
+    put: async (_key: string, value: unknown) => { saved = value; },
+    setAlarm: async (time: number) => { alarmAt = time; },
+    deleteAlarm: async () => { alarmAt = null; }
+  };
+  const state = {
+    storage,
+    blockConcurrencyWhile: async (callback: () => Promise<void>) => callback(),
+    getWebSockets: () => []
+  } as unknown as DurableObjectState;
+  const hub = new ShowtimeHub(state, {} as never);
+  return { hub, getAlarm: () => alarmAt, getSaved: () => saved };
+}
+
+function room(overrides: Record<string, unknown> = {}) {
+  return {
+    code: "ABCDE", hostSocketId: "host-socket", tokenHash: "hash",
+    playerTokens: {}, playerSockets: {}, questionSets: [],
+    players: [{ id: "p1", name: "Player", color: "#fff", score: 0, connected: true }],
+    phase: "question", ri: 0, qi: 0,
+    q: { id: "q1", roundId: "big-quiz", category: "TEST", prompt: "Test?", type: "choice",
+      options: ["A", "B"], answer: "A", explanation: "Test explanation", timeLimit: 20 },
+    answers: [{ playerId: "p1", value: "A" }], revealed: null,
+    deadline: Date.now() - 1000, paused: false, remaining: 0, clueIndex: 0,
+    pollWinner: null, pollResults: null, lastActivity: Date.now(), nextClueAt: null,
+    ...overrides
+  };
+}
+
+test("question deadline alarm reveals answers and awards points only once", async () => {
+  const { hub, getAlarm, getSaved } = makeHub();
+  const game = room();
+  (hub as any).rooms.set("ABCDE", game);
+
+  await hub.alarm();
+
+  assert.equal(game.phase, "reveal");
+  assert.equal(game.deadline, null);
+  assert.equal(game.revealed?.length, 1);
+  assert.equal(game.revealed?.[0].correct, true);
+  assert.equal(game.players[0].score, 100);
+  assert.ok(getSaved());
+  assert.ok(getAlarm());
+
+  await hub.alarm();
+  assert.equal(game.players[0].score, 100, "a repeated alarm must not award the same answer twice");
+});
+
+test("mystery clue alarm reveals one clue at a time", async () => {
+  const { hub } = makeHub();
+  const game = room({
+    q: { id: "m1", roundId: "mystery-box", category: "TEST", prompt: "Guess it", type: "mystery",
+      answer: "secret", explanation: "A mystery", clues: ["Clue one", "Clue two", "Clue three"], timeLimit: 60 },
+    answers: [], deadline: Date.now() + 60000, clueIndex: 0, nextClueAt: Date.now() - 1000
+  });
+  (hub as any).rooms.set("ABCDE", game);
+
+  await hub.alarm();
+  assert.equal(game.clueIndex, 1);
+  assert.ok((game.nextClueAt || 0) > Date.now());
+
+  await hub.alarm();
+  assert.equal(game.clueIndex, 1, "a clue must not advance twice before its next deadline");
+});
+
+test("paused questions do not auto-reveal or advance mystery clues", async () => {
+  const { hub } = makeHub();
+  const game = room({
+    paused: true, deadline: null, nextClueAt: null,
+    q: { id: "m1", roundId: "mystery-box", category: "TEST", prompt: "Guess it", type: "mystery",
+      answer: "secret", explanation: "A mystery", clues: ["One", "Two", "Three"], timeLimit: 60 }
+  });
+  (hub as any).rooms.set("ABCDE", game);
+
+  await hub.alarm();
+
+  assert.equal(game.phase, "question");
+  assert.equal(game.clueIndex, 0);
+});
+
+test("inactive rooms expire and are removed from durable state", async () => {
+  const { hub, getSaved } = makeHub();
+  (hub as any).rooms.set("ABCDE", room({
+    phase: "lobby", q: null, answers: [], deadline: null,
+    lastActivity: Date.now() - 31 * 60 * 1000
+  }));
+
+  await hub.alarm();
+
+  assert.equal((hub as any).rooms.has("ABCDE"), false);
+  assert.deepEqual(getSaved(), {});
+});
