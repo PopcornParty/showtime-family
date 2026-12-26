@@ -181,7 +181,22 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const unpausedState = waitForEvent(players[0], "state", (state) => state.phase === "question" && !state.paused, "resumed question after host reconnect");
   const resumed = await send(resumedHost, "host-action", { roomCode: created.roomCode, token: created.token, action: "resume" }, 51);
   assert.equal(resumed.ok, true);
-  await unpausedState;
+  const activeQuestionState = await unpausedState;
+
+  // Pausing freezes the remaining question time; waiting while paused must not consume it.
+  const pausedAgainPromise = waitForEvent(resumedHost, "state", (state) => state.phase === "question" && state.paused, "question pauses");
+  const pauseAgain = await send(resumedHost, "host-action", { roomCode: created.roomCode, token: created.token, action: "pause" }, 79);
+  assert.equal(pauseAgain.ok, true);
+  const pausedAgain = await pausedAgainPromise;
+  const expectedRemainingMs = activeQuestionState.deadline - pausedAgain.serverTime;
+  assert.ok(expectedRemainingMs > 0, "the question should have time remaining when paused");
+  await delay(1200);
+  const resumedAgainPromise = waitForEvent(resumedHost, "state", (state) => state.phase === "question" && !state.paused, "question resumes with its remaining time");
+  const resumeAgain = await send(resumedHost, "host-action", { roomCode: created.roomCode, token: created.token, action: "resume" }, 80);
+  assert.equal(resumeAgain.ok, true);
+  const resumedAgain = await resumedAgainPromise;
+  const restoredRemainingMs = resumedAgain.deadline - resumedAgain.serverTime;
+  assert.ok(Math.abs(restoredRemainingMs - expectedRemainingMs) < 500, "time spent paused must not be deducted from the question timer");
 
   // A second host resume supersedes the still-open host socket. Its delayed
   // close must not pause the active show or emit a false host-disconnected.
