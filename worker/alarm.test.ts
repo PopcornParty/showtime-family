@@ -120,3 +120,21 @@ test("active game state and timer deadline survive a Durable Object restart", as
   assert.equal(restored.players[0].score, 0, "scores must not be awarded before reveal");
   assert.ok(getAlarm() && getAlarm()! > Date.now(), "the recovered question deadline should be scheduled again");
 });
+
+test("an expired question is revealed exactly once after a Durable Object restart", async () => {
+  const { hub, restart, getSaved } = makeHub();
+  const game = room({ deadline: Date.now() - 5000, lastActivity: Date.now() });
+  (hub as any).rooms.set("ABCDE", game);
+  await (hub as any).persist();
+
+  const recovered = restart();
+  await recovered.alarm();
+  const restored = (recovered as any).rooms.get("ABCDE");
+  assert.equal(restored.phase, "reveal");
+  assert.equal(restored.players[0].score, 100);
+  assert.equal(restored.revealed.length, 1);
+
+  await recovered.alarm();
+  assert.equal(restored.players[0].score, 100, "recovery must not award points twice");
+  assert.ok(getSaved());
+});
