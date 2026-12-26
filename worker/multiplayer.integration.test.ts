@@ -144,7 +144,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const hostDisconnected = waitForEvent(players[0], "host-disconnected", () => true);
   host.close();
   await hostDisconnected;
-  const resumedHost = await openSocket(url.replace("http:", "ws:") + "/ws");
+  let resumedHost = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(resumedHost);
   const hostResumedEvent = waitForEvent(players[0], "host-reconnected", () => true);
   const hostStatePromise = waitForEvent(resumedHost, "state", (state) => state.phase === "question" && state.paused, "paused state after host reconnect");
@@ -157,6 +157,23 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const resumed = await send(resumedHost, "host-action", { roomCode: created.roomCode, token: created.token, action: "resume" }, 51);
   assert.equal(resumed.ok, true);
   await unpausedState;
+
+  // A second host resume supersedes the still-open host socket. Its delayed
+  // close must not pause the active show or emit a false host-disconnected.
+  const oldHostClose = new Promise<CloseEvent>((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error("Superseded host socket stayed open.")), 5000);
+    resumedHost.addEventListener("close", (event) => { clearTimeout(timeout); resolve(event); }, { once: true });
+  });
+  const replacementHost = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(replacementHost);
+  const replacementHostState = waitForEvent(replacementHost, "state", (state) => state.phase === "question" && !state.paused, "replacement host state");
+  const hostReplacement = await send(replacementHost, "resume-host", { roomCode: created.roomCode, token: created.token }, 75);
+  assert.equal(hostReplacement.ok, true, "host should be able to resume on a replacement connection");
+  const oldHostCloseEvent = await oldHostClose;
+  assert.equal(oldHostCloseEvent.code, 4001, "the superseded host socket should close");
+  const replacementState = await replacementHostState;
+  assert.equal(replacementState.paused, false, "closing the old host socket must not pause the active show");
+  resumedHost = replacementHost;
 
   // A dropped player can resume with its session token and retain the same identity.
   players[0].close();
