@@ -122,7 +122,7 @@ export class ShowtimeHub {
       if (!room || !player || room.playerTokens[playerId] !== await hash(String(payload.token || ""))) return ack({ ok: false, error: "Player session expired." });
       room.playerSockets[playerId] = attachment.socketId; player.connected = true;
       ws.serializeAttachment({ ...attachment, roomCode, playerId });
-      ack({ ok: true }); this.broadcast(room); await this.touch(room); return;
+      ack({ ok: true }); this.broadcast(room); if (room.answers.some((answer) => answer.playerId === playerId)) emit("answer-locked", { playerId }); await this.touch(room); return;
     }
 
     if (message.event === "join-room" && !this.allow(attachment.ip || attachment.socketId, "join-room", 12, 60000)) return ack({ ok: false, error: "Too many join attempts. Try again shortly." });
