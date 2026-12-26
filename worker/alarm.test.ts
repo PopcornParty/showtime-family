@@ -263,7 +263,7 @@ test("Mystery Box awards more points for solving with earlier clues", () => {
     ],
     answers: [
       { playerId: "p1", value: "1|A clock" },
-      { playerId: "p2", value: "2|clock" },
+      { playerId: "p2", value: "2|A clock" },
       { playerId: "p3", value: "3|A clock" },
       { playerId: "p4", value: "2|A calendar" }
     ]
