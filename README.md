@@ -28,7 +28,7 @@ Open `http://localhost:3000` on the host device. For a same-network phone test, 
 - Question order is shuffled once at the start and stays fixed for that room.
 - Family polls reveal the vote distribution; tied top choices share the win.
 
-The curated question bank meets the project plan minimums: 24 Big Quiz, 15 Closest Wins, 18 Higher or Lower, 12 Prediction Room, 12 Mystery Box, and 12 Final Showdown questions (93 total).
+The curated question bank contains exactly 93 questions: 24 Big Quiz, 15 Closest Wins, 18 Higher or Lower, 12 Prediction Room, 12 Mystery Box, and 12 Final Showdown.
 
 ## Build
 
