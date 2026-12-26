@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { allConnectedPlayersAnswered } from "./answers";
+import { allConnectedPlayersAnswered, countConnectedAnswers } from "./answers";
 
 test("reveals when every connected player has answered even if another player disconnected", () => {
   const players = [{ id: "host", connected: true }, { id: "away", connected: false }];
@@ -23,4 +23,17 @@ test("does not reveal for an empty room", () => {
 test("answers from disconnected players do not block connected-player completion", () => {
   const players = [{ id: "host", connected: true }, { id: "away", connected: false }];
   assert.equal(allConnectedPlayersAnswered(players, [{ playerId: "away" }, { playerId: "host" }]), true);
+});
+
+
+test("counts only answers from currently connected players", () => {
+  const players = [{ id: "host", connected: true }, { id: "guest", connected: true }, { id: "away", connected: false }];
+  const answers = [{ playerId: "host" }, { playerId: "away" }];
+  assert.equal(countConnectedAnswers(players, answers), 1);
+});
+
+test("counts a reconnected player's existing locked answer", () => {
+  const players = [{ id: "host", connected: true }, { id: "guest", connected: true }];
+  const answers = [{ playerId: "host" }, { playerId: "guest" }];
+  assert.equal(countConnectedAnswers(players, answers), 2);
 });
