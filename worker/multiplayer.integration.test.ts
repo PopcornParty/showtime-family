@@ -172,7 +172,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const oldHostCloseEvent = await oldHostClose;
   assert.equal(oldHostCloseEvent.code, 4001, "the superseded host socket should close");
   const replacementHostStateSnapshot = await replacementHostState;
-  assert.equal(replacementState.paused, false, "closing the old host socket must not pause the active show");
+  assert.equal(replacementHostStateSnapshot.paused, false, "closing the old host socket must not pause the active show");
   resumedHost = replacementHost;
 
   // A dropped player can resume with its session token and retain the same identity.
