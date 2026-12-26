@@ -249,6 +249,71 @@ test("Final Showdown confidence multiplies the award only for correct answers", 
   assert.deepEqual(game.players.map((player: any) => player.score), [100, 200, 0]);
 });
 
+
+test("Mystery Box awards more points for solving with earlier clues", () => {
+  const { hub } = makeHub();
+  const game = room({
+    q: { id: "mystery-score", roundId: "mystery-box", category: "TEST", prompt: "What am I?", type: "mystery",
+      answer: "A clock", explanation: "It tells the time.", timeLimit: 45, clues: ["Clue one", "Clue two", "Clue three"] },
+    players: [
+      { id: "p1", name: "One", color: "#fff", score: 0, connected: true },
+      { id: "p2", name: "Two", color: "#fff", score: 0, connected: true },
+      { id: "p3", name: "Three", color: "#fff", score: 0, connected: true },
+      { id: "p4", name: "Four", color: "#fff", score: 0, connected: true }
+    ],
+    answers: [
+      { playerId: "p1", value: "1|A clock" },
+      { playerId: "p2", value: "2|clock" },
+      { playerId: "p3", value: "3|A clock" },
+      { playerId: "p4", value: "2|A calendar" }
+    ]
+  });
+  (hub as any).reveal(game);
+  assert.deepEqual(game.revealed.map((answer: any) => answer.points), [200, 150, 100, 0]);
+  assert.deepEqual(game.players.map((player: any) => player.score), [200, 150, 100, 0]);
+});
+
+test("Prediction Room awards points to the most popular family vote", () => {
+  const { hub } = makeHub();
+  const game = room({
+    q: { id: "poll-score", roundId: "prediction-room", category: "TEST", prompt: "What will win?", type: "prediction",
+      options: ["A", "B", "C"], answer: "", explanation: "The family vote decides.", timeLimit: 30 },
+    players: [
+      { id: "p1", name: "One", color: "#fff", score: 0, connected: true },
+      { id: "p2", name: "Two", color: "#fff", score: 0, connected: true },
+      { id: "p3", name: "Three", color: "#fff", score: 0, connected: true },
+      { id: "p4", name: "Four", color: "#fff", score: 0, connected: true }
+    ],
+    answers: [
+      { playerId: "p1", value: "A" },
+      { playerId: "p2", value: "B" },
+      { playerId: "p3", value: "A" },
+      { playerId: "p4", value: "C" }
+    ]
+  });
+  (hub as any).reveal(game);
+  assert.equal(game.pollWinner, "A");
+  assert.deepEqual(game.pollResults, [{ option: "A", count: 2 }, { option: "B", count: 1 }, { option: "C", count: 1 }]);
+  assert.deepEqual(game.revealed.map((answer: any) => answer.points), [100, 0, 100, 0]);
+  assert.deepEqual(game.players.map((player: any) => player.score), [100, 0, 100, 0]);
+});
+
+test("Higher or Lower awards points only for the correct comparison", () => {
+  const { hub } = makeHub();
+  const game = room({
+    q: { id: "higher-lower-score", roundId: "higher-lower", category: "TEST", prompt: "Higher or lower?", type: "binary",
+      options: ["Higher", "Lower"], answer: "Higher", explanation: "Test explanation.", timeLimit: 25 },
+    players: [
+      { id: "p1", name: "One", color: "#fff", score: 0, connected: true },
+      { id: "p2", name: "Two", color: "#fff", score: 0, connected: true }
+    ],
+    answers: [{ playerId: "p1", value: "Higher" }, { playerId: "p2", value: "Lower" }]
+  });
+  (hub as any).reveal(game);
+  assert.deepEqual(game.revealed.map((answer: any) => [answer.correct, answer.points]), [[true, 100], [false, 0]]);
+  assert.deepEqual(game.players.map((player: any) => player.score), [100, 0]);
+});
+
 test("every game round automatically reveals its answer when its question deadline expires", async () => {
   for (const round of ROUNDS) {
     const question = roundQuestions(round.id)[0];
