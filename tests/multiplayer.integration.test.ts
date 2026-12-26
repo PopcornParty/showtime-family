@@ -150,6 +150,7 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   });
   assert.equal(started.ok, true);
   const questionState = await questionPromise;
+  assert.ok(Number.isFinite(questionState.serverTime), "local question state includes authoritative server time");
   assert.ok(questionState.question?.options?.length);
   assert.equal(questionState.question?.answer, undefined);
   assert.equal(questionState.question?.explanation, undefined);
