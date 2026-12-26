@@ -288,17 +288,17 @@ export class ShowtimeHub {
     if (q.roundId === "closest-wins") {
       const rank = list.map((a) => ({ ...a, distance: Math.abs(Number(a.value) - Number(q.answer)) })).sort((a, b) => a.distance - b.distance);
       const points = closestWinsPoints(rank.map((a) => a.distance));
-      out = rank.map((a, i) => ({ playerId: a.playerId, value: a.value, correct: a.distance === 0, points: points[i] ?? 0 }));
+      out = rank.map((a, i) => { const first = rank.findIndex((item) => item.distance === a.distance); const tied = rank.filter((item) => item.distance === a.distance).length > 1; const place = first + 1; const ordinal = place === 1 ? "1st" : place === 2 ? "2nd" : place === 3 ? "3rd" : place + "th"; return { playerId: a.playerId, value: a.value, correct: a.distance === 0, points: points[i] ?? 0, detail: `${ordinal} closest · ${a.distance} ${q.unit || "away"}${tied ? " · shared place" : ""}` }; });
     } else if (q.roundId === "mystery-box") {
       out = list.map((a) => { const bits = a.value.split("|"); const ok = clean(bits.slice(1).join("|")) === clean(String(q.answer));
-        return { playerId: a.playerId, value: bits.slice(1).join("|"), correct: ok, points: ok ? ([200, 150, 100][Number(bits[0]) - 1] ?? 100) : 0 }; });
+        const points = ok ? ([200, 150, 100][Number(bits[0]) - 1] ?? 100) : 0; const clue = Math.min(3, Math.max(1, Number(bits[0]) || 1)); return { playerId: a.playerId, value: bits.slice(1).join("|"), correct: ok, points, detail: ok ? `Solved on clue ${clue} · ${points} point clue bonus` : `Not quite · answer submitted on clue ${clue}` }; });
     } else {
       const poll = q.roundId === "prediction-room" && !q.answer;
       let winners: string[] = [];
       if (poll) { const summary = summarizePoll(list.map((a) => a.value.split("|")[0])); winners = summary.winners; room.pollWinner = winners.join(" / "); room.pollResults = summary.distribution; }
       out = list.map((a) => { const bits = a.value.split("|"); const ok = poll ? winners.includes(bits[0]) : clean(bits[0]) === clean(String(q.answer));
         const confidence = Number(bits[1] || 1); const points = ok ? (q.roundId === "final-showdown" ? [100, 150, 200][confidence - 1] : 100) : 0;
-        return { playerId: a.playerId, value: bits[0], correct: ok, points }; });
+        const detail = poll ? (ok ? "Top family vote · shared winners score" : "Not among the most popular votes") : q.roundId === "final-showdown" ? (ok ? `${["Low", "Medium", "High"][confidence - 1] || "Low"} confidence · ${[1, 1.5, 2][confidence - 1] || 1}× points` : "Incorrect answer · no points") : (ok ? "Correct answer · 100 points" : "Incorrect answer · no points"); return { playerId: a.playerId, value: bits[0], correct: ok, points, detail }; });
     }
     for (const result of out) { const player = room.players.find((p) => p.id === result.playerId); if (player) player.score += result.points; }
     room.revealed = out; this.broadcast(room);
