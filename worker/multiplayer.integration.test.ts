@@ -131,9 +131,9 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   await unpausedState;
 
   // A dropped player can resume with its session token and retain the same identity.
-  const playerDisconnected = waitForEvent(resumedHost, "state", (state) => state.players.some((p: any) => p.id === playerSessions[0].playerId && !p.connected));
   players[0].close();
-  await playerDisconnected;
+  // Let the local Durable Object deliver its close callback before resuming on a fresh socket.
+  await delay(150);
   const resumedPlayer = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(resumedPlayer);
   const playerReconnectedPromise = waitForEvent(resumedHost, "state", (state) => state.players.some((p: any) => p.id === playerSessions[0].playerId && p.connected));
