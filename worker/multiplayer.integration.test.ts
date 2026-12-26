@@ -243,7 +243,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
     const skipped = await send(resumedHost, "host-action", {
       roomCode: created.roomCode, token: created.token, action: "skip"
     }, actionId++);
-    assert.equal(skipped.ok, true, "Quick Show skip failed: " + skipped.error);
+    assert.equal(skipped.ok, true, "Quick Show skip failed at " + current.roundId + "/" + current.question?.id + " (client phase " + current.phase + "): " + skipped.error);
     const next = await send(resumedHost, "host-action", {
       roomCode: created.roomCode, token: created.token, action: "next"
     }, actionId++);
