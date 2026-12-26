@@ -147,3 +147,26 @@ footer{margin-top:auto}
 @keyframes winner-arrive{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
 .reveal small{line-height:1.5}
 @media(prefers-reduced-motion:reduce){.timer.urgent b,.stage.live.revealing .choices .correct{animation:none}}
+
+
+/* Final results podium */
+.final-eyebrow{display:block;margin:8px 0 3px;color:var(--gold);font:10px 'DM Mono';letter-spacing:.2em}
+.stage.live.finale>.crown{width:42px;height:42px;color:var(--gold);filter:drop-shadow(0 0 18px #f4c15e55)}
+.stage.live.finale>.winner{margin:8px 0 22px;font-size:clamp(34px,7vw,64px);letter-spacing:-.06em}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;max-width:570px;margin:12px auto 24px;padding:10px 12px 0}
+.podium-place{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:8px;animation:podium-rise .65s cubic-bezier(.16,1,.3,1) both}
+.podium-place.place-1{order:2;animation-delay:.12s}
+.podium-place.place-2{order:1;animation-delay:.28s}
+.podium-place.place-3{order:3;animation-delay:.42s}
+.podium-medal{font:700 10px 'DM Mono';letter-spacing:.12em;color:var(--gold)}
+.podium-place b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14px 'Space Grotesk'}
+.podium-place>strong{font:700 13px 'DM Mono';font-variant-numeric:tabular-nums}
+.podium-place>strong small{font-size:9px;color:var(--muted)}
+.podium-block{display:grid;place-items:center;width:100%;border:1px solid #ffffff18;border-bottom:0;border-radius:9px 9px 0 0;background:linear-gradient(180deg,#ffffff10,#ffffff04);font:700 28px 'Space Grotesk';color:#ffffff99}
+.place-1 .podium-block{height:112px;border-color:#f4c15e77;background:linear-gradient(180deg,#f4c15e38,#f4c15e0a);color:var(--gold)}
+.place-2 .podium-block{height:78px}
+.place-3 .podium-block{height:56px}
+.final-others{max-width:570px;margin:0 auto 18px;text-align:left}
+@keyframes podium-rise{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:560px){.podium{gap:6px;padding-left:0;padding-right:0}.podium-place b{font-size:12px}.podium-place>strong{font-size:11px}.place-1 .podium-block{height:92px}.place-2 .podium-block{height:66px}.place-3 .podium-block{height:48px}}
+@media(prefers-reduced-motion:reduce){.podium-place{animation:none}}
