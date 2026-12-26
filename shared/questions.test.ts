@@ -49,8 +49,8 @@ test("mystery questions have exactly three usable clues", () => {
   }
 });
 
-test("the curated bank meets the planned minimum content for every round", () => {
-  const minimums = {
+test("the curated bank contains exactly the planned 93 questions", () => {
+  const expectedCounts = {
     "big-quiz": 24,
     "closest-wins": 15,
     "higher-lower": 18,
@@ -58,7 +58,8 @@ test("the curated bank meets the planned minimum content for every round", () =>
     "mystery-box": 12,
     "final-showdown": 12
   } as const;
-  for (const [roundId, minimum] of Object.entries(minimums)) {
-    assert.ok(roundQuestions(roundId as keyof typeof minimums).length >= minimum, `${roundId} needs at least ${minimum} questions`);
+  for (const [roundId, expected] of Object.entries(expectedCounts)) {
+    assert.equal(roundQuestions(roundId as keyof typeof expectedCounts).length, expected, `${roundId} should contain exactly ${expected} questions`);
   }
+  assert.equal(QUESTIONS.length, 93, "the complete Full Show bank should contain exactly 93 questions");
 });
