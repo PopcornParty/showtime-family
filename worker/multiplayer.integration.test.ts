@@ -108,6 +108,8 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.equal(tvJoined.ok, true, "a TV should join as a display-only viewer");
   const tvHostAttempt = await send(tv, "host-action", { roomCode: created.roomCode, token: created.token, action: "start" }, 61);
   assert.equal(tvHostAttempt.ok, false, "a TV viewer must never be allowed to control the show");
+  const tvCannotClaimHostPlayer = await send(tv, "resume-player", { roomCode: created.roomCode, playerId: created.playerId, token: created.playerToken }, 62);
+  assert.equal(tvCannotClaimHostPlayer.ok, false, "the host-player must reconnect through the host credential, not a player credential");
   await tvState;
   const fifth = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(fifth);
