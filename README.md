@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000` on the host device. For a same-network phone test, use the host computer's LAN address and port 3000.
+For a local multiplayer test, open `http://PC-LAN-IP:3000` on the host-player phone, other phones and TV device. Create the room on the host phone; all devices must be on the same Wi-Fi.
 
 ## Game modes
 
