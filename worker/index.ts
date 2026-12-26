@@ -99,7 +99,7 @@ export class ShowtimeHub {
 
     if (message.event === "create-room") {
       if (!this.allow(attachment.ip || attachment.socketId, "create-room", 5, 60000)) return ack({ ok: false, error: "Too many room requests. Try again shortly." });
-      const hostName = (typeof payload.name === "string" ? payload.name : "").replace(/[\\u0000-\\u001f\\u007f]/g, "").trim().slice(0, 18);
+      const hostName = (typeof payload.name === "string" ? payload.name : "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 18);
       if (!hostName) return ack({ ok: false, error: "Choose your player name first." });
       let roomCode = code(); while (this.rooms.has(roomCode)) roomCode = code();
       const token = crypto.randomUUID(), playerToken = crypto.randomUUID(), hostPlayerId = crypto.randomUUID();
