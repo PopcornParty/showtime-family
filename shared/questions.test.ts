@@ -48,3 +48,17 @@ test("mystery questions have exactly three usable clues", () => {
     assert.ok(String(question.answer).trim(), `${question.id} needs an answer`);
   }
 });
+
+test("the curated bank meets the planned minimum content for every round", () => {
+  const minimums = {
+    "big-quiz": 24,
+    "closest-wins": 15,
+    "higher-lower": 18,
+    "prediction-room": 12,
+    "mystery-box": 12,
+    "final-showdown": 12
+  } as const;
+  for (const [roundId, minimum] of Object.entries(minimums)) {
+    assert.ok(roundQuestions(roundId as keyof typeof minimums).length >= minimum, `${roundId} needs at least ${minimum} questions`);
+  }
+});
