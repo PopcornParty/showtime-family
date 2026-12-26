@@ -7,11 +7,11 @@
 3. Run `npm install`.
 4. Run `npm run dev`.
 5. Find the PC's local IPv4 address (Windows: run `ipconfig` and use the IPv4 address for the active Wi-Fi/Ethernet adapter).
-6. On the host PC, open `http://PC-LAN-IP:3000` (not `localhost`) and select HOST A SHOW. The Vite development server forwards live Socket.IO traffic to the game server.
-7. Connect phones to the same Wi-Fi and open the join link shown on the TV, or enter the five-character room code at the same address. The host can copy the join link directly.
+6. On the host-player phone, open `http://PC-LAN-IP:3000` (not `localhost`) and create a party. The phone becomes player one and controls the show. The Vite development server forwards live Socket.IO traffic to the game server.
+7. Connect the other phones and TV device to the same Wi-Fi and open the same PC LAN address. Choose Join as player on player phones and TV display only on the TV, then enter the room code. The host phone displays a QR code for the TV link.
 8. Allow Node.js through the Windows private-network firewall prompt if Windows asks.
 
-The PC must remain awake and connected while the game is running. This local mode is ideal for testing together in one home.
+The PC must remain awake and connected while the game is running. The host phone remains a normal player and can start/continue the game. This local mode is ideal for testing together in one home.
 
 ## Production hosting
 
