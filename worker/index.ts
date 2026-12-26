@@ -165,7 +165,7 @@ export class ShowtimeHub {
         room.phase = "reveal"; room.deadline = null; room.nextClueAt = null; room.revealed = [];
       } else if (action === "end") {
         room.phase = "finished"; room.q = null; room.deadline = null; room.nextClueAt = null;
-      } else return ack({ ok: false, error: "Action unavailable." });
+      } else return ack({ ok: false, error: "Action unavailable in phase: " + room.phase });
       ack({ ok: true }); this.broadcast(room); await this.touch(room); return;
     }
 
