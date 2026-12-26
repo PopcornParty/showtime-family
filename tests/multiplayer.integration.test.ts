@@ -79,11 +79,22 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   }
   assert.equal(ready, true, "server health endpoint should become available");
 
-  const host = await connect(url);
+  let host = await connect(url);
   sockets.push(host);
   const created = await emitAck< Ack >(host, "create-room", { name: "Host Player" });
   assert.equal(created.ok, true);
   assert.ok(created.roomCode && created.token && created.playerId);
+
+  const replacementHost = await connect(url);
+  sockets.push(replacementHost);
+  const hostReconnectedState = waitForState(replacementHost, (state) => state.phase === "lobby" && state.players?.some((player) => player.id === created.playerId && player.connected) === true);
+  const hostResumed = await emitAck<Ack>(replacementHost, "resume-host", { roomCode: created.roomCode, token: created.token });
+  assert.equal(hostResumed.ok, true, "the host can reconnect using the host credential");
+  host.disconnect();
+  const stillConnectedHost = await hostReconnectedState;
+  await delay(100);
+  assert.equal(stillConnectedHost.players?.find((player) => player.id === created.playerId)?.connected, true, "closing the old host socket must not disconnect the replacement host player");
+  host = replacementHost;
 
   const players: Socket[] = [];
   const playerSessions: { playerId: string; token: string }[] = [];
