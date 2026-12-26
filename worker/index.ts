@@ -10,7 +10,7 @@ export interface Env {
 
 type Answer = { playerId: string; value: string };
 type Room = {
-  code: string; hostSocketId: string; tokenHash: string;
+  code: string; hostSocketId: string; hostPlayerId: string; tokenHash: string;
   playerTokens: Record<string, string>; playerSockets: Record<string, string>;
   questionSets: Question[][]; players: Player[]; phase: GameState["phase"];
   ri: number; qi: number; q: Question | null; answers: Answer[];
@@ -99,18 +99,22 @@ export class ShowtimeHub {
 
     if (message.event === "create-room") {
       if (!this.allow(attachment.ip || attachment.socketId, "create-room", 5, 60000)) return ack({ ok: false, error: "Too many room requests. Try again shortly." });
+      const hostName = (typeof payload.name === "string" ? payload.name : "").replace(/[\\u0000-\\u001f\\u007f]/g, "").trim().slice(0, 18);
+      if (!hostName) return ack({ ok: false, error: "Choose your player name first." });
       let roomCode = code(); while (this.rooms.has(roomCode)) roomCode = code();
-      const token = crypto.randomUUID();
+      const token = crypto.randomUUID(), playerToken = crypto.randomUUID(), hostPlayerId = crypto.randomUUID();
+      const hostPlayer: Player = { id: hostPlayerId, name: hostName, color: colours[0], score: 0, connected: true };
       const room: Room = {
-        code: roomCode, hostSocketId: attachment.socketId, tokenHash: await hash(token),
-        playerTokens: {}, playerSockets: {}, questionSets: [], players: [], phase: "lobby",
+        code: roomCode, hostSocketId: attachment.socketId, hostPlayerId, tokenHash: await hash(token),
+        playerTokens: { [hostPlayerId]: await hash(playerToken) }, playerSockets: { [hostPlayerId]: attachment.socketId },
+        questionSets: [], players: [hostPlayer], phase: "lobby",
         ri: 0, qi: 0, q: null, answers: [], revealed: null, deadline: null, paused: false,
         remaining: 0, clueIndex: 0, pollWinner: null, pollResults: null,
         lastActivity: Date.now(), nextClueAt: null
       };
       this.rooms.set(roomCode, room);
-      ws.serializeAttachment({ ...attachment, roomCode, playerId: null });
-      ack({ ok: true, roomCode, token }); this.broadcast(room); await this.persist(); await this.schedule();
+      ws.serializeAttachment({ ...attachment, roomCode, playerId: hostPlayerId, viewer: false });
+      ack({ ok: true, roomCode, token, playerId: hostPlayerId, playerToken, name: hostName }); this.broadcast(room); await this.persist(); await this.schedule();
       return;
     }
 
@@ -121,8 +125,11 @@ export class ShowtimeHub {
       if (!room || room.tokenHash !== await hash(String(payload.token || ""))) return ack({ ok: false, error: "Host session expired." });
       const previousSocketId = room.hostSocketId;
       room.hostSocketId = attachment.socketId;
-      ws.serializeAttachment({ ...attachment, roomCode, playerId: null });
-      this.closePreviousSocket(roomCode, previousSocketId, null);
+      room.playerSockets[room.hostPlayerId] = attachment.socketId;
+      const hostPlayer = room.players.find((player) => player.id === room.hostPlayerId);
+      if (hostPlayer) hostPlayer.connected = true;
+      ws.serializeAttachment({ ...attachment, roomCode, playerId: room.hostPlayerId, viewer: false });
+      this.closePreviousSocket(roomCode, previousSocketId, room.hostPlayerId);
       this.broadcastEvent(roomCode, "host-reconnected", null);
       ack({ ok: true }); this.broadcast(room); await this.touch(room); return;
     }
@@ -139,6 +146,12 @@ export class ShowtimeHub {
       ws.serializeAttachment({ ...attachment, roomCode, playerId });
       this.closePreviousSocket(roomCode, previousSocketId, playerId);
       ack({ ok: true }); this.broadcast(room); if (room.answers.some((answer) => answer.playerId === playerId)) emit("answer-locked", { playerId }); await this.touch(room); return;
+    }
+
+    if (message.event === "join-tv") {
+      if (!room) return ack({ ok: false, error: "Room code not found." });
+      ws.serializeAttachment({ ...attachment, roomCode, playerId: null, viewer: true });
+      ack({ ok: true, roomCode }); this.broadcast(room); await this.touch(room); return;
     }
 
     if (message.event === "join-room" && !this.allow(attachment.ip || attachment.socketId, "join-room", 12, 60000)) return ack({ ok: false, error: "Too many join attempts. Try again shortly." });
@@ -239,7 +252,7 @@ export class ShowtimeHub {
       const player = room.players.find((p) => p.id === a.playerId); if (player) player.connected = false;
       this.broadcast(room);
     }
-    if (!a.playerId && room.hostSocketId === a.socketId) {
+    if (room.hostSocketId === a.socketId) {
       if (room.phase === "question" && !room.paused) {
         room.remaining = Math.max(0, (room.deadline || Date.now()) - Date.now());
         room.paused = true; room.deadline = null; room.nextClueAt = null;
