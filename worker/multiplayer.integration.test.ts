@@ -86,8 +86,9 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
     const player = await openSocket(url.replace("http:", "ws:") + "/ws");
     sockets.push(player);
     players.push(player);
-    const joined = await send(player, "join-room", { roomCode: created.roomCode, name: "Test Player " + (index + 1) }, index + 2);
+    const joined = await send(player, "join-room", { roomCode: created.roomCode, name: index === 0 ? "Test\\u0000 Player 1" : "Test Player " + (index + 1) }, index + 2);
     assert.equal(joined.ok, true, "each of four players should join the Durable Object room");
+    if (index === 0) assert.equal(joined.playerId.length > 0, true, "joined player should receive a session identity");
     playerSessions.push({ playerId: joined.playerId, token: joined.token });
   }
   const fifth = await openSocket(url.replace("http:", "ws:") + "/ws");
@@ -111,6 +112,12 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.ok(questionState.question?.options?.length, "first Big Quiz question should have choices");
   assert.equal(questionState.question.answer, undefined, "correct answer must remain private");
   assert.equal(questionState.correctAnswer, null);
+  const invalidChoice = await send(players[1], "submit-answer", {
+    roomCode: created.roomCode,
+    value: "definitely-not-an-option"
+  }, 70);
+  assert.equal(invalidChoice.ok, false, "the Worker must reject answers outside the published options");
+  assert.match(invalidChoice.error || "", /listed answers/i);
 
   const unauthorizedHostAction = await send(players[0], "host-action", {
     roomCode: created.roomCode,
@@ -143,6 +150,12 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   await delay(150);
   const resumedPlayer = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(resumedPlayer);
+  const wrongPlayerToken = await send(resumedPlayer, "resume-player", {
+    roomCode: created.roomCode,
+    playerId: playerSessions[0].playerId,
+    token: playerSessions[1].token
+  }, 71);
+  assert.equal(wrongPlayerToken.ok, false, "a different player session token must not resume this player");
   const playerReconnectedPromise = waitForEvent(resumedHost, "state", (state) => state.players.some((p: any) => p.id === playerSessions[0].playerId && p.connected), "player reconnected state");
   const playerResume = await send(resumedPlayer, "resume-player", {
     roomCode: created.roomCode,
