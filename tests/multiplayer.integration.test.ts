@@ -12,7 +12,7 @@ type Snapshot = {
   question: { options?: string[]; answer?: unknown; explanation?: unknown } | null;
   correctAnswer: unknown;
   revealedAnswers: unknown;
-  players?: { id: string; connected: boolean }[];
+  players?: { id: string; connected: boolean; score: number }[];
 };
 
 function emitAck<T extends Ack>(socket: Socket, event: string, payload: unknown): Promise<T> {
@@ -145,6 +145,8 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
     value: questionState.question!.options![0]
   });
   assert.equal(submitted.ok, true);
+  const duplicateSubmission = await emitAck<Ack>(players[0], "submit-answer", { roomCode: created.roomCode, value: questionState.question!.options![1] });
+  assert.equal(duplicateSubmission.ok, false);
   const privateState = await privateStatePromise;
   assert.equal(privateState.phase, "question");
   assert.equal(privateState.revealedAnswers, null);
@@ -170,4 +172,8 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   const revealed = await revealPromise;
   assert.ok(revealed.revealedAnswers);
   assert.notEqual(revealed.correctAnswer, null);
+  const scoresBeforeDuplicateReveal = revealed.players?.map((player) => player.score);
+  const duplicateReveal = await emitAck<Ack>(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "reveal" });
+  assert.equal(duplicateReveal.ok, true);
+  assert.deepEqual(revealed.players?.map((player) => player.score), scoresBeforeDuplicateReveal);
 });
