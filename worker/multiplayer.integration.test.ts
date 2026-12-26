@@ -293,19 +293,25 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   await hostResumeState;
   resumedHost = answeredHostSocket;
 
-  const revealPromise = waitForEvent(players[0], "state", (state) => state.phase === "reveal", "final reveal state");
-  for (let index = 1; index < players.length; index += 1) {
-    const submitted = await send(players[index], "submit-answer", {
-      roomCode: created.roomCode,
-      value: correctAnswer
-    }, 10 + index);
-    assert.equal(submitted.ok, true, "each player should be able to submit exactly one answer");
-  }
-  // The host answer was already locked before its reconnect; the restored lock must not require a second submission.
+  // A player who disconnects without answering must not hold the round open.
+  const disconnectedPlayerId = playerSessions[2].playerId;
+  const disconnectedPlayerState = waitForEvent(resumedHost, "state", (state) =>
+    state.phase === "question" && state.players.some((player: any) => player.id === disconnectedPlayerId && !player.connected),
+    "unanswered player disconnect is reflected in room state");
+  players[2].close();
+  await disconnectedPlayerState;
+  const revealPromise = waitForEvent(players[0], "state", (state) => state.phase === "reveal", "automatic reveal after all connected players answer");
+  const lastConnectedAnswer = await send(players[1], "submit-answer", {
+    roomCode: created.roomCode,
+    value: correctAnswer
+  }, 11);
+  assert.equal(lastConnectedAnswer.ok, true);
+  // The host answer was already locked before its reconnect. The disconnected fourth player is excluded from the reveal gate.
   const finalState = await revealPromise;
-  assert.equal(finalState.revealedAnswers?.length, 4, "all four answers, including the host-player, should be revealed together");
-  assert.ok(finalState.revealedAnswers?.every((answer: any) => answer.correct && answer.points === 100), "all four correct Big Quiz answers should earn 100 points");
-  assert.ok(finalState.players.every((player: any) => player.score === 100), "server-side scoring should update every player's leaderboard score");
+  assert.equal(finalState.revealedAnswers?.length, 3, "all three connected answers, including the host-player, should be revealed together");
+  assert.ok(finalState.revealedAnswers?.every((answer: any) => answer.correct && answer.points === 100), "all connected correct Big Quiz answers should earn 100 points");
+  assert.ok(finalState.players.filter((player: any) => player.connected).every((player: any) => player.score === 100), "server-side scoring should update every connected player's leaderboard score");
+  assert.equal(finalState.players.find((player: any) => player.id === disconnectedPlayerId)?.score, 0, "a disconnected player who did not answer should not receive points");
 
   // The frame limit is measured in UTF-8 bytes, not JavaScript UTF-16 code units.
   const oversized = await openSocket(url.replace("http:", "ws:") + "/ws");
