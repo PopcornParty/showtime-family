@@ -23,6 +23,11 @@ test("question IDs are unique and every question has valid core content", () => 
   }
 });
 
+test("non-mystery questions do not repeat exact prompts", () => {
+  const prompts = QUESTIONS.filter((question) => question.type !== "mystery").map((question) => question.prompt.trim().toLocaleLowerCase());
+  assert.equal(new Set(prompts).size, prompts.length, "replace repeated prompts instead of recycling them");
+});
+
 test("choice questions have distinct options and a valid answer", () => {
   for (const question of QUESTIONS.filter((item) => item.type !== "number" && item.type !== "mystery")) {
     assert.ok(question.options && question.options.length >= 2, `${question.id} needs at least two options`);
