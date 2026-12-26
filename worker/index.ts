@@ -297,7 +297,7 @@ export class ShowtimeHub {
       roomCode: room.code, phase: room.phase, players: room.players.map((p) => ({ ...p })),
       roundIndex: room.ri, questionIndex: room.qi, roundId: q?.roundId ?? null, serverTime: Date.now(),
       question: q ? { id: q.id, roundId: q.roundId, category: q.category, prompt: q.prompt, type: q.type,
-        options: q.options, timeLimit: q.timeLimit, clues: q.clues?.slice(0, room.phase === "reveal" ? 3 : room.clueIndex + 1), unit: q.unit } : null,
+        options: q.options, timeLimit: q.timeLimit, sliderMax: q.sliderMax, clues: q.clues?.slice(0, room.phase === "reveal" ? 3 : room.clueIndex + 1), unit: q.unit } : null,
       answersReceived: countConnectedAnswers(room.players, room.answers), deadline: room.deadline, paused: room.paused,
       clueIndex: room.clueIndex, revealedAnswers: room.revealed, correctAnswer: room.phase === "reveal" ? (room.pollWinner || q?.answer || null) : null,
       pollResults: room.phase === "reveal" ? room.pollResults : null,
