@@ -66,7 +66,6 @@ export class ShowtimeHub {
     const client = pair[0], server = pair[1];
     this.state.acceptWebSocket(server);
     server.serializeAttachment({ socketId: crypto.randomUUID(), ip: request.headers.get("cf-connecting-ip") || "unknown", roomCode: null, playerId: null });
-    server.send(JSON.stringify({ type: "event", event: "connect" }));
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -233,6 +232,10 @@ export class ShowtimeHub {
 
   private allow(key: string, event: string, limit: number, windowMs: number): boolean {
     const id = key + ":" + event, now = Date.now();
+    if (this.limiter.size > 1000) {
+      for (const [entry, bucket] of this.limiter) if (now >= bucket.resetAt) this.limiter.delete(entry);
+      while (this.limiter.size > 1000) this.limiter.delete(this.limiter.keys().next().value!);
+    }
     let bucket = this.limiter.get(id);
     if (!bucket || now >= bucket.resetAt) { bucket = { count: 0, resetAt: now + windowMs }; this.limiter.set(id, bucket); }
     if (bucket.count >= limit) return false;
