@@ -12,6 +12,7 @@ type Snapshot = {
   question: { options?: string[]; answer?: unknown; explanation?: unknown } | null;
   correctAnswer: unknown;
   revealedAnswers: unknown;
+  players?: { id: string; connected: boolean }[];
 };
 
 function emitAck<T extends Ack>(socket: Socket, event: string, payload: unknown): Promise<T> {
@@ -96,7 +97,9 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   }
 
   const oldPlayer = players[0];
+  const disconnectedStatePromise = waitForState(host, (state) => state.players?.some((player) => player.id === playerSessions[0].playerId && !player.connected) ?? false);
   oldPlayer.disconnect();
+  await disconnectedStatePromise;
   const reconnectingPlayer = await connect(url);
   sockets.push(reconnectingPlayer);
   const badResume = await emitAck<Ack>(reconnectingPlayer, "resume-player", {
