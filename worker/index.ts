@@ -125,12 +125,13 @@ export class ShowtimeHub {
       ack({ ok: true }); this.broadcast(room); await this.touch(room); return;
     }
 
+    if (message.event === "join-room" && !this.allow(attachment.ip || attachment.socketId, "join-room", 12, 60000)) return ack({ ok: false, error: "Too many join attempts. Try again shortly." });
+    if (message.event === "submit-answer" && !this.allow(attachment.ip || attachment.socketId, "submit-answer", 10, 60000)) return ack({ ok: false, error: "Too many answer attempts. Try again shortly." });
     const roomCode = String(payload.roomCode || "").toUpperCase();
     const room = this.rooms.get(roomCode);
     if (!room) return ack({ ok: false, error: message.event === "join-room" ? "Room code not found." : "Room not found." });
 
     if (message.event === "join-room") {
-      if (!this.allow(attachment.ip || attachment.socketId, "join-room", 12, 60000)) return ack({ ok: false, error: "Too many join attempts. Try again shortly." });
       if (room.phase !== "lobby") return ack({ ok: false, error: "The show has already started." });
       if (room.players.length >= 4) return ack({ ok: false, error: "This room already has four players." });
       const name = (typeof payload.name === "string" ? payload.name : "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 18);
@@ -169,7 +170,6 @@ export class ShowtimeHub {
     }
 
     if (message.event === "submit-answer") {
-      if (!this.allow(attachment.ip || attachment.socketId, "submit-answer", 10, 60000)) return ack({ ok: false, error: "Too many answer attempts. Try again shortly." });
       const playerId = attachment.playerId || "";
       const player = room.players.find((p) => p.id === playerId);
       if (!player || room.playerSockets[playerId] !== attachment.socketId || room.phase !== "question" || room.paused) return ack({ ok: false, error: "Answers are closed." });
