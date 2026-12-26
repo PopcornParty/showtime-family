@@ -106,7 +106,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.match(rateLimited.error || "", /too many join attempts/i, "unknown room codes must still be rate limited");
 
   const questionPromise = waitForEvent(players[0], "state", (state) => state.phase === "question", "initial question");
-  const started = await send(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "start" }, 7);
+  const started = await send(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "start-short" }, 7);
   assert.equal(started.ok, true);
   const questionState = await questionPromise;
   assert.ok(questionState.question?.options?.length, "first Big Quiz question should have choices");
@@ -223,27 +223,27 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const closeEvent = await closed;
   assert.equal(closeEvent.code, 1009, "oversized UTF-8 frames must be rejected");
 
-  // A complete Quick Show must progress through all six rounds and finish cleanly.
-  const quickHost = await openSocket(url.replace("http:", "ws:") + "/ws");
-  const quickPlayer = await openSocket(url.replace("http:", "ws:") + "/ws");
-  sockets.push(quickHost, quickPlayer);
-  const quickRoom = await send(quickHost, "create-room", {}, 100);
-  assert.equal(quickRoom.ok, true);
-  const quickJoined = await send(quickPlayer, "join-room", { roomCode: quickRoom.roomCode, name: "Quick Player" }, 101);
-  assert.equal(quickJoined.ok, true);
-  const firstQuickQuestion = waitForEvent(quickHost, "state", (state) => state.phase === "question", "Quick Show start");
-  const quickStarted = await send(quickHost, "host-action", { roomCode: quickRoom.roomCode, token: quickRoom.token, action: "start-short" }, 102);
-  assert.equal(quickStarted.ok, true);
-  let current = await firstQuickQuestion;
-  const visitedRounds = new Set<string>();
-  for (let index = 0; index < 18; index += 1) {
+  // Continue the same room through a complete Quick Show without exceeding
+  // the per-IP join-attempt limit exercised above.
+  const visitedRounds = new Set<string>([finalState.roundId]);
+  const firstNextPromise = waitForEvent(resumedHost, "state", (state) => state.phase === "question" || state.phase === "finished", "Quick Show second question");
+  const firstNext = await send(resumedHost, "host-action", {
+    roomCode: created.roomCode, token: created.token, action: "next"
+  }, 100);
+  assert.equal(firstNext.ok, true);
+  let current = await firstNextPromise;
+  for (let index = 1; index < 18; index += 1) {
     assert.equal(current.phase, "question");
     assert.ok(current.roundId);
     visitedRounds.add(current.roundId);
-    const nextState = waitForEvent(quickHost, "state", (state) => state.phase === "question" || state.phase === "finished", "Quick Show progression");
-    const skipped = await send(quickHost, "host-action", { roomCode: quickRoom.roomCode, token: quickRoom.token, action: "skip" }, 110 + index * 2);
+    const nextState = waitForEvent(resumedHost, "state", (state) => state.phase === "question" || state.phase === "finished", "Quick Show progression");
+    const skipped = await send(resumedHost, "host-action", {
+      roomCode: created.roomCode, token: created.token, action: "skip"
+    }, 101 + index * 2);
     assert.equal(skipped.ok, true);
-    const next = await send(quickHost, "host-action", { roomCode: quickRoom.roomCode, token: quickRoom.token, action: "next" }, 111 + index * 2);
+    const next = await send(resumedHost, "host-action", {
+      roomCode: created.roomCode, token: created.token, action: "next"
+    }, 102 + index * 2);
     assert.equal(next.ok, true);
     current = await nextState;
     if (index < 17) assert.equal(current.phase, "question", "Quick Show should continue until all 18 questions are visited");
