@@ -112,6 +112,13 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.equal(questionState.question.answer, undefined, "correct answer must remain private");
   assert.equal(questionState.correctAnswer, null);
 
+  const unauthorizedHostAction = await send(players[0], "host-action", {
+    roomCode: created.roomCode,
+    token: created.token,
+    action: "pause"
+  }, 8);
+  assert.equal(unauthorizedHostAction.ok, false, "a player socket must not be able to use the host token");
+
   // A dropped host can resume with its secret token; the active question stays paused until resumed.
   const hostDisconnected = waitForEvent(players[0], "host-disconnected", () => true);
   host.close();
@@ -153,6 +160,12 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
     value: questionState.question.options[0]
   }, 10);
   assert.equal(firstAnswer.ok, true);
+  const duplicateAnswer = await send(players[0], "submit-answer", {
+    roomCode: created.roomCode,
+    value: questionState.question.options[1 % questionState.question.options.length]
+  }, 11);
+  assert.equal(duplicateAnswer.ok, false, "a reconnected player must not submit a second answer");
+  assert.match(duplicateAnswer.error || "", /already locked/i);
   const privateState = await privateStatePromise;
   assert.equal(privateState.revealedAnswers, null);
   assert.equal(privateState.correctAnswer, null);
