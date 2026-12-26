@@ -36,6 +36,8 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/ws") {
+      const origin = request.headers.get("Origin");
+      if (origin && origin !== url.origin) return new Response("Origin not allowed", { status: 403 });
       if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket upgrade required", { status: 426 });
       const id = env.ROOMS.idFromName("showtime-global");
       return env.ROOMS.get(id).fetch(request);
@@ -70,11 +72,13 @@ export class ShowtimeHub {
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
     await this.ready;
+    const rawText = typeof raw === "string" ? raw : new TextDecoder().decode(raw);
+    if (rawText.length > 16_384) { try { ws.close(1009, "Message too large"); } catch {} return; }
     let message: ClientMessage;
-    try { message = JSON.parse(typeof raw === "string" ? raw : new TextDecoder().decode(raw)) as ClientMessage; }
+    try { message = JSON.parse(rawText) as ClientMessage; }
     catch { return; }
     if (message.type === "ready") return;
-    if (message.type !== "event" || typeof message.event !== "string") return;
+    if (message.type !== "event" || typeof message.event !== "string" || (message.id !== undefined && (!Number.isSafeInteger(message.id) || message.id < 0))) return;
     const attachment = (ws.deserializeAttachment() || {}) as { socketId: string; ip?: string; roomCode?: string | null; playerId?: string | null };
     const payload = object(message.payload);
     const ack = (data: unknown) => {
@@ -102,7 +106,7 @@ export class ShowtimeHub {
     if (message.event === "resume-host") {
       const roomCode = String(payload.roomCode || "").toUpperCase();
       const room = this.rooms.get(roomCode);
-      if (!this.allow(attachment.socketId, "resume-host", 20, 60000)) return ack({ ok: false, error: "Too many reconnect attempts. Try again shortly." });
+      if (!this.allow(attachment.ip || attachment.socketId, "resume-host", 20, 60000)) return ack({ ok: false, error: "Too many reconnect attempts. Try again shortly." });
       if (!room || room.tokenHash !== await hash(String(payload.token || ""))) return ack({ ok: false, error: "Host session expired." });
       room.hostSocketId = attachment.socketId;
       ws.serializeAttachment({ ...attachment, roomCode, playerId: null });
