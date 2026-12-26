@@ -1,6 +1,6 @@
 # SHOWTIME
 
-A family game-show experience with one shared TV/PC host display and four private phone controllers.
+A family game-show experience with a host-player phone, up to three other private phone controllers, and a read-only TV display.
 
 ## Status
 
