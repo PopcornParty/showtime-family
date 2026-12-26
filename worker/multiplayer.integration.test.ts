@@ -3,6 +3,7 @@ import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomInt } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import testCase from "node:test";
+import { QUESTIONS } from "../shared/questions";
 
 type WireMessage = { type: "ack"; id: number; data: any } | { type: "event"; event: string; data: any };
 
@@ -121,6 +122,10 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.equal(questionState.players[0].name, "Test Player 1", "control characters must be removed from player names");
   assert.equal(questionState.question.answer, undefined, "correct answer must remain private");
   assert.equal(questionState.correctAnswer, null);
+  const bankQuestion = QUESTIONS.find((question) => question.id === questionState.question.id);
+  assert.ok(bankQuestion, "the active question must exist in the curated bank");
+  const correctAnswer = String(bankQuestion.answer);
+  assert.ok(questionState.question.options.includes(correctAnswer), "the private answer must match one of the published options");
   const invalidChoice = await send(players[1], "submit-answer", {
     roomCode: created.roomCode,
     value: "definitely-not-an-option"
@@ -179,7 +184,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const privateStatePromise = waitForEvent(resumedHost, "state", (state) => state.phase === "question" && state.answersReceived === 1, "private first-answer state");
   const firstAnswer = await send(players[0], "submit-answer", {
     roomCode: created.roomCode,
-    value: questionState.question.options[0]
+    value: correctAnswer
   }, 10);
   assert.equal(firstAnswer.ok, true);
   // A refresh after locking an answer must restore the phone controller's locked state.
@@ -198,7 +203,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   players[0] = answeredPlayerSocket;
   const duplicateAnswer = await send(players[0], "submit-answer", {
     roomCode: created.roomCode,
-    value: questionState.question.options[1 % questionState.question.options.length]
+    value: correctAnswer
   }, 11);
   assert.equal(duplicateAnswer.ok, false, "a reconnected player must not submit a second answer");
   assert.match(duplicateAnswer.error || "", /already locked/i);
@@ -210,12 +215,14 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   for (let index = 1; index < players.length; index += 1) {
     const submitted = await send(players[index], "submit-answer", {
       roomCode: created.roomCode,
-      value: questionState.question.options[index % questionState.question.options.length]
+      value: correctAnswer
     }, 10 + index);
     assert.equal(submitted.ok, true, "each player should be able to submit exactly one answer");
   }
   const finalState = await revealPromise;
   assert.equal(finalState.revealedAnswers?.length, 4, "all four answers should be revealed together after everyone answers");
+  assert.ok(finalState.revealedAnswers?.every((answer: any) => answer.correct && answer.points === 100), "all four correct Big Quiz answers should earn 100 points");
+  assert.ok(finalState.players.every((player: any) => player.score === 100), "server-side scoring should update every player's leaderboard score");
 
   // The frame limit is measured in UTF-8 bytes, not JavaScript UTF-16 code units.
   const oversized = await openSocket(url.replace("http:", "ws:") + "/ws");
