@@ -272,10 +272,11 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const answeredHostSocket = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(answeredHostSocket);
   const hostAnswerLocked = waitForEvent(answeredHostSocket, "answer-locked", (data) => data.playerId === created.playerId, "restored host answer lock after reconnect");
+  const hostResumeState = waitForEvent(answeredHostSocket, "state", (state) => state.phase === "question" && state.paused, "host question remains paused after answer restore");
   const hostResumeAfterAnswer = await send(answeredHostSocket, "resume-host", { roomCode: created.roomCode, token: created.token }, 77);
   assert.equal(hostResumeAfterAnswer.ok, true);
   await hostAnswerLocked;
-  const hostResumeState = waitForEvent(answeredHostSocket, "state", (state) => state.phase === "question" && state.paused, "host question remains paused after answer restore");
+  await hostResumeState;
   const hostResumeAction = await send(answeredHostSocket, "host-action", { roomCode: created.roomCode, token: created.token, action: "resume" }, 78);
   assert.equal(hostResumeAction.ok, true);
   await hostResumeState;
