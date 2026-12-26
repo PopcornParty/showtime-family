@@ -10,7 +10,7 @@
     "build": "tsc -b && vite build",
     "start": "tsx server/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test shared/*.test.ts"
+    "test": "tsx --test shared/*.test.ts tests/*.test.ts"
   },
   "dependencies": {
     "cors": "^2.8.5",
