@@ -138,3 +138,34 @@ test("an expired question is revealed exactly once after a Durable Object restar
   assert.equal(restored.players[0].score, 100, "recovery must not award points twice");
   assert.ok(getSaved());
 });
+
+test("a stale socket close cannot disconnect a player who has already reconnected", async () => {
+  const { hub } = makeHub();
+  const game = room({
+    playerSockets: { p1: "new-socket" },
+    players: [{ id: "p1", name: "Player", color: "#fff", score: 0, connected: true }]
+  });
+  (hub as any).rooms.set("ABCDE", game);
+  const staleSocket = {
+    deserializeAttachment: () => ({ socketId: "old-socket", roomCode: "ABCDE", playerId: "p1" })
+  } as unknown as WebSocket;
+
+  await hub.webSocketClose(staleSocket);
+
+  assert.equal(game.players[0].connected, true);
+  assert.equal(game.playerSockets.p1, "new-socket");
+});
+
+test("a stale host socket close cannot pause a game after host reconnection", async () => {
+  const { hub } = makeHub();
+  const game = room({ hostSocketId: "new-host-socket", paused: false, deadline: Date.now() + 30000 });
+  (hub as any).rooms.set("ABCDE", game);
+  const staleSocket = {
+    deserializeAttachment: () => ({ socketId: "old-host-socket", roomCode: "ABCDE", playerId: null })
+  } as unknown as WebSocket;
+
+  await hub.webSocketClose(staleSocket);
+
+  assert.equal(game.paused, false);
+  assert.equal(game.hostSocketId, "new-host-socket");
+});
