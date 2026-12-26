@@ -419,3 +419,42 @@ footer i{color:#7657e8}
 /* A TV is a passive audience screen, including while waiting in the lobby. */
 .tv-screen button{display:none!important}
 .tv-screen .brand{pointer-events:none;cursor:default}
+
+
+/* Accessibility pass: strong text contrast across the bright theme */
+:root {
+  --muted: #5d5a70;
+  --ink: #24233b;
+}
+.tag,label,.features,.right small,footer,.stage>label,.players h3 small,
+.code small,.code button,.category,.progress,.timer small,.scores h3,
+.answers,.join-card>small,.qtop,.confidence small,.cluebox small {
+  color: #5d5a70;
+}
+.hero p,.join-card p,.stage>p,.heading p,.muted,
+.round-card p,.how-steps small,.round-standings-card>p,
+.waiting p,.waiting small,.phone-instruction,.phone-reveal small {
+  color: #565368;
+}
+.look-at-tv { color: #6042c8; }
+.round-card small,.round-standing>i.same,.leader-rank { color: #5d5a70; }
+.player small,.score-feedback>span { color: #565368; }
+.secondary { color: #39334f; background: #fff; border-color: #c9c0dc; }
+.back { color: #565368; }
+.phone-options>button { color: #29243f; background: #fff; border-color: #cfc7df; }
+.cluebuttons button,.confidence button { color: #49445d; border-color: #cfc7df; }
+.stage.live .progress,.stage.live .category { color: var(--round-accent); }
+.stage.live .choices>div { color: #29243f; }
+.stage.live .choices>div>i { color: #403080; }
+.stage.live .reveal p,.reveal p { color: #4f4b60; }
+.timer small { color: #565368; }
+.host-phone-controls { border-color: #dcd5e7; }
+.host-offline { color: #765000; background: #fff4d1; }
+.error,.toast { color: #a83240; }
+@media (prefers-contrast: more) {
+  :root { --muted: #403d52; }
+  .tag,label,.features,.right small,footer,.stage>label,.players h3 small,
+  .code small,.code button,.category,.progress,.timer small,.scores h3,
+  .answers,.join-card>small,.qtop,.confidence small,.cluebox small { color: #403d52; }
+  .secondary,.phone-options>button,.cluebuttons button,.confidence button { border-width: 2px; }
+}
