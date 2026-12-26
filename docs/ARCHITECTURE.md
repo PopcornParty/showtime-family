@@ -1,10 +1,10 @@
 # SHOWTIME architecture
 
-The browser application is React + TypeScript, built with Vite. The authoritative multiplayer service is Node.js + Express + Socket.IO. Shared game types and the curated question bank live in shared/ and are imported by both browser and server.
+The browser application is React + TypeScript, built with Vite. Local development uses Node.js + Express + Socket.IO; production uses a Cloudflare Worker with a Durable Object and native WebSockets. Shared game types and the curated question bank live in shared/ and are imported by both runtimes.
 
 ## Local development
 
-Run npm install, then npm run dev. The web client listens on port 3000 and the Socket.IO server on port 4000. Open the host screen on the computer. Phones on the same Wi-Fi can open the computer's LAN address on port 3000.
+Run npm install, then npm run dev. The web client listens on port 3000 and the local Socket.IO server on port 4000. Create a party on a host-player phone, join player phones, and connect the TV as a read-only viewer. All local devices must use the PC's LAN address and same Wi-Fi.
 
 ## Production
 
@@ -20,4 +20,4 @@ Add rate limiting, room expiry, durable storage, host reconnection/takeover, a f
 
 ## Show selection
 
-The host can start a Full Show or a Quick Show. Quick Show takes three server-shuffled questions from each round. Each room's question set is fixed when the host starts, so reconnects do not change the order. Family poll reveals include the response distribution; tied top choices share the points.
+The host-player creates the room on their phone, participates as a normal player, and controls Start, pause/resume, reveal and Continue. The TV joins as a read-only viewer and cannot control the room. Other phones join as players. Quick Show takes three server-shuffled questions from each round. Each room's question set is fixed when the host starts, so reconnects do not change the order. Family poll reveals include the response distribution; tied top choices share the points.
