@@ -222,4 +222,32 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   oversized.send(oversizedPayload);
   const closeEvent = await closed;
   assert.equal(closeEvent.code, 1009, "oversized UTF-8 frames must be rejected");
+
+  // A complete Quick Show must progress through all six rounds and finish cleanly.
+  const quickHost = await openSocket(url.replace("http:", "ws:") + "/ws");
+  const quickPlayer = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(quickHost, quickPlayer);
+  const quickRoom = await send(quickHost, "create-room", {}, 100);
+  assert.equal(quickRoom.ok, true);
+  const quickJoined = await send(quickPlayer, "join-room", { roomCode: quickRoom.roomCode, name: "Quick Player" }, 101);
+  assert.equal(quickJoined.ok, true);
+  const firstQuickQuestion = waitForEvent(quickHost, "state", (state) => state.phase === "question", "Quick Show start");
+  const quickStarted = await send(quickHost, "host-action", { roomCode: quickRoom.roomCode, token: quickRoom.token, action: "start-short" }, 102);
+  assert.equal(quickStarted.ok, true);
+  let current = await firstQuickQuestion;
+  const visitedRounds = new Set<string>();
+  for (let index = 0; index < 18; index += 1) {
+    assert.equal(current.phase, "question");
+    assert.ok(current.roundId);
+    visitedRounds.add(current.roundId);
+    const nextState = waitForEvent(quickHost, "state", (state) => state.phase === "question" || state.phase === "finished", "Quick Show progression");
+    const skipped = await send(quickHost, "host-action", { roomCode: quickRoom.roomCode, token: quickRoom.token, action: "skip" }, 110 + index * 2);
+    assert.equal(skipped.ok, true);
+    const next = await send(quickHost, "host-action", { roomCode: quickRoom.roomCode, token: quickRoom.token, action: "next" }, 111 + index * 2);
+    assert.equal(next.ok, true);
+    current = await nextState;
+    if (index < 17) assert.equal(current.phase, "question", "Quick Show should continue until all 18 questions are visited");
+  }
+  assert.equal(current.phase, "finished", "Quick Show should finish after 18 questions");
+  assert.equal(visitedRounds.size, 6, "Quick Show must include all six rounds");
 });
