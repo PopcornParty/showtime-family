@@ -18,3 +18,19 @@ export function closestWinsPoints(distances: number[]): number[] {
 
   return result;
 }
+
+export function summarizePoll(answers: string[]): {
+  winners: string[];
+  distribution: { option: string; count: number }[];
+} {
+  const counts = new Map<string, number>();
+  for (const answer of answers) counts.set(answer, (counts.get(answer) ?? 0) + 1);
+  const distribution = [...counts.entries()]
+    .map(([option, count]) => ({ option, count }))
+    .sort((a, b) => b.count - a.count || a.option.localeCompare(b.option));
+  const highest = distribution[0]?.count ?? 0;
+  return {
+    winners: distribution.filter((item) => item.count === highest).map((item) => item.option),
+    distribution
+  };
+}
