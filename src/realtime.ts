@@ -7,7 +7,6 @@ class WorkerSocket {
   private ws: WebSocket | null = null;
   private listeners = new Map<string, Set<Handler>>();
   private callbacks = new Map<number, Handler>();
-  private queue: string[] = [];
   private nextId = 1;
   private retry = 500;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -32,7 +31,10 @@ class WorkerSocket {
     if (callback && id !== undefined) this.callbacks.set(id, callback);
     const message = JSON.stringify({ type: "event", event, payload: payload ?? {}, id });
     if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(message);
-    else this.queue.push(message);
+    else if (callback && id !== undefined) {
+      this.callbacks.delete(id);
+      callback({ ok: false, error: "Not connected. Please wait for reconnection." });
+    }
     return this;
   }
 
@@ -49,7 +51,6 @@ class WorkerSocket {
       this.connected = true;
       this.retry = 500;
       ws.send(JSON.stringify({ type: "ready" }));
-      for (const message of this.queue.splice(0)) ws.send(message);
       this.dispatch("connect");
     });
     ws.addEventListener("message", (event) => {
@@ -67,6 +68,10 @@ class WorkerSocket {
       const wasConnected = this.connected;
       this.connected = false;
       if (wasConnected) this.dispatch("disconnect");
+      for (const [id, callback] of this.callbacks) {
+        this.callbacks.delete(id);
+        callback({ ok: false, error: "Connection lost. Please try again." });
+      }
       if (this.closed || this.retryTimer) return;
       this.retryTimer = setTimeout(() => {
         this.retryTimer = null;
