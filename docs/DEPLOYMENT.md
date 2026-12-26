@@ -6,9 +6,9 @@
 2. Clone this repository.
 3. Run `npm install`.
 4. Run `npm run dev`.
-5. On the host PC, open `http://localhost:3000` and select HOST A SHOW.
-6. Find the PC's local IPv4 address (Windows: run `ipconfig` and use the IPv4 address for the active Wi-Fi/Ethernet adapter).
-7. Connect phones to the same Wi-Fi and open `http://PC-LAN-IP:3000/?join=ROOMCODE` or scan the QR code on the TV.
+5. Find the PC's local IPv4 address (Windows: run `ipconfig` and use the IPv4 address for the active Wi-Fi/Ethernet adapter).
+6. On the host PC, open `http://PC-LAN-IP:3000` (not `localhost`) and select HOST A SHOW. The Vite development server forwards live Socket.IO traffic to the game server.
+7. Connect phones to the same Wi-Fi and open the join link shown on the TV, or enter the five-character room code at the same address. The host can copy the join link directly.
 8. Allow Node.js through the Windows private-network firewall prompt if Windows asks.
 
 The PC must remain awake and connected while the game is running. This local mode is ideal for testing together in one home.
