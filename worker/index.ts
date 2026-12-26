@@ -1,0 +1,312 @@
+import { ROUNDS, roundQuestions } from "../shared/questions";
+import type { GameState, Player, Question } from "../shared/types";
+import { closestWinsPoints, summarizePoll } from "../shared/scoring";
+import { shuffleWith } from "../shared/shuffle";
+
+export interface Env {
+  ROOMS: DurableObjectNamespace<ShowtimeHub>;
+  ASSETS: Fetcher;
+}
+
+type Answer = { playerId: string; value: string };
+type Room = {
+  code: string; hostSocketId: string; tokenHash: string;
+  playerTokens: Record<string, string>; playerSockets: Record<string, string>;
+  questionSets: Question[][]; players: Player[]; phase: GameState["phase"];
+  ri: number; qi: number; q: Question | null; answers: Answer[];
+  revealed: GameState["revealedAnswers"]; deadline: number | null;
+  paused: boolean; remaining: number; clueIndex: number;
+  pollWinner: string | null; pollResults: { option: string; count: number }[] | null;
+  lastActivity: number; nextClueAt: number | null;
+};
+type ClientMessage = { type: "event"; event: string; payload?: any; id?: number } | { type: "ready" };
+
+const colours = ["#F3B94F", "#65B8E8", "#E88B9C", "#8BCB9A"];
+const clean = (value: string) => value.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+const code = () => Array.from({ length: 5 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
+const hash = async (value: string) => {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+};
+const object = (value: unknown): Record<string, any> =>
+  value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, any> : {};
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname === "/ws") {
+      if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket upgrade required", { status: 426 });
+      const id = env.ROOMS.idFromName("showtime-global");
+      return env.ROOMS.get(id).fetch(request);
+    }
+    if (url.pathname === "/health") return Response.json({ ok: true, service: "showtime", runtime: "cloudflare-durable-objects" });
+    return env.ASSETS.fetch(request);
+  }
+};
+
+export class ShowtimeHub {
+  private rooms = new Map<string, Room>();
+  private limiter = new Map<string, { count: number; resetAt: number }>();
+  private ready: Promise<void>;
+
+  constructor(private state: DurableObjectState, private env: Env) {
+    this.ready = state.blockConcurrencyWhile(async () => {
+      const saved = await state.storage.get<Record<string, Room>>("rooms");
+      if (saved) this.rooms = new Map(Object.entries(saved));
+    });
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    await this.ready;
+    if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket upgrade required", { status: 426 });
+    const pair = new WebSocketPair();
+    const client = pair[0], server = pair[1];
+    this.state.acceptWebSocket(server);
+    server.serializeAttachment({ socketId: crypto.randomUUID(), roomCode: null, playerId: null });
+    server.send(JSON.stringify({ type: "event", event: "connect" }));
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
+    await this.ready;
+    let message: ClientMessage;
+    try { message = JSON.parse(typeof raw === "string" ? raw : new TextDecoder().decode(raw)) as ClientMessage; }
+    catch { return; }
+    if (message.type === "ready") return;
+    if (message.type !== "event" || typeof message.event !== "string") return;
+    const attachment = (ws.deserializeAttachment() || {}) as { socketId: string; roomCode?: string | null; playerId?: string | null };
+    const payload = object(message.payload);
+    const ack = (data: unknown) => {
+      if (message.id !== undefined) ws.send(JSON.stringify({ type: "ack", id: message.id, data }));
+    };
+    const emit = (event: string, data: unknown) => ws.send(JSON.stringify({ type: "event", event, data }));
+
+    if (message.event === "create-room") {
+      if (!this.allow(attachment.socketId, "create-room", 5, 60000)) return ack({ ok: false, error: "Too many room requests. Try again shortly." });
+      let roomCode = code(); while (this.rooms.has(roomCode)) roomCode = code();
+      const token = crypto.randomUUID();
+      const room: Room = {
+        code: roomCode, hostSocketId: attachment.socketId, tokenHash: await hash(token),
+        playerTokens: {}, playerSockets: {}, questionSets: [], players: [], phase: "lobby",
+        ri: 0, qi: 0, q: null, answers: [], revealed: null, deadline: null, paused: false,
+        remaining: 0, clueIndex: 0, pollWinner: null, pollResults: null,
+        lastActivity: Date.now(), nextClueAt: null
+      };
+      this.rooms.set(roomCode, room);
+      ws.serializeAttachment({ ...attachment, roomCode, playerId: null });
+      ack({ ok: true, roomCode, token }); this.broadcast(room); await this.persist(); await this.schedule();
+      return;
+    }
+
+    if (message.event === "resume-host") {
+      const roomCode = String(payload.roomCode || "").toUpperCase();
+      const room = this.rooms.get(roomCode);
+      if (!this.allow(attachment.socketId, "resume-host", 20, 60000)) return ack({ ok: false, error: "Too many reconnect attempts. Try again shortly." });
+      if (!room || room.tokenHash !== await hash(String(payload.token || ""))) return ack({ ok: false, error: "Host session expired." });
+      room.hostSocketId = attachment.socketId;
+      ws.serializeAttachment({ ...attachment, roomCode, playerId: null });
+      this.broadcastEvent(roomCode, "host-reconnected", null);
+      ack({ ok: true }); this.broadcast(room); await this.touch(room); return;
+    }
+
+    if (message.event === "resume-player") {
+      const roomCode = String(payload.roomCode || "").toUpperCase();
+      const room = this.rooms.get(roomCode);
+      const playerId = String(payload.playerId || "");
+      const player = room?.players.find((p) => p.id === playerId);
+      if (!this.allow(attachment.socketId, "resume-player", 20, 60000)) return ack({ ok: false, error: "Too many reconnect attempts. Try again shortly." });
+      if (!room || !player || room.playerTokens[playerId] !== await hash(String(payload.token || ""))) return ack({ ok: false, error: "Player session expired." });
+      room.playerSockets[playerId] = attachment.socketId; player.connected = true;
+      ws.serializeAttachment({ ...attachment, roomCode, playerId });
+      ack({ ok: true }); this.broadcast(room); await this.touch(room); return;
+    }
+
+    const roomCode = String(payload.roomCode || "").toUpperCase();
+    const room = this.rooms.get(roomCode);
+    if (!room) return ack({ ok: false, error: message.event === "join-room" ? "Room code not found." : "Room not found." });
+
+    if (message.event === "join-room") {
+      if (!this.allow(attachment.socketId, "join-room", 12, 60000)) return ack({ ok: false, error: "Too many join attempts. Try again shortly." });
+      if (room.phase !== "lobby") return ack({ ok: false, error: "The show has already started." });
+      if (room.players.length >= 4) return ack({ ok: false, error: "This room already has four players." });
+      const name = (typeof payload.name === "string" ? payload.name : "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 18);
+      if (!name) return ack({ ok: false, error: "Enter a name." });
+      const player: Player = { id: crypto.randomUUID(), name, color: colours[room.players.length], score: 0, connected: true };
+      const token = crypto.randomUUID();
+      room.players.push(player); room.playerTokens[player.id] = await hash(token);
+      room.playerSockets[player.id] = attachment.socketId;
+      ws.serializeAttachment({ ...attachment, roomCode, playerId: player.id });
+      ack({ ok: true, playerId: player.id, token }); this.broadcast(room); await this.touch(room); return;
+    }
+
+    if (message.event === "host-action") {
+      if (!this.allow(attachment.socketId, "host-action", 60, 60000)) return ack({ ok: false, error: "Too many host actions. Try again shortly." });
+      if (room.hostSocketId !== attachment.socketId || room.tokenHash !== await hash(String(payload.token || ""))) return ack({ ok: false, error: "Host permission required." });
+      const action = String(payload.action || "");
+      if ((action === "start" || action === "start-short") && room.phase === "lobby" && room.players.length) {
+        room.ri = 0; room.qi = 0;
+        room.questionSets = ROUNDS.map((round) => shuffleWith(roundQuestions(round.id), (max) => Math.floor(Math.random() * max)));
+        if (action === "start-short") room.questionSets = room.questionSets.map((questions) => questions.slice(0, 3));
+        this.ask(room);
+      } else if (action === "reveal") this.reveal(room);
+      else if (action === "next" && room.phase === "reveal") { room.qi++; this.ask(room); }
+      else if (action === "pause" && room.phase === "question" && !room.paused) {
+        room.remaining = Math.max(0, (room.deadline || Date.now()) - Date.now());
+        room.paused = true; room.deadline = null; room.nextClueAt = null;
+      } else if (action === "resume" && room.phase === "question" && room.paused) {
+        room.paused = false; room.deadline = Date.now() + room.remaining;
+        room.nextClueAt = room.q?.type === "mystery" && room.clueIndex < 2 ? Date.now() + 15000 : null;
+      } else if (action === "skip" && (room.phase === "question" || room.phase === "reveal")) {
+        room.phase = "reveal"; room.deadline = null; room.nextClueAt = null; room.revealed = [];
+      } else if (action === "end") {
+        room.phase = "finished"; room.q = null; room.deadline = null; room.nextClueAt = null;
+      } else return ack({ ok: false, error: "Action unavailable." });
+      ack({ ok: true }); this.broadcast(room); await this.touch(room); return;
+    }
+
+    if (message.event === "submit-answer") {
+      if (!this.allow(attachment.socketId, "submit-answer", 10, 60000)) return ack({ ok: false, error: "Too many answer attempts. Try again shortly." });
+      const playerId = attachment.playerId || "";
+      const player = room.players.find((p) => p.id === playerId);
+      if (!player || room.playerSockets[playerId] !== attachment.socketId || room.phase !== "question" || room.paused) return ack({ ok: false, error: "Answers are closed." });
+      if (room.answers.some((a) => a.playerId === playerId)) return ack({ ok: false, error: "Your answer is already locked." });
+      const raw = String(payload.value || "").slice(0, 120), q = room.q;
+      if (!raw.trim() || !q) return ack({ ok: false, error: "Choose an answer first." });
+      const selected = raw.split("|")[0];
+      if (q.type === "number" && !Number.isFinite(Number(raw))) return ack({ ok: false, error: "Enter a valid number." });
+      if (q.type !== "number" && q.type !== "mystery" && !q.options?.includes(selected)) return ack({ ok: false, error: "Choose one of the listed answers." });
+      if (q.type === "confidence") {
+        const confidence = Number(raw.split("|")[1] || 1);
+        if (!Number.isInteger(confidence) || confidence < 1 || confidence > 3) return ack({ ok: false, error: "Choose a valid confidence level." });
+      }
+      const value = q.type === "mystery" ? String(room.clueIndex + 1) + "|" + raw : raw;
+      room.answers.push({ playerId, value });
+      ack({ ok: true }); this.broadcast(room);
+      if (room.answers.length === room.players.length) this.reveal(room);
+      await this.touch(room); return;
+    }
+    ack({ ok: false, error: "Unknown event." });
+  }
+
+  async webSocketClose(ws: WebSocket): Promise<void> { await this.disconnect(ws); }
+  async webSocketError(ws: WebSocket): Promise<void> { await this.disconnect(ws); }
+
+  async alarm(): Promise<void> {
+    await this.ready;
+    const now = Date.now();
+    for (const [code, room] of this.rooms) {
+      if (now - room.lastActivity > 30 * 60 * 1000) {
+        this.rooms.delete(code); this.broadcastEvent(code, "room-expired", null); continue;
+      }
+      if (room.phase === "question" && !room.paused && room.deadline && now >= room.deadline) this.reveal(room);
+      else if (room.phase === "question" && !room.paused && room.nextClueAt && now >= room.nextClueAt && room.clueIndex < 2) {
+        room.clueIndex++; room.nextClueAt = room.clueIndex < 2 ? now + 15000 : null; this.broadcast(room);
+      }
+    }
+    await this.persist(); await this.schedule();
+  }
+
+  private async disconnect(ws: WebSocket) {
+    await this.ready;
+    const a = (ws.deserializeAttachment() || {}) as { socketId?: string; roomCode?: string | null; playerId?: string | null };
+    if (!a.roomCode) return;
+    const room = this.rooms.get(a.roomCode); if (!room) return;
+    if (a.playerId && room.playerSockets[a.playerId] === a.socketId) {
+      delete room.playerSockets[a.playerId];
+      const player = room.players.find((p) => p.id === a.playerId); if (player) player.connected = false;
+      this.broadcast(room);
+    }
+    if (!a.playerId && room.hostSocketId === a.socketId) {
+      if (room.phase === "question" && !room.paused) {
+        room.remaining = Math.max(0, (room.deadline || Date.now()) - Date.now());
+        room.paused = true; room.deadline = null; room.nextClueAt = null;
+      }
+      this.broadcastEvent(room.code, "host-disconnected", null); this.broadcast(room);
+    }
+    await this.touch(room);
+  }
+
+  private allow(key: string, event: string, limit: number, windowMs: number): boolean {
+    const id = key + ":" + event, now = Date.now();
+    let bucket = this.limiter.get(id);
+    if (!bucket || now >= bucket.resetAt) { bucket = { count: 0, resetAt: now + windowMs }; this.limiter.set(id, bucket); }
+    if (bucket.count >= limit) return false;
+    bucket.count++; return true;
+  }
+
+  private stateOf(room: Room): GameState {
+    const q = room.q;
+    return {
+      roomCode: room.code, phase: room.phase, players: room.players.map((p) => ({ ...p })),
+      roundIndex: room.ri, questionIndex: room.qi, roundId: q?.roundId ?? null,
+      question: q ? { id: q.id, roundId: q.roundId, category: q.category, prompt: q.prompt, type: q.type,
+        options: q.options, timeLimit: q.timeLimit, clues: q.clues?.slice(0, room.phase === "reveal" ? 3 : room.clueIndex + 1), unit: q.unit } : null,
+      answersReceived: room.answers.length, deadline: room.deadline, paused: room.paused,
+      clueIndex: room.clueIndex, revealedAnswers: room.revealed, correctAnswer: room.phase === "reveal" ? (room.pollWinner || q?.answer || null) : null,
+      pollResults: room.phase === "reveal" ? room.pollResults : null,
+      explanation: room.phase === "reveal" ? (q?.explanation ?? null) : null
+    };
+  }
+
+  private broadcast(room: Room) {
+    room.lastActivity = Date.now();
+    this.broadcastEvent(room.code, "state", this.stateOf(room));
+  }
+  private broadcastEvent(roomCode: string, event: string, data: unknown) {
+    for (const ws of this.state.getWebSockets()) {
+      const a = (ws.deserializeAttachment() || {}) as { roomCode?: string | null };
+      if (a.roomCode === roomCode && ws.readyState === WebSocket.OPEN) {
+        try { ws.send(JSON.stringify({ type: "event", event, data })); } catch {}
+      }
+    }
+  }
+  private reveal(room: Room) {
+    if (room.phase !== "question" || !room.q) return;
+    room.phase = "reveal"; room.deadline = null; room.nextClueAt = null;
+    const q = room.q, list = room.answers;
+    let out: NonNullable<GameState["revealedAnswers"]> = [];
+    if (q.roundId === "closest-wins") {
+      const rank = list.map((a) => ({ ...a, distance: Math.abs(Number(a.value) - Number(q.answer)) })).sort((a, b) => a.distance - b.distance);
+      const points = closestWinsPoints(rank.map((a) => a.distance));
+      out = rank.map((a, i) => ({ playerId: a.playerId, value: a.value, correct: a.distance === 0, points: points[i] ?? 0 }));
+    } else if (q.roundId === "mystery-box") {
+      out = list.map((a) => { const bits = a.value.split("|"); const ok = clean(bits.slice(1).join("|")) === clean(String(q.answer));
+        return { playerId: a.playerId, value: bits.slice(1).join("|"), correct: ok, points: ok ? ([200, 150, 100][Number(bits[0]) - 1] ?? 100) : 0 }; });
+    } else {
+      const poll = q.roundId === "prediction-room" && !q.answer;
+      let winners: string[] = [];
+      if (poll) { const summary = summarizePoll(list.map((a) => a.value.split("|")[0])); winners = summary.winners; room.pollWinner = winners.join(" / "); room.pollResults = summary.distribution; }
+      out = list.map((a) => { const bits = a.value.split("|"); const ok = poll ? winners.includes(bits[0]) : clean(bits[0]) === clean(String(q.answer));
+        const confidence = Number(bits[1] || 1); const points = ok ? (q.roundId === "final-showdown" ? [100, 150, 200][confidence - 1] : 100) : 0;
+        return { playerId: a.playerId, value: bits[0], correct: ok, points }; });
+    }
+    for (const result of out) { const player = room.players.find((p) => p.id === result.playerId); if (player) player.score += result.points; }
+    room.revealed = out; this.broadcast(room);
+  }
+  private ask(room: Room) {
+    const round = ROUNDS[room.ri];
+    if (!round) { room.phase = "finished"; room.q = null; room.deadline = null; room.nextClueAt = null; this.broadcast(room); return; }
+    const questions = room.questionSets[room.ri] ?? roundQuestions(round.id);
+    if (room.qi >= questions.length) { room.ri++; room.qi = 0; this.ask(room); return; }
+    room.q = questions[room.qi]; room.answers = []; room.revealed = null; room.pollWinner = null; room.pollResults = null;
+    room.clueIndex = 0; room.phase = "question"; room.paused = false;
+    room.deadline = Date.now() + room.q.timeLimit * 1000;
+    room.nextClueAt = room.q.type === "mystery" ? Date.now() + 15000 : null;
+    this.broadcast(room);
+  }
+  private async touch(room: Room) { room.lastActivity = Date.now(); await this.persist(); await this.schedule(); }
+  private async persist() {
+    await this.state.storage.put("rooms", Object.fromEntries(this.rooms));
+  }
+  private async schedule() {
+    const now = Date.now(); let next = Infinity;
+    for (const room of this.rooms.values()) {
+      next = Math.min(next, room.lastActivity + 30 * 60 * 1000);
+      if (room.phase === "question" && !room.paused && room.deadline) next = Math.min(next, room.deadline);
+      if (room.phase === "question" && !room.paused && room.nextClueAt) next = Math.min(next, room.nextClueAt);
+    }
+    if (Number.isFinite(next)) await this.state.storage.setAlarm(Math.max(now + 1000, next));
+    else await this.state.storage.deleteAlarm();
+  }
+}
