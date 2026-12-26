@@ -1,5 +1,5 @@
 import { ROUNDS, roundQuestions } from "../shared/questions";
-import { allConnectedPlayersAnswered } from "../shared/answers";
+import { allConnectedPlayersAnswered, countConnectedAnswers } from "../shared/answers";
 import type { GameState, Player, Question } from "../shared/types";
 import { closestWinsPoints, summarizePoll } from "../shared/scoring";
 import { shuffleWith } from "../shared/shuffle";
@@ -296,7 +296,7 @@ export class ShowtimeHub {
       roundIndex: room.ri, questionIndex: room.qi, roundId: q?.roundId ?? null,
       question: q ? { id: q.id, roundId: q.roundId, category: q.category, prompt: q.prompt, type: q.type,
         options: q.options, timeLimit: q.timeLimit, clues: q.clues?.slice(0, room.phase === "reveal" ? 3 : room.clueIndex + 1), unit: q.unit } : null,
-      answersReceived: room.answers.length, deadline: room.deadline, paused: room.paused,
+      answersReceived: countConnectedAnswers(room.players, room.answers), deadline: room.deadline, paused: room.paused,
       clueIndex: room.clueIndex, revealedAnswers: room.revealed, correctAnswer: room.phase === "reveal" ? (room.pollWinner || q?.answer || null) : null,
       pollResults: room.phase === "reveal" ? room.pollResults : null,
       explanation: room.phase === "reveal" ? (q?.explanation ?? null) : null
