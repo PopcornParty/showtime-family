@@ -2,3 +2,8 @@
 .invite-link{display:flex;align-items:center;justify-content:space-between;gap:16px;width:min(100%,520px);padding:16px 18px;background:#fff;color:#17151c;border-radius:10px;margin-top:22px;text-align:left}.invite-link div{display:grid;gap:8px;min-width:0}.invite-link small{font:9px 'DM Mono';color:#666}.invite-link b{font:700 12px 'DM Mono';overflow-wrap:anywhere}.invite-link strong{color:#17151c}.invite-link button{flex:none;border:0;border-radius:7px;padding:11px 13px;background:#17151c;color:#f3b94f;font:700 9px 'DM Mono';letter-spacing:.08em}@media(max-width:560px){.invite-link{align-items:stretch;flex-direction:column}.invite-link button{width:100%}}
 
 .host-offline{margin-top:14px;padding:12px 14px;border:1px solid #e5a34c66;background:#e5a34c12;color:#f1c77c;border-radius:8px;font:10px 'DM Mono';letter-spacing:.08em;text-align:center}
+
+.poll-results{margin:16px 0;padding:12px 14px;border:1px solid #ffffff1c;border-radius:10px;background:#ffffff08}
+.poll-results>small{display:block;margin-bottom:8px;color:#e7b85e;font:10px 'DM Mono',monospace;letter-spacing:.12em}
+.poll-results p{display:flex;justify-content:space-between;gap:12px;margin:6px 0;font-size:13px}
+.poll-results p b{color:#e7b85e;font-variant-numeric:tabular-nums}
