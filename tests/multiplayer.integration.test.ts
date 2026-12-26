@@ -81,6 +81,7 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   assert.ok(created.roomCode && created.token);
 
   const players: Socket[] = [];
+  const playerSessions: { playerId: string; token: string }[] = [];
   for (let index = 0; index < 4; index += 1) {
     const player = await connect(url);
     sockets.push(player);
@@ -91,7 +92,27 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
     });
     assert.equal(joined.ok, true);
     assert.ok(joined.playerId && joined.token);
+    playerSessions.push({ playerId: joined.playerId!, token: joined.token! });
   }
+
+  const oldPlayer = players[0];
+  oldPlayer.disconnect();
+  const reconnectingPlayer = await connect(url);
+  sockets.push(reconnectingPlayer);
+  const badResume = await emitAck<Ack>(reconnectingPlayer, "resume-player", {
+    roomCode: created.roomCode,
+    playerId: playerSessions[0].playerId,
+    token: "not-the-player-token"
+  });
+  assert.equal(badResume.ok, false);
+  const resumedStatePromise = waitForState(reconnectingPlayer, (state) => state.phase === "lobby");
+  const resumed = await emitAck<Ack>(reconnectingPlayer, "resume-player", {
+    roomCode: created.roomCode,
+    ...playerSessions[0]
+  });
+  assert.equal(resumed.ok, true);
+  assert.equal((await resumedStatePromise).phase, "lobby");
+  players[0] = reconnectingPlayer;
 
   const fifth = await connect(url);
   sockets.push(fifth);
