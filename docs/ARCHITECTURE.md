@@ -12,7 +12,7 @@ Deploy the Node server to a persistent Node host with WebSocket support and depl
 
 ## Trust boundaries
 
-The server owns room membership, answer locking, timers, correctness and points. Clients never send a score. Correct answers and other players' answers are withheld until reveal. Host actions require the original host socket and a random room token.
+The server owns room membership, answer locking, timers, correctness and points. Clients never send a score. Correct answers and other players' answers are withheld until reveal. Host actions require the current host socket and a random room token. Host and player reconnect credentials are stored as SHA-256 hashes on the server; player reconnects require a separate private token, not just a player ID. Socket events have per-client rate limits, and inbound Socket.IO payloads are capped at 16 KB. Production browser origins are restricted to the comma-separated CLIENT_ORIGIN allowlist.
 
 ## Planned hardening
 
