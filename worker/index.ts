@@ -23,7 +23,7 @@ type ClientMessage = { type: "event"; event: string; payload?: any; id?: number 
 
 const colours = ["#F3B94F", "#65B8E8", "#E88B9C", "#8BCB9A"];
 const clean = (value: string) => value.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
-const code = () => Array.from({ length: 5 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
+const code = () => { const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const bytes = crypto.getRandomValues(new Uint8Array(5)); return [...bytes].map((value) => alphabet[value % alphabet.length]).join(""); };
 const hash = async (value: string) => {
   const bytes = new TextEncoder().encode(value);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
