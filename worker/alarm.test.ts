@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ShowtimeHub } from "./index";
+import { ROUNDS, roundQuestions } from "../shared/questions";
 
 function makeHub() {
   let saved: unknown;
@@ -218,4 +219,31 @@ test("Final Showdown confidence multiplies the award only for correct answers", 
     ["p1", true, 100], ["p2", true, 200], ["p3", false, 0]
   ]);
   assert.deepEqual(game.players.map((player: any) => player.score), [100, 200, 0]);
+});
+
+test("every game round automatically reveals its answer when its question deadline expires", async () => {
+  for (const round of ROUNDS) {
+    const question = roundQuestions(round.id)[0];
+    assert.ok(question, `${round.id} must have a timed question`);
+    let value = String(question.answer);
+    if (question.type === "mystery") value = "1|" + value;
+    else if (question.type === "confidence") value += "|2";
+    else if (round.id === "prediction-room" && !question.answer) value = question.options?.[0] || "";
+    const { hub } = makeHub();
+    const game = room({
+      q: question,
+      answers: [{ playerId: "p1", value }],
+      deadline: Date.now() - 1000,
+      phase: "question",
+      pollWinner: null,
+      pollResults: null
+    });
+    (hub as any).rooms.set("ABCDE", game);
+    await hub.alarm();
+    assert.equal(game.phase, "reveal", `${round.id} should auto-reveal at its deadline`);
+    assert.equal(game.revealed?.length, 1, `${round.id} should reveal the submitted answer`);
+    const awarded = game.players[0].score;
+    await hub.alarm();
+    assert.equal(game.players[0].score, awarded, `${round.id} must not award points twice`);
+  }
 });
