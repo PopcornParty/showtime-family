@@ -169,3 +169,53 @@ test("a stale host socket close cannot pause a game after host reconnection", as
   assert.equal(game.paused, false);
   assert.equal(game.hostSocketId, "new-host-socket");
 });
+
+test("closest wins reveal ranks by distance and shares tied places", () => {
+  const { hub } = makeHub();
+  const game = room({
+    phase: "question",
+    q: { id: "closest-1", roundId: "closest-wins", category: "TEST", prompt: "Closest?", type: "number",
+      answer: 100, explanation: "Test", timeLimit: 30 },
+    players: [
+      { id: "p1", name: "One", color: "#fff", score: 0, connected: true },
+      { id: "p2", name: "Two", color: "#fff", score: 0, connected: true },
+      { id: "p3", name: "Three", color: "#fff", score: 0, connected: true },
+      { id: "p4", name: "Four", color: "#fff", score: 0, connected: true }
+    ],
+    answers: [
+      { playerId: "p1", value: "100" },
+      { playerId: "p2", value: "102" },
+      { playerId: "p3", value: "102" },
+      { playerId: "p4", value: "110" }
+    ]
+  });
+  (hub as any).reveal(game);
+  assert.deepEqual(game.revealed.map((answer: any) => [answer.playerId, answer.points]), [
+    ["p1", 200], ["p2", 125], ["p3", 125], ["p4", 50]
+  ]);
+  assert.deepEqual(game.players.map((player: any) => player.score), [200, 125, 125, 50]);
+});
+
+test("Final Showdown confidence multiplies the award only for correct answers", () => {
+  const { hub } = makeHub();
+  const game = room({
+    phase: "question",
+    q: { id: "final-1", roundId: "final-showdown", category: "TEST", prompt: "Final?", type: "confidence",
+      answer: "correct", explanation: "Test", timeLimit: 30 },
+    players: [
+      { id: "p1", name: "One", color: "#fff", score: 0, connected: true },
+      { id: "p2", name: "Two", color: "#fff", score: 0, connected: true },
+      { id: "p3", name: "Three", color: "#fff", score: 0, connected: true }
+    ],
+    answers: [
+      { playerId: "p1", value: "correct|1" },
+      { playerId: "p2", value: "correct|3" },
+      { playerId: "p3", value: "wrong|3" }
+    ]
+  });
+  (hub as any).reveal(game);
+  assert.deepEqual(game.revealed.map((answer: any) => [answer.playerId, answer.correct, answer.points]), [
+    ["p1", true, 100], ["p2", true, 200], ["p3", false, 0]
+  ]);
+  assert.deepEqual(game.players.map((player: any) => player.score), [100, 200, 0]);
+});
