@@ -63,7 +63,7 @@ export class ShowtimeHub {
     const pair = new WebSocketPair();
     const client = pair[0], server = pair[1];
     this.state.acceptWebSocket(server);
-    server.serializeAttachment({ socketId: crypto.randomUUID(), roomCode: null, playerId: null });
+    server.serializeAttachment({ socketId: crypto.randomUUID(), ip: request.headers.get("cf-connecting-ip") || "unknown", roomCode: null, playerId: null });
     server.send(JSON.stringify({ type: "event", event: "connect" }));
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -75,7 +75,7 @@ export class ShowtimeHub {
     catch { return; }
     if (message.type === "ready") return;
     if (message.type !== "event" || typeof message.event !== "string") return;
-    const attachment = (ws.deserializeAttachment() || {}) as { socketId: string; roomCode?: string | null; playerId?: string | null };
+    const attachment = (ws.deserializeAttachment() || {}) as { socketId: string; ip?: string; roomCode?: string | null; playerId?: string | null };
     const payload = object(message.payload);
     const ack = (data: unknown) => {
       if (message.id !== undefined) ws.send(JSON.stringify({ type: "ack", id: message.id, data }));
@@ -83,7 +83,7 @@ export class ShowtimeHub {
     const emit = (event: string, data: unknown) => ws.send(JSON.stringify({ type: "event", event, data }));
 
     if (message.event === "create-room") {
-      if (!this.allow(attachment.socketId, "create-room", 5, 60000)) return ack({ ok: false, error: "Too many room requests. Try again shortly." });
+      if (!this.allow(attachment.ip || attachment.socketId, "create-room", 5, 60000)) return ack({ ok: false, error: "Too many room requests. Try again shortly." });
       let roomCode = code(); while (this.rooms.has(roomCode)) roomCode = code();
       const token = crypto.randomUUID();
       const room: Room = {
@@ -209,7 +209,7 @@ export class ShowtimeHub {
 
   private async disconnect(ws: WebSocket) {
     await this.ready;
-    const a = (ws.deserializeAttachment() || {}) as { socketId?: string; roomCode?: string | null; playerId?: string | null };
+    const a = (ws.deserializeAttachment() || {}) as { socketId?: string; ip?: string; roomCode?: string | null; playerId?: string | null };
     if (!a.roomCode) return;
     const room = this.rooms.get(a.roomCode); if (!room) return;
     if (a.playerId && room.playerSockets[a.playerId] === a.socketId) {
