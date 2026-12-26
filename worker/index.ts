@@ -148,17 +148,17 @@ export class ShowtimeHub {
       ack({ ok: true }); this.broadcast(room); if (room.answers.some((answer) => answer.playerId === playerId)) emit("answer-locked", { playerId }); await this.touch(room); return;
     }
 
-    if (message.event === "join-tv") {
-      if (!room) return ack({ ok: false, error: "Room code not found." });
-      ws.serializeAttachment({ ...attachment, roomCode, playerId: null, viewer: true });
-      ack({ ok: true, roomCode }); this.broadcast(room); await this.touch(room); return;
-    }
-
     if (message.event === "join-room" && !this.allow(attachment.ip || attachment.socketId, "join-room", 12, 60000)) return ack({ ok: false, error: "Too many join attempts. Try again shortly." });
     if (message.event === "submit-answer" && !this.allow(attachment.ip || attachment.socketId, "submit-answer", 10, 60000)) return ack({ ok: false, error: "Too many answer attempts. Try again shortly." });
     const roomCode = String(payload.roomCode || "").toUpperCase();
     const room = this.rooms.get(roomCode);
     if (!room) return ack({ ok: false, error: message.event === "join-room" ? "Room code not found." : "Room not found." });
+
+    if (message.event === "join-tv") {
+      if (!room) return ack({ ok: false, error: "Room code not found." });
+      ws.serializeAttachment({ ...attachment, roomCode, playerId: null, viewer: true });
+      ack({ ok: true, roomCode }); this.broadcast(room); await this.touch(room); return;
+    }
 
     if (message.event === "join-room") {
       if (room.phase !== "lobby") return ack({ ok: false, error: "The show has already started." });
