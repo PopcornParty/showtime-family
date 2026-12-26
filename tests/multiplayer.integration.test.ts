@@ -171,6 +171,25 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   assert.equal(privateState.correctAnswer, null);
   assert.equal(privateState.question?.answer, undefined);
 
+  // The host's private answer must remain locked if their phone reconnects mid-question.
+  const hostAnswer = await emitAck<Ack>(host, "submit-answer", { roomCode: created.roomCode, value: submittedValue });
+  assert.equal(hostAnswer.ok, true);
+  host.disconnect();
+  let replacementHost = await connect(url);
+  sockets.push(replacementHost);
+  const lockPromise = new Promise<void>((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error("host answer lock was not restored after reconnect")), 3000);
+    replacementHost.once("answer-locked", () => { clearTimeout(timeout); resolve(); });
+  });
+  const pausedStatePromise = waitForState(replacementHost, (state) => state.phase === "question" && state.paused === true);
+  const hostResumed = await emitAck<Ack>(replacementHost, "resume-host", { roomCode: created.roomCode, token: created.token });
+  assert.equal(hostResumed.ok, true);
+  await pausedStatePromise;
+  await lockPromise;
+  host = replacementHost;
+  const resumed = await emitAck<Ack>(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "resume" });
+  assert.equal(resumed.ok, true, "the host can resume the paused question after reconnect");
+
   const deniedHostAction = await emitAck<Ack>(players[1], "host-action", {
     roomCode: created.roomCode,
     token: created.token,
@@ -187,8 +206,6 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
     });
     assert.equal(result.ok, true);
   }
-  const hostAnswer = await emitAck<Ack>(host, "submit-answer", { roomCode: created.roomCode, value: submittedValue });
-  assert.equal(hostAnswer.ok, true, "the host phone must also submit a private answer");
   const revealed = await revealPromise;
   assert.ok(revealed.revealedAnswers);
   assert.notEqual(revealed.correctAnswer, null);
