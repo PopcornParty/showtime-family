@@ -72,7 +72,7 @@ export class ShowtimeHub {
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
     await this.ready;
     const rawText = typeof raw === "string" ? raw : new TextDecoder().decode(raw);
-    if (rawText.length > 16_384) { try { ws.close(1009, "Message too large"); } catch {} return; }
+    if (new TextEncoder().encode(rawText).byteLength > 16_384) { try { ws.close(1009, "Message too large"); } catch {} return; }
     let message: ClientMessage;
     try { message = JSON.parse(rawText) as ClientMessage; }
     catch { return; }
