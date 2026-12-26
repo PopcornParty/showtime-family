@@ -140,7 +140,7 @@ export class ShowtimeHub {
       const playerId = String(payload.playerId || "");
       const player = room?.players.find((p) => p.id === playerId);
       if (!this.allow(attachment.ip || attachment.socketId, "resume-player", 20, 60000)) return ack({ ok: false, error: "Too many reconnect attempts. Try again shortly." });
-      if (!room || !player || room.playerTokens[playerId] !== await hash(String(payload.token || ""))) return ack({ ok: false, error: "Player session expired." });
+      if (!room || playerId === room.hostPlayerId || !player || room.playerTokens[playerId] !== await hash(String(payload.token || ""))) return ack({ ok: false, error: "Player session expired. Use the host session for the host-player." });
       const previousSocketId = room.playerSockets[playerId];
       room.playerSockets[playerId] = attachment.socketId; player.connected = true;
       ws.serializeAttachment({ ...attachment, roomCode, playerId });
