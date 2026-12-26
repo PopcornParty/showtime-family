@@ -1,0 +1,149 @@
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import { randomInt } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
+import { io, type Socket } from "socket.io-client";
+import testCase from "node:test";
+
+type Ack = { ok: boolean; error?: string; roomCode?: string; token?: string; playerId?: string };
+type Snapshot = {
+  phase: string;
+  answersReceived: number;
+  question: { options?: string[]; answer?: unknown; explanation?: unknown } | null;
+  correctAnswer: unknown;
+  revealedAnswers: unknown;
+};
+
+function emitAck<T extends Ack>(socket: Socket, event: string, payload: unknown): Promise<T> {
+  return new Promise((resolve, reject) => {
+    socket.timeout(5000).emit(event, payload, (error: Error | null, response: T) => {
+      if (error) reject(error);
+      else resolve(response);
+    });
+  });
+}
+
+function waitForState(socket: Socket, predicate: (state: Snapshot) => boolean): Promise<Snapshot> {
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      socket.off("state", onState);
+      reject(new Error("Timed out waiting for game state."));
+    }, 8000);
+    const onState = (state: Snapshot) => {
+      if (!predicate(state)) return;
+      clearTimeout(timeout);
+      socket.off("state", onState);
+      resolve(state);
+    };
+    socket.on("state", onState);
+  });
+}
+
+async function connect(url: string): Promise<Socket> {
+  return new Promise((resolve, reject) => {
+    const socket = io(url, { transports: ["websocket"], reconnection: false, timeout: 5000 });
+    socket.once("connect", () => resolve(socket));
+    socket.once("connect_error", reject);
+  });
+}
+
+testCase("four-player room lifecycle keeps answers private until reveal", async (t) => {
+  const port = randomInt(42000, 52000);
+  const url = `http://127.0.0.1:${port}`;
+  const child: ChildProcess = spawn(process.execPath, ["--import", "tsx", "server/index.ts"], {
+    cwd: process.cwd(),
+    env: { ...process.env, PORT: String(port), NODE_ENV: "test" },
+    stdio: ["ignore", "pipe", "pipe"]
+  });
+  const sockets: Socket[] = [];
+  t.after(() => {
+    for (const socket of sockets) socket.disconnect();
+    child.kill("SIGTERM");
+  });
+
+  let ready = false;
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline && !ready) {
+    if (child.exitCode !== null) throw new Error("SHOWTIME server exited before becoming ready.");
+    try {
+      const response = await fetch(url + "/health");
+      ready = response.ok;
+    } catch {
+      await delay(100);
+    }
+  }
+  assert.equal(ready, true, "server health endpoint should become available");
+
+  const host = await connect(url);
+  sockets.push(host);
+  const created = await emitAck< Ack >(host, "create-room", {});
+  assert.equal(created.ok, true);
+  assert.ok(created.roomCode && created.token);
+
+  const players: Socket[] = [];
+  for (let index = 0; index < 4; index += 1) {
+    const player = await connect(url);
+    sockets.push(player);
+    players.push(player);
+    const joined = await emitAck<Ack>(player, "join-room", {
+      roomCode: created.roomCode,
+      name: `Player ${index + 1}`
+    });
+    assert.equal(joined.ok, true);
+    assert.ok(joined.playerId && joined.token);
+  }
+
+  const fifth = await connect(url);
+  sockets.push(fifth);
+  const rejected = await emitAck<Ack>(fifth, "join-room", {
+    roomCode: created.roomCode,
+    name: "Fifth Player"
+  });
+  assert.equal(rejected.ok, false);
+  assert.match(rejected.error || "", /four players/i);
+
+  const questionPromise = waitForState(players[0], (state) => state.phase === "question");
+  const started = await emitAck<Ack>(host, "host-action", {
+    roomCode: created.roomCode,
+    token: created.token,
+    action: "start"
+  });
+  assert.equal(started.ok, true);
+  const questionState = await questionPromise;
+  assert.ok(questionState.question?.options?.length);
+  assert.equal(questionState.question?.answer, undefined);
+  assert.equal(questionState.question?.explanation, undefined);
+  assert.equal(questionState.correctAnswer, null);
+
+  const privateStatePromise = waitForState(players[1], (state) => state.answersReceived === 1);
+  const submitted = await emitAck<Ack>(players[0], "submit-answer", {
+    roomCode: created.roomCode,
+    value: questionState.question!.options![0]
+  });
+  assert.equal(submitted.ok, true);
+  const privateState = await privateStatePromise;
+  assert.equal(privateState.phase, "question");
+  assert.equal(privateState.revealedAnswers, null);
+  assert.equal(privateState.correctAnswer, null);
+  assert.equal(privateState.question?.answer, undefined);
+
+  const deniedHostAction = await emitAck<Ack>(players[1], "host-action", {
+    roomCode: created.roomCode,
+    token: created.token,
+    action: "reveal"
+  });
+  assert.equal(deniedHostAction.ok, false);
+
+  const revealPromise = waitForState(host, (state) => state.phase === "reveal");
+  for (let index = 1; index < players.length; index += 1) {
+    const answer = questionState.question!.options![index % questionState.question!.options!.length];
+    const result = await emitAck<Ack>(players[index], "submit-answer", {
+      roomCode: created.roomCode,
+      value: answer
+    });
+    assert.equal(result.ok, true);
+  }
+  const revealed = await revealPromise;
+  assert.ok(revealed.revealedAnswers);
+  assert.notEqual(revealed.correctAnswer, null);
+});
