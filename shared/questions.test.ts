@@ -23,9 +23,9 @@ test("question IDs are unique and every question has valid core content", () => 
   }
 });
 
-test("non-mystery questions do not repeat exact prompts", () => {
-  const prompts = QUESTIONS.filter((question) => question.type !== "mystery").map((question) => question.prompt.trim().toLocaleLowerCase());
-  assert.equal(new Set(prompts).size, prompts.length, "replace repeated prompts instead of recycling them");
+test("no two questions reuse the same prompt", () => {
+  const prompts = QUESTIONS.map((question) => question.prompt.trim().toLocaleLowerCase());
+  assert.equal(new Set(prompts).size, prompts.length, "every question needs its own prompt");
 });
 
 test("choice questions have distinct options and a valid answer", () => {
@@ -56,15 +56,15 @@ test("mystery questions have exactly three usable clues", () => {
 
 test("the curated bank contains exactly the planned 93 questions", () => {
   const expectedCounts = {
-    "big-quiz": 24,
-    "closest-wins": 15,
-    "higher-lower": 18,
-    "prediction-room": 12,
-    "mystery-box": 12,
-    "final-showdown": 12
+    "big-quiz": 29,
+    "closest-wins": 20,
+    "higher-lower": 23,
+    "prediction-room": 17,
+    "mystery-box": 17,
+    "final-showdown": 17
   } as const;
   for (const [roundId, expected] of Object.entries(expectedCounts)) {
     assert.equal(roundQuestions(roundId as keyof typeof expectedCounts).length, expected, `${roundId} should contain exactly ${expected} questions`);
   }
-  assert.equal(QUESTIONS.length, 93, "the complete Full Show bank should contain exactly 93 questions");
+  assert.equal(QUESTIONS.length, 123, "the complete Full Show bank should contain exactly 123 questions");
 });
