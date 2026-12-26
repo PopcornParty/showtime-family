@@ -405,3 +405,11 @@ footer i{color:#7657e8}
   .phone footer{display:none}
 }
 @media(max-width:560px){.tv-screen .host{padding-top:18px}.tv-screen .stage{min-height:60vh}}
+
+@keyframes showtime-tv-question{from{opacity:0;transform:translateY(22px) scale(.985);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.tv-screen .stage h3,.tv-screen .choices,.tv-screen .category{animation:showtime-tv-question .55s cubic-bezier(.2,.8,.2,1) both}
+.tv-screen .reveal{animation:showtime-tv-question .65s cubic-bezier(.2,.8,.2,1) both}
+@media (orientation:portrait) and (max-width:900px){
+  .phone:after{content:"ROTATE YOUR PHONE TO LANDSCAPE";position:fixed;z-index:9999;inset:0;display:grid;place-items:center;text-align:center;padding:32px;background:#101015;color:#f4c15e;font:800 20px 'Space Grotesk';letter-spacing:.08em}
+}
+@media(prefers-reduced-motion:reduce){.tv-screen .stage h3,.tv-screen .choices,.tv-screen .category,.tv-screen .reveal{animation:none!important}}
