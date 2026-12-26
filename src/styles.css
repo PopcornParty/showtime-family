@@ -372,3 +372,36 @@ footer i{color:#7657e8}
 .round-standing>i.same{color:#77758a}
 .standings-next{color:#7657e8}
 @media(max-width:560px){.hero h1{color:#29243f}.stage,.players,.scores{box-shadow:0 8px 25px #51427b10}}
+
+/* Device roles and shared-screen controller layout */
+.tv-screen .controls,.tv-screen .danger{display:none!important}
+.tv-screen .host{padding-top:5vh;min-height:calc(100vh - 128px)}
+.tv-screen .stage{min-height:68vh}
+.tv-screen .stage h3{font-size:clamp(34px,5vw,76px);max-width:1100px;line-height:1.08}
+.tv-screen .choices{width:100%;max-width:980px}
+.tv-screen .choices div{font-size:clamp(16px,1.8vw,24px);padding:20px}
+.tv-screen .reveal>b{font-size:clamp(30px,4vw,54px)}
+.tv-screen .progress,.tv-screen .category{font-size:13px}
+.look-at-tv{font:800 clamp(30px,7vw,48px)/1 'Space Grotesk';letter-spacing:-.05em;color:var(--gold);text-align:center;margin:6vh 0 12px}
+.phone-instruction{text-align:center;color:var(--muted);font-size:12px;line-height:1.5;margin:0 0 22px}
+.host-phone-controls{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:18px 0 28px;border-top:1px solid #ffffff18;margin-top:20px}
+.host-phone-controls button{flex:1;min-width:130px}
+.tv-link{font-size:11px!important;overflow-wrap:anywhere;background:#ffffff09;border:1px solid #ffffff18;padding:12px;border-radius:9px}
+.phone .controller{width:min(760px,100%)}
+.phone .question{padding-top:22px}
+.phone .phone-options input[type=range]{width:100%;accent-color:var(--gold);margin:12px 0}
+.phone .phone-options input[type=number]{font-size:25px;min-height:58px;text-align:center}
+@media (orientation:landscape) and (max-height:560px){
+  .phone header{height:48px}
+  .phone .controller{width:min(100%,1100px);padding:10px 0}
+  .phone .identity{margin-bottom:8px}
+  .phone .question{padding-top:8px}
+  .phone .look-at-tv{font-size:30px;margin:10px 0 4px}
+  .phone .phone-instruction{margin-bottom:10px}
+  .phone .phone-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .phone .phone-options>button{min-height:44px;padding:9px 12px}
+  .phone .submit{min-height:44px;margin-top:8px}
+  .phone .waiting{min-height:calc(100vh - 100px)}
+  .phone footer{display:none}
+}
+@media(max-width:560px){.tv-screen .host{padding-top:18px}.tv-screen .stage{min-height:60vh}}
