@@ -101,21 +101,24 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.equal(questionState.question.answer, undefined, "correct answer must remain private");
   assert.equal(questionState.correctAnswer, null);
 
-  const privateStatePromise = waitForEvent(host, "state", (state) => state.phase === "question" && state.answersReceived === 4);
-  for (let index = 0; index < players.length; index += 1) {
+  const privateStatePromise = waitForEvent(host, "state", (state) => state.phase === "question" && state.answersReceived === 1);
+  const firstAnswer = await send(players[0], "submit-answer", {
+    roomCode: created.roomCode,
+    value: questionState.question.options[0]
+  }, 10);
+  assert.equal(firstAnswer.ok, true);
+  const privateState = await privateStatePromise;
+  assert.equal(privateState.revealedAnswers, null);
+  assert.equal(privateState.correctAnswer, null);
+
+  const revealPromise = waitForEvent(players[0], "state", (state) => state.phase === "reveal");
+  for (let index = 1; index < players.length; index += 1) {
     const submitted = await send(players[index], "submit-answer", {
       roomCode: created.roomCode,
       value: questionState.question.options[index % questionState.question.options.length]
     }, 10 + index);
     assert.equal(submitted.ok, true, "each player should be able to submit exactly one answer");
   }
-  const privateState = await privateStatePromise;
-  assert.equal(privateState.revealedAnswers, null);
-  assert.equal(privateState.correctAnswer, null);
-
-  const revealPromise = waitForEvent(players[0], "state", (state) => state.phase === "reveal");
-  const revealed = await send(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "reveal" }, 20);
-  assert.equal(revealed.ok, true);
   const finalState = await revealPromise;
-  assert.equal(finalState.revealedAnswers?.length, 4, "all four answers should be revealed together");
+  assert.equal(finalState.revealedAnswers?.length, 4, "all four answers should be revealed together after everyone answers");
 });
