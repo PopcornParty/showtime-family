@@ -17,7 +17,7 @@ The PC must remain awake and connected while the game is running. This local mod
 
 The frontend and multiplayer server are separate deployables. The frontend is a Vite static build (`npm run build`, output folder `dist`). The backend is the Node process started by `npm start`; it needs a persistent service with WebSocket support. GitHub Pages is only a static host and cannot run the Socket.IO server.
 
-For a production frontend, set `VITE_SERVER_URL` to the public HTTPS origin of the backend before building. For the backend, set `CLIENT_ORIGIN` to the exact public frontend origin (multiple origins may be comma-separated) and `PORT` to the platform-provided port. Configure both origins to use HTTPS/WSS. Do not leave wildcard CORS enabled on a public deployment.
+For a production frontend, set `VITE_SERVER_URL` to the public HTTPS origin of the backend before building. For the backend, set `NODE_ENV=production`, `CLIENT_ORIGIN` to the exact public frontend origin (multiple origins may be comma-separated), and `PORT` to the platform-provided port. Configure both origins to use HTTPS/WSS. Do not leave wildcard CORS enabled on a public deployment.
 
 ## Current limitation
 
