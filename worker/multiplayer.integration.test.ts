@@ -226,28 +226,31 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   // Continue the same room through a complete Quick Show without exceeding
   // the per-IP join-attempt limit exercised above.
   const visitedRounds = new Set<string>([finalState.roundId]);
+  const visitedQuestions = new Set<string>([finalState.question.id]);
   const firstNextPromise = waitForEvent(resumedHost, "state", (state) => state.phase === "question" || state.phase === "finished", "Quick Show second question");
   const firstNext = await send(resumedHost, "host-action", {
     roomCode: created.roomCode, token: created.token, action: "next"
   }, 100);
   assert.equal(firstNext.ok, true);
   let current = await firstNextPromise;
-  for (let index = 1; index < 18; index += 1) {
-    assert.equal(current.phase, "question");
+  let actionId = 101;
+  while (current.phase === "question" && visitedQuestions.size <= 18) {
+    assert.ok(current.question?.id, "each Quick Show question should have an ID");
+    visitedQuestions.add(current.question.id);
     assert.ok(current.roundId);
     visitedRounds.add(current.roundId);
     const nextState = waitForEvent(resumedHost, "state", (state) => state.phase === "question" || state.phase === "finished", "Quick Show progression");
     const skipped = await send(resumedHost, "host-action", {
       roomCode: created.roomCode, token: created.token, action: "skip"
-    }, 101 + index * 2);
+    }, actionId++);
     assert.equal(skipped.ok, true);
     const next = await send(resumedHost, "host-action", {
       roomCode: created.roomCode, token: created.token, action: "next"
-    }, 102 + index * 2);
+    }, actionId++);
     assert.equal(next.ok, true);
     current = await nextState;
-    if (index < 17) assert.equal(current.phase, "question", "Quick Show should continue until all 18 questions are visited");
   }
-  assert.equal(current.phase, "finished", "Quick Show should finish after 18 questions");
+  assert.equal(current.phase, "finished", "Quick Show should finish after all 18 questions");
+  assert.equal(visitedQuestions.size, 18, "Quick Show should visit exactly 18 unique questions");
   assert.equal(visitedRounds.size, 6, "Quick Show must include all six rounds");
 });
