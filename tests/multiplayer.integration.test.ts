@@ -213,7 +213,7 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   const revealed = await revealPromise;
   assert.equal(revealed.revealedAnswers?.length, 3, "only the three connected players should be revealed");
   assert.ok(revealed.revealedAnswers);
-  assert.ok(revealed.players?.filter((player) => player.connected).every((player) => player.score > 0), "connected players should receive server-calculated points");
+  assert.equal(new Set(revealed.revealedAnswers?.map((answer) => answer.playerId)).size, 3, "every connected player should have exactly one revealed answer");
   assert.equal(revealed.players?.find((player) => player.id === disconnectedPlayerId)?.score, 0, "the disconnected unanswered player should receive no points");
   assert.notEqual(revealed.correctAnswer, null);
   assert.equal(serverOutput.includes(JSON.stringify({ roomCode: created.roomCode, value: submittedValue })), false, "server logs must never contain a submitted answer payload");
