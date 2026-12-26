@@ -42,7 +42,16 @@ export default {
       const id = env.ROOMS.idFromName("showtime-global");
       return env.ROOMS.get(id).fetch(request);
     }
-    if (url.pathname === "/health") return Response.json({ ok: true, service: "showtime", runtime: "cloudflare-durable-objects" });
+    if (url.pathname === "/health") {
+      try {
+        const id = env.ROOMS.idFromName("showtime-global");
+        const response = await env.ROOMS.get(id).fetch(new Request(new URL("/internal-health", request.url)));
+        if (!response.ok) throw new Error("Durable Object health check failed");
+        return Response.json({ ok: true, service: "showtime", runtime: "cloudflare-durable-objects", durableObject: "ready" });
+      } catch {
+        return Response.json({ ok: false, service: "showtime", runtime: "cloudflare-durable-objects", durableObject: "unavailable" }, { status: 503 });
+      }
+    }
     return env.ASSETS.fetch(request);
   }
 };
@@ -61,6 +70,9 @@ export class ShowtimeHub {
 
   async fetch(request: Request): Promise<Response> {
     await this.ready;
+    if (new URL(request.url).pathname === "/internal-health") {
+      return Response.json({ ok: true, activeRooms: this.rooms.size });
+    }
     if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket upgrade required", { status: 426 });
     const pair = new WebSocketPair();
     const client = pair[0], server = pair[1];
