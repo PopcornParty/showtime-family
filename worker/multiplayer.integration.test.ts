@@ -290,8 +290,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
     }, 10 + index);
     assert.equal(submitted.ok, true, "each player should be able to submit exactly one answer");
   }
-  const hostAnswer = await send(resumedHost, "submit-answer", { roomCode: created.roomCode, value: correctAnswer }, 12);
-  assert.equal(hostAnswer.ok, true, "the host must be able to answer from the same phone session used to control the game");
+  // The host answer was already locked before its reconnect; the restored lock must not require a second submission.
   const finalState = await revealPromise;
   assert.equal(finalState.revealedAnswers?.length, 4, "all four answers, including the host-player, should be revealed together");
   assert.ok(finalState.revealedAnswers?.every((answer: any) => answer.correct && answer.points === 100), "all four correct Big Quiz answers should earn 100 points");
