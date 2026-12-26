@@ -132,7 +132,9 @@ export class ShowtimeHub {
       ws.serializeAttachment({ ...attachment, roomCode, playerId: room.hostPlayerId, viewer: false });
       this.closePreviousSocket(roomCode, previousSocketId, room.hostPlayerId);
       this.broadcastEvent(roomCode, "host-reconnected", null);
-      ack({ ok: true }); this.broadcast(room); await this.touch(room); return;
+      ack({ ok: true }); this.broadcast(room);
+      if (room.answers.some((answer) => answer.playerId === room.hostPlayerId)) emit("answer-locked", { playerId: room.hostPlayerId });
+      await this.touch(room); return;
     }
 
     if (message.event === "resume-player") {
