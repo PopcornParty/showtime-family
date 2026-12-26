@@ -181,6 +181,27 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const playerReconnected = await playerReconnectedPromise;
   assert.ok(playerReconnected.players.find((p: any) => p.id === playerSessions[0].playerId), "reconnected player should retain the same player ID");
 
+  // A second reconnect must close the superseded socket without marking the
+  // newly connected player offline when the old socket's close callback runs.
+  const supersededClose = new Promise<CloseEvent>((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error("Superseded player socket stayed open.")), 5000);
+    resumedPlayer.addEventListener("close", (event) => { clearTimeout(timeout); resolve(event); }, { once: true });
+  });
+  const replacementPlayer = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(replacementPlayer);
+  const replacementConnected = waitForEvent(resumedHost, "state", (state) => state.players.some((p: any) => p.id === playerSessions[0].playerId && p.connected), "replacement player session");
+  const replacementResume = await send(replacementPlayer, "resume-player", {
+    roomCode: created.roomCode,
+    playerId: playerSessions[0].playerId,
+    token: playerSessions[0].token
+  }, 74);
+  assert.equal(replacementResume.ok, true, "the same player may resume on a replacement connection");
+  const supersededEvent = await supersededClose;
+  assert.equal(supersededEvent.code, 4001, "the old player connection should be closed as superseded");
+  const replacementState = await replacementConnected;
+  assert.equal(replacementState.players.find((p: any) => p.id === playerSessions[0].playerId)?.connected, true, "closing the old socket must not mark the replacement session offline");
+  players[0] = replacementPlayer;
+
   const privateStatePromise = waitForEvent(resumedHost, "state", (state) => state.phase === "question" && state.answersReceived === 1, "private first-answer state");
   const firstAnswer = await send(players[0], "submit-answer", {
     roomCode: created.roomCode,
