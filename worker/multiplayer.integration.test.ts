@@ -103,9 +103,9 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   }
   const tv = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(tv);
+  const tvState = waitForEvent(tv, "state", (state) => state.phase === "lobby", "TV receives lobby state");
   const tvJoined = await send(tv, "join-tv", { roomCode: created.roomCode }, 60);
   assert.equal(tvJoined.ok, true, "a TV should join as a display-only viewer");
-  const tvState = waitForEvent(tv, "state", (state) => state.phase === "lobby", "TV receives lobby state");
   const tvHostAttempt = await send(tv, "host-action", { roomCode: created.roomCode, token: created.token, action: "start" }, 61);
   assert.equal(tvHostAttempt.ok, false, "a TV viewer must never be allowed to control the show");
   await tvState;
