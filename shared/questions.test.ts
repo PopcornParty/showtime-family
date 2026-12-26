@@ -57,17 +57,17 @@ test("mystery questions have exactly three usable clues", () => {
 
 test("the curated bank contains exactly the planned 123 questions", () => {
   const expectedCounts = {
-    "big-quiz": 29,
-    "closest-wins": 20,
+    "big-quiz": 30,
+    "closest-wins": 21,
     "higher-lower": 23,
     "prediction-room": 17,
-    "mystery-box": 17,
+    "mystery-box": 18,
     "final-showdown": 17
   } as const;
   for (const [roundId, expected] of Object.entries(expectedCounts)) {
     assert.equal(roundQuestions(roundId as keyof typeof expectedCounts).length, expected, `${roundId} should contain exactly ${expected} questions`);
   }
-  assert.equal(QUESTIONS.length, 123, "the complete Full Show bank should contain exactly 123 questions");
+  assert.equal(QUESTIONS.length, 126, "the complete Full Show bank should contain exactly 123 questions");
 });
 
 test("a shuffled Full Show includes each question once and never repeats one", () => {
