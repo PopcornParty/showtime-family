@@ -44,7 +44,7 @@ test("estimation questions use finite numeric answers and units", () => {
     assert.equal(typeof question.answer, "number", `${question.id} answer must be numeric`);
     assert.ok(Number.isFinite(question.answer), `${question.id} answer must be finite`);
     assert.ok(question.unit?.trim(), `${question.id} needs a unit`);
-    assert.ok(Number.isFinite(question.sliderMax) && question.sliderMax! > question.answer, `${question.id} needs a slider maximum above its answer`);
+    assert.ok(Number.isFinite(question.sliderMax) && question.sliderMax! > Number(question.answer), `${question.id} needs a slider maximum above its answer`);
   }
 });
 
