@@ -119,10 +119,11 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const resumedHost = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(resumedHost);
   const hostResumedEvent = waitForEvent(players[0], "host-reconnected", () => true);
+  const hostStatePromise = waitForEvent(resumedHost, "state", (state) => state.phase === "question" && state.paused);
   const hostResume = await send(resumedHost, "resume-host", { roomCode: created.roomCode, token: created.token }, 50);
   assert.equal(hostResume.ok, true, "host should resume using its session token");
   await hostResumedEvent;
-  const hostState = await waitForEvent(resumedHost, "state", (state) => state.phase === "question" && state.paused);
+  const hostState = await hostStatePromise;
   assert.equal(hostState.paused, true, "host reconnect must preserve the paused question");
   const unpausedState = waitForEvent(players[0], "state", (state) => state.phase === "question" && !state.paused);
   const resumed = await send(resumedHost, "host-action", { roomCode: created.roomCode, token: created.token, action: "resume" }, 51);
@@ -135,6 +136,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   await playerDisconnected;
   const resumedPlayer = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(resumedPlayer);
+  const playerReconnectedPromise = waitForEvent(resumedHost, "state", (state) => state.players.some((p: any) => p.id === playerSessions[0].playerId && p.connected));
   const playerResume = await send(resumedPlayer, "resume-player", {
     roomCode: created.roomCode,
     playerId: playerSessions[0].playerId,
@@ -142,7 +144,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   }, 52);
   assert.equal(playerResume.ok, true, "player should resume using its session token");
   players[0] = resumedPlayer;
-  const playerReconnected = await waitForEvent(resumedHost, "state", (state) => state.players.some((p: any) => p.id === playerSessions[0].playerId && p.connected));
+  const playerReconnected = await playerReconnectedPromise;
   assert.ok(playerReconnected.players.find((p: any) => p.id === playerSessions[0].playerId), "reconnected player should retain the same player ID");
 
   const privateStatePromise = waitForEvent(host, "state", (state) => state.phase === "question" && state.answersReceived === 1);
