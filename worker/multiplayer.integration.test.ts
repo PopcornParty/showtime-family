@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomInt } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import testCase from "node:test";
@@ -51,6 +51,8 @@ function waitForEvent(socket: WebSocket, event: string, predicate: (data: any) =
 }
 
 testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer round", async (t) => {
+  const build = spawnSync(process.execPath, ["node_modules/vite/bin/vite.js", "build"], { cwd: process.cwd(), encoding: "utf8" });
+  assert.equal(build.status, 0, "Vite assets must build before Wrangler starts: " + build.stdout + build.stderr);
   const port = randomInt(52000, 60000);
   const url = `http://127.0.0.1:${port}`;
   const child: ChildProcess = spawn(process.execPath, [
