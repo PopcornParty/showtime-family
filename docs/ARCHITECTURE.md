@@ -17,3 +17,7 @@ The server owns room membership, answer locking, timers, correctness and points.
 ## Planned hardening
 
 Add rate limiting, room expiry, durable storage, host reconnection/takeover, a first-party QR generator, automated unit and browser tests, and production origin restrictions before a public release.
+
+## Show selection
+
+The host can start a Full Show or a Quick Show. Quick Show takes three server-shuffled questions from each round. Each room's question set is fixed when the host starts, so reconnects do not change the order. Family poll reveals include the response distribution; tied top choices share the points.
