@@ -20,7 +20,7 @@ function makeHub() {
   return { hub, getAlarm: () => alarmAt, getSaved: () => saved };
 }
 
-function room(overrides: Record<string, unknown> = {}) {
+function room(overrides: Record<string, unknown> = {}): any {
   return {
     code: "ABCDE", hostSocketId: "host-socket", tokenHash: "hash",
     playerTokens: {}, playerSockets: {}, questionSets: [],
