@@ -34,7 +34,6 @@
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vite": "^6.0.5",
-    "wrangler": "^4.55.0",
-    "@cloudflare/workers-types": "^4.20261226.0"
+    "wrangler": "^4.55.0"
   }
 }
