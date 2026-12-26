@@ -126,11 +126,10 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.match(rateLimited.error || "", /too many join attempts/i, "unknown room codes must still be rate limited");
 
   const questionPromise = waitForEvent(players[0], "state", (state) => state.phase === "question", "initial question");
-  const initialQuestion = await questionPromise;
-  assert.ok(Number.isFinite(initialQuestion.serverTime), "question state includes authoritative server time");
   const started = await send(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "start-short" }, 7);
   assert.equal(started.ok, true);
   const questionState = await questionPromise;
+  assert.ok(Number.isFinite(questionState.serverTime), "question state includes authoritative server time");
   assert.ok(questionState.question?.options?.length, "first Big Quiz question should have choices");
   assert.equal(questionState.players[0].name, "Host Player", "the host must also appear in the player list");
   assert.equal(questionState.players[1].name, "Test Player 1", "control characters must be removed from player names");
