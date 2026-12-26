@@ -81,12 +81,14 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const created = await send(host, "create-room", {}, 1);
   assert.equal(created.ok, true, "host should create a room");
   const players: WebSocket[] = [];
+  const playerSessions: { playerId: string; token: string }[] = [];
   for (let index = 0; index < 4; index += 1) {
     const player = await openSocket(url.replace("http:", "ws:") + "/ws");
     sockets.push(player);
     players.push(player);
     const joined = await send(player, "join-room", { roomCode: created.roomCode, name: "Test Player " + (index + 1) }, index + 2);
     assert.equal(joined.ok, true, "each of four players should join the Durable Object room");
+    playerSessions.push({ playerId: joined.playerId, token: joined.token });
   }
   const fifth = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(fifth);
@@ -109,6 +111,39 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.ok(questionState.question?.options?.length, "first Big Quiz question should have choices");
   assert.equal(questionState.question.answer, undefined, "correct answer must remain private");
   assert.equal(questionState.correctAnswer, null);
+
+  // A dropped host can resume with its secret token; the active question stays paused until resumed.
+  const hostDisconnected = waitForEvent(players[0], "host-disconnected", () => true);
+  host.close();
+  await hostDisconnected;
+  const resumedHost = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(resumedHost);
+  const hostResumedEvent = waitForEvent(players[0], "host-reconnected", () => true);
+  const hostResume = await send(resumedHost, "resume-host", { roomCode: created.roomCode, token: created.token }, 50);
+  assert.equal(hostResume.ok, true, "host should resume using its session token");
+  await hostResumedEvent;
+  const hostState = await waitForEvent(resumedHost, "state", (state) => state.phase === "question" && state.paused);
+  assert.equal(hostState.paused, true, "host reconnect must preserve the paused question");
+  const unpausedState = waitForEvent(players[0], "state", (state) => state.phase === "question" && !state.paused);
+  const resumed = await send(resumedHost, "host-action", { roomCode: created.roomCode, token: created.token, action: "resume" }, 51);
+  assert.equal(resumed.ok, true);
+  await unpausedState;
+
+  // A dropped player can resume with its session token and retain the same identity.
+  const playerDisconnected = waitForEvent(resumedHost, "state", (state) => state.players.some((p: any) => p.id === playerSessions[0].playerId && !p.connected));
+  players[0].close();
+  await playerDisconnected;
+  const resumedPlayer = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(resumedPlayer);
+  const playerResume = await send(resumedPlayer, "resume-player", {
+    roomCode: created.roomCode,
+    playerId: playerSessions[0].playerId,
+    token: playerSessions[0].token
+  }, 52);
+  assert.equal(playerResume.ok, true, "player should resume using its session token");
+  players[0] = resumedPlayer;
+  const playerReconnected = await waitForEvent(resumedHost, "state", (state) => state.players.some((p: any) => p.id === playerSessions[0].playerId && p.connected));
+  assert.ok(playerReconnected.players.find((p: any) => p.id === playerSessions[0].playerId), "reconnected player should retain the same player ID");
 
   const privateStatePromise = waitForEvent(host, "state", (state) => state.phase === "question" && state.answersReceived === 1);
   const firstAnswer = await send(players[0], "submit-answer", {
