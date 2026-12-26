@@ -81,13 +81,13 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
 
   const host = await connect(url);
   sockets.push(host);
-  const created = await emitAck< Ack >(host, "create-room", {});
+  const created = await emitAck< Ack >(host, "create-room", { name: "Host Player" });
   assert.equal(created.ok, true);
-  assert.ok(created.roomCode && created.token);
+  assert.ok(created.roomCode && created.token && created.playerId);
 
   const players: Socket[] = [];
   const playerSessions: { playerId: string; token: string }[] = [];
-  for (let index = 0; index < 4; index += 1) {
+  for (let index = 0; index < 3; index += 1) {
     const player = await connect(url);
     sockets.push(player);
     players.push(player);
@@ -100,6 +100,7 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
     playerSessions.push({ playerId: joined.playerId!, token: joined.token! });
   }
 
+  assert.equal((await waitForState(host, (state) => state.phase === "lobby")).players?.length, 4, "the host counts as one of four players");
   const oldPlayer = players[0];
   const disconnectedStatePromise = waitForState(host, (state) => state.players?.some((player) => player.id === playerSessions[0].playerId && !player.connected) ?? false);
   oldPlayer.disconnect();
@@ -174,6 +175,8 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
     });
     assert.equal(result.ok, true);
   }
+  const hostAnswer = await emitAck<Ack>(host, "submit-answer", { roomCode: created.roomCode, value: submittedValue });
+  assert.equal(hostAnswer.ok, true, "the host phone must also submit a private answer");
   const revealed = await revealPromise;
   assert.ok(revealed.revealedAnswers);
   assert.notEqual(revealed.correctAnswer, null);
