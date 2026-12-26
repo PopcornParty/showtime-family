@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { closestWinsPoints } from "./scoring";
+import { closestWinsPoints, summarizePoll } from "./scoring";
 
 test("closest wins awards descending points when there are no ties", () => {
   assert.deepEqual(closestWinsPoints([0, 2, 5, 9]), [200, 150, 100, 50]);
@@ -14,4 +14,19 @@ test("closest wins shares the occupied places fairly for ties", () => {
 test("closest wins handles fewer than four players", () => {
   assert.deepEqual(closestWinsPoints([0, 2]), [200, 150]);
   assert.deepEqual(closestWinsPoints([]), []);
+});
+
+test("family polls show the response distribution and share tied wins", () => {
+  assert.deepEqual(summarizePoll(["A", "B", "A", "C"]), {
+    winners: ["A"],
+    distribution: [{ option: "A", count: 2 }, { option: "B", count: 1 }, { option: "C", count: 1 }]
+  });
+  assert.deepEqual(summarizePoll(["B", "A"]), {
+    winners: ["A", "B"],
+    distribution: [{ option: "A", count: 1 }, { option: "B", count: 1 }]
+  });
+});
+
+test("empty family poll has no winner or distribution", () => {
+  assert.deepEqual(summarizePoll([]), { winners: [], distribution: [] });
 });
