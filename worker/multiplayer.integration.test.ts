@@ -194,4 +194,18 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   }
   const finalState = await revealPromise;
   assert.equal(finalState.revealedAnswers?.length, 4, "all four answers should be revealed together after everyone answers");
+
+  // The frame limit is measured in UTF-8 bytes, not JavaScript UTF-16 code units.
+  const oversized = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(oversized);
+  const closed = new Promise<CloseEvent>((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error("Oversized WebSocket frame was not closed.")), 5000);
+    oversized.addEventListener("close", (event) => { clearTimeout(timeout); resolve(event); }, { once: true });
+  });
+  const oversizedPayload = JSON.stringify({ type: "event", event: "unknown", payload: { text: "😀".repeat(5000) }, id: 999 });
+  assert.ok(oversizedPayload.length < 16_384, "test frame must fit the old UTF-16 code-unit limit");
+  assert.ok(new TextEncoder().encode(oversizedPayload).byteLength > 16_384, "test frame must exceed the UTF-8 byte limit");
+  oversized.send(oversizedPayload);
+  const closeEvent = await closed;
+  assert.equal(closeEvent.code, 1009, "oversized UTF-8 frames must be rejected");
 });
