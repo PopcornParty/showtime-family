@@ -171,6 +171,20 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   assert.equal(privateState.correctAnswer, null);
   assert.equal(privateState.question?.answer, undefined);
 
+  // The local server must freeze the remaining timer while a host pauses the show.
+  const pausedTimerStatePromise = waitForState(host, (state) => state.phase === "question" && state.paused);
+  const pauseTimer = await emitAck<Ack>(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "pause" });
+  assert.equal(pauseTimer.ok, true);
+  const pausedTimerState = await pausedTimerStatePromise;
+  const expectedRemainingMs = privateState.deadline! - pausedTimerState.serverTime;
+  assert.ok(expectedRemainingMs > 0, "the question should have time remaining when paused");
+  await new Promise((resolve) => setTimeout(resolve, 1200));
+  const resumedTimerStatePromise = waitForState(host, (state) => state.phase === "question" && !state.paused);
+  const resumeTimer = await emitAck<Ack>(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "resume" });
+  assert.equal(resumeTimer.ok, true);
+  const resumedTimerState = await resumedTimerStatePromise;
+  assert.ok(Math.abs((resumedTimerState.deadline! - resumedTimerState.serverTime) - expectedRemainingMs) < 500, "time spent paused must not be deducted from the question timer");
+
   // The host's private answer must remain locked if their phone reconnects mid-question.
   const hostAnswer = await emitAck<Ack>(host, "submit-answer", { roomCode: created.roomCode, value: submittedValue });
   assert.equal(hostAnswer.ok, true);
