@@ -33,3 +33,19 @@ Local mode needs all devices on the same home network and the PC must stay on. I
 ## Answer privacy and roles
 
 The server stores each answer privately until the reveal. The shared state sent to the TV and other players contains only the number of answers received, not the answer values. The host phone is a normal player for scoring and answer locking; its separate host credential only authorises game controls. A TV viewer has no player identity or host credential.
+
+## Cross-device playtest checklist
+
+Before a family game night, run one short show with these devices:
+
+- iPhone Safari: create the party, check the host is listed as player one, rotate to landscape, submit an answer, then use Continue.
+- Android Chrome: join the same room code, answer a multiple-choice question and an estimation question, and confirm the phone locks after submission.
+- TV browser (or a PC browser connected to the TV): join as TV display only. Confirm it shows the question and reveal but has no visible controls.
+- Confirm the TV is not counted as a player and the host phone is counted as one of the four player slots.
+- Confirm phones show “LOOK AT THE TV” during the question and only their own answer/result on their controller.
+- Confirm no answer values are shown on the TV or other phones before reveal.
+- Refresh the TV display and reconnect it; it should rejoin the saved room as a viewer.
+- Refresh the host phone during a round; its host session should reconnect and the question should remain paused until the host resumes.
+- Finish the round and confirm the reveal, scoring and leaderboard match the submitted answers.
+
+GitHub Actions runs the TypeScript check, question/scoring/security tests, local multiplayer integration test, Cloudflare Durable Object multiplayer integration test, production build, and Wrangler deployment dry-run. Automated tests exercise the realtime protocol and server permissions; a real iPhone, Android phone and TV browser still need this short hands-on compatibility check.
