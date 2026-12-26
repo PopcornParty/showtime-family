@@ -28,6 +28,7 @@
     "src",
     "shared",
     "server",
+    "worker",
     "vite.config.ts"
   ]
 }
