@@ -11,3 +11,12 @@ export function allConnectedPlayersAnswered(
   const answeredIds = new Set(Array.from(answers, (answer) => answer.playerId));
   return connected.every((player) => answeredIds.has(player.id));
 }
+
+/** Counts locked answers belonging to currently connected players only. */
+export function countConnectedAnswers(
+  players: readonly ConnectedPlayer[],
+  answers: Iterable<SubmittedAnswer>
+): number {
+  const answeredIds = new Set(Array.from(answers, (answer) => answer.playerId));
+  return players.reduce((count, player) => count + (player.connected && answeredIds.has(player.id) ? 1 : 0), 0);
+}
