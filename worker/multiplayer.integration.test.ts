@@ -174,6 +174,20 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
     value: questionState.question.options[0]
   }, 10);
   assert.equal(firstAnswer.ok, true);
+  // A refresh after locking an answer must restore the phone controller's locked state.
+  players[0].close();
+  await delay(150);
+  const answeredPlayerSocket = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(answeredPlayerSocket);
+  const lockedEvent = waitForEvent(answeredPlayerSocket, "answer-locked", (data) => data.playerId === playerSessions[0].playerId, "restored answer lock after reconnect");
+  const answeredResume = await send(answeredPlayerSocket, "resume-player", {
+    roomCode: created.roomCode,
+    playerId: playerSessions[0].playerId,
+    token: playerSessions[0].token
+  }, 73);
+  assert.equal(answeredResume.ok, true, "a player who has answered should still be able to reconnect");
+  await lockedEvent;
+  players[0] = answeredPlayerSocket;
   const duplicateAnswer = await send(players[0], "submit-answer", {
     roomCode: created.roomCode,
     value: questionState.question.options[1 % questionState.question.options.length]
