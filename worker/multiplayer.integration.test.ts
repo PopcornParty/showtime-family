@@ -136,6 +136,17 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.equal(questionState.players.length, 4, "the host counts toward the four-player limit");
   assert.equal(questionState.question.answer, undefined, "correct answer must remain private");
   assert.equal(questionState.correctAnswer, null);
+  tv.close();
+  const tvReconnect = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(tvReconnect);
+  const tvReconnectStatePromise = waitForEvent(tvReconnect, "state", (state) => state.phase === "question", "TV restores the active question after reconnect");
+  const tvRejoined = await send(tvReconnect, "join-tv", { roomCode: created.roomCode }, 63);
+  assert.equal(tvRejoined.ok, true, "TV should be able to rejoin an active show");
+  const tvReconnectState = await tvReconnectStatePromise;
+  assert.equal(tvReconnectState.question.id, questionState.question.id, "TV reconnect should restore the same active question");
+  assert.equal(tvReconnectState.question.answer, undefined, "TV reconnect must not expose the private answer");
+  const tvReconnectHostAttempt = await send(tvReconnect, "host-action", { roomCode: created.roomCode, token: created.token, action: "pause" }, 64);
+  assert.equal(tvReconnectHostAttempt.ok, false, "a reconnected TV must remain display-only");
   const bankQuestion = QUESTIONS.find((question) => question.id === questionState.question.id);
   assert.ok(bankQuestion, "the active question must exist in the curated bank");
   const correctAnswer = String(bankQuestion.answer);
