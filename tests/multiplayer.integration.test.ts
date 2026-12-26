@@ -58,6 +58,9 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
     stdio: ["ignore", "pipe", "pipe"]
   });
   const sockets: Socket[] = [];
+  let serverOutput = "";
+  child.stdout?.on("data", (chunk: Buffer) => { serverOutput += chunk.toString(); });
+  child.stderr?.on("data", (chunk: Buffer) => { serverOutput += chunk.toString(); });
   t.after(() => {
     for (const socket of sockets) socket.disconnect();
     child.kill("SIGTERM");
@@ -141,9 +144,10 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   assert.equal(questionState.correctAnswer, null);
 
   const privateStatePromise = waitForState(players[1], (state) => state.answersReceived === 1);
+  const submittedValue = questionState.question!.options![0];
   const submitted = await emitAck<Ack>(players[0], "submit-answer", {
     roomCode: created.roomCode,
-    value: questionState.question!.options![0]
+    value: submittedValue
   });
   assert.equal(submitted.ok, true);
   const duplicateSubmission = await emitAck<Ack>(players[0], "submit-answer", { roomCode: created.roomCode, value: questionState.question!.options![1] });
@@ -173,6 +177,7 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   const revealed = await revealPromise;
   assert.ok(revealed.revealedAnswers);
   assert.notEqual(revealed.correctAnswer, null);
+  assert.equal(serverOutput.includes(submittedValue), false, "server logs must never contain a submitted answer");
   const scoresBeforeDuplicateReveal = revealed.players?.map((player) => player.score);
   const duplicateReveal = await emitAck<Ack>(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "reveal" });
   assert.equal(duplicateReveal.ok, true);
