@@ -85,6 +85,17 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
     durableObject: "ready"
   });
 
+  // A room must start with fewer than eight players; a solo host is valid.
+  const soloHost = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(soloHost);
+  const soloRoom = await send(soloHost, "create-room", { name: "Solo Host" }, 900);
+  assert.equal(soloRoom.ok, true);
+  const soloQuestion = waitForEvent(soloHost, "state", (state) => state.phase === "question", "solo host can start");
+  const soloStarted = await send(soloHost, "host-action", { roomCode: soloRoom.roomCode, token: soloRoom.token, action: "start-short" }, 901);
+  assert.equal(soloStarted.ok, true, "a room must not require eight players to start");
+  assert.equal((await soloQuestion).players.length, 1, "a host-only room should start with one player");
+  soloHost.close();
+
   const host = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(host);
   const created = await send(host, "create-room", { name: "Host Player" }, 1);
