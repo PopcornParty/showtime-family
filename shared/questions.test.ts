@@ -58,17 +58,17 @@ test("mystery questions have exactly three usable clues", () => {
 
 test("the curated bank contains exactly 332 curated questions", () => {
   const expectedCounts = {
-    "big-quiz": 69,
-    "closest-wins": 53,
-    "higher-lower": 54,
-    "prediction-room": 62,
-    "mystery-box": 48,
-    "final-showdown": 46
+    "big-quiz": 72,
+    "closest-wins": 56,
+    "higher-lower": 57,
+    "prediction-room": 65,
+    "mystery-box": 51,
+    "final-showdown": 49
   } as const;
   for (const [roundId, expected] of Object.entries(expectedCounts)) {
     assert.equal(roundQuestions(roundId as keyof typeof expectedCounts).length, expected, `${roundId} should contain exactly ${expected} questions`);
   }
-  assert.equal(QUESTIONS.length, 332, "the complete Full Show bank should contain exactly 338 questions");
+  assert.equal(QUESTIONS.length, 350, "the complete Full Show bank should contain exactly 350 questions");
 });
 
 test("the new bank adds no further space questions", () => {
@@ -77,7 +77,7 @@ test("the new bank adds no further space questions", () => {
 
 test("Herd Mentality has forty-one majority-vote polls", () => {
   const polls = QUESTIONS.filter((question) => question.category === "HERD MENTALITY");
-  assert.equal(polls.length, 41);
+  assert.equal(polls.length, 44);
   assert.ok(polls.every((question) => question.roundId === "prediction-room" && question.type === "prediction" && question.answer === ""));
 });
 
@@ -124,4 +124,20 @@ test("custom shows honour selected rounds and the requested question cap", () =>
   assert.equal(selected.length, 12);
   assert.ok(selected.every((question) => question.roundId === "big-quiz" || question.roundId === "mystery-box"));
   assert.equal(new Set(selected.map((question) => question.id)).size, selected.length);
+});
+
+test("focused game modes contain only their advertised round", () => {
+ const cases=[["start-spotlight","big-quiz"],["start-estimation","closest-wins"],["start-comparison","higher-lower"],["start-final","final-showdown"]] as const;
+ for(const [mode,roundId] of cases){
+  const selected=buildQuestionSets(mode,{},()=>0.31).flat();
+  assert.ok(selected.length>0,mode+" should contain questions");
+  assert.ok(selected.every(question=>question.roundId===roundId),mode+" should stay in its selected round");
+  assert.equal(new Set(selected.map(question=>question.id)).size,selected.length);
+ }
+});
+test("Speed Run has thirty unique questions with a twelve-second maximum",()=>{
+ const selected=buildQuestionSets("start-speed",{},()=>0.23).flat();
+ assert.equal(selected.length,30);
+ assert.equal(new Set(selected.map(question=>question.id)).size,30);
+ assert.ok(selected.every(question=>question.timeLimit<=12));
 });
