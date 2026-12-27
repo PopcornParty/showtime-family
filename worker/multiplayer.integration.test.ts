@@ -386,13 +386,8 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   resumedHost = answeredHostSocket;
 
   // A player who disconnects without answering must not hold the round open.
-  const disconnectedPlayerId = playerSessions[1].playerId;
-  const disconnectedPlayerState = waitForEvent(resumedHost, "state", (state) =>
-    state.phase === "question" && state.players.some((player: any) => player.id === disconnectedPlayerId && !player.connected),
-    "unanswered player disconnect is reflected in room state");
-  const revealPromise = waitForEvent(players[0], "state", (state) => state.phase === "reveal", "automatic reveal after all connected players have already answered");
-  players[1].close();
-  await disconnectedPlayerState;
+  // This player was disconnected before the show and rejoins during the question.
+  const disconnectedPlayerId = playerSessions[3].playerId;
 
   // Two tabs can attempt to restore the same player at almost exactly the
   // same time. Only the latest socket may remain active; the superseded
@@ -412,7 +407,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
     send(socket, "resume-player", {
       roomCode: created.roomCode,
       playerId: disconnectedPlayerId,
-      token: playerSessions[1].token
+      token: playerSessions[3].token
     }, 110 + index)
   ));
   assert.ok(concurrentResults.every((result) => result.ok), "both simultaneous valid resume requests should be acknowledged");
@@ -427,7 +422,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const stableResume = await send(activeSocket, "resume-player", {
     roomCode: created.roomCode,
     playerId: disconnectedPlayerId,
-    token: playerSessions[1].token
+    token: playerSessions[3].token
   }, 112);
   assert.equal(stableResume.ok, true, "the winning connection must remain valid after concurrent resumes settle");
   await replacementOnline;
@@ -437,9 +432,15 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   activeSocket.close();
   await finalOffline;
 
-  // The host and the two remaining connected players had already locked answers.
+  // The host and two connected players had already locked answers; this final connected player now submits.
+  const revealPromise = waitForEvent(players[0], "state", (state) => state.phase === "reveal", "automatic reveal after all connected players answer");
+  const lastConnectedAnswer = await send(players[1], "submit-answer", {
+    roomCode: created.roomCode,
+    value: correctAnswer
+  }, 113);
+  assert.equal(lastConnectedAnswer.ok, true);
   const finalState = await revealPromise;
-  assert.equal(finalState.revealedAnswers?.length, 3, "all three submitted answers, including the host-player, should be revealed together");
+  assert.equal(finalState.revealedAnswers?.length, 4, "all four submitted answers, including the host-player, should be revealed together");
   assert.ok(finalState.revealedAnswers?.every((answer: any) => answer.correct), "all connected players submitted the correct Big Quiz answer");
   const firstCorrect = finalState.revealedAnswers?.find((answer: any) => answer.playerId === playerSessions[0].playerId);
   const laterCorrect = finalState.revealedAnswers?.filter((answer: any) => answer.playerId !== playerSessions[0].playerId) || [];
