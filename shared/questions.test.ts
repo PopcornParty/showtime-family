@@ -75,7 +75,7 @@ test("the new bank adds no further space questions", () => {
   assert.equal(QUESTIONS.filter((question) => question.category === "SPACE").length, 3);
 });
 
-test("Herd Mentality has forty-one majority-vote polls", () => {
+test("Herd Mentality has forty-four majority-vote polls", () => {
   const polls = QUESTIONS.filter((question) => question.category === "HERD MENTALITY");
   assert.equal(polls.length, 44);
   assert.ok(polls.every((question) => question.roundId === "prediction-room" && question.type === "prediction" && question.answer === ""));
