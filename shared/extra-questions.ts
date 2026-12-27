@@ -180,7 +180,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z145","What outdoor timekeeping object fits these clues?","A sundial",["I usually need sunlight to work.","A shadow moves across marked lines.","I can show the time without batteries."],["sundials"]]
 ] as M[]).map(m),
 ...([
-["z146","MUSIC","Which instrument is played by blowing air through a reed?",["Clarinet","Trumpet","Violin","Drum kit"],"Clarinet","A clarinet is a single-reed woodwind instrument."],
+["z146","MUSIC","Which instrument is played by blowing across an opening rather than through a reed?",["Flute","Clarinet","Oboe","Saxophone"],"Flute","A flute is played by directing air across an opening; it does not use a reed."],
 ["z147","GEOGRAPHY","Which country is home to the city of Porto?",["Portugal","Spain","Italy","France"],"Portugal","Porto is a major city in northern Portugal."],
 ["z148","NATURE","Which process lets plants use sunlight to make sugars?",["Photosynthesis","Respiration","Fermentation","Evaporation"],"Photosynthesis","Photosynthesis uses light energy to make sugars from carbon dioxide and water."]
 ] as C[]).map(f),
@@ -221,7 +221,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ...([
 ["z179","GEOGRAPHY","Which city is farther west?","Lisbon","Rome","Lisbon","Lisbon lies farther west than Rome."],
 ["z180","ANIMALS","Which animal is generally taller at the shoulder?","Giraffe","Horse","Giraffe","Giraffes are much taller than horses."],
-["z181","SPORT","Which sport uses a ball that is hit over a net with a racket?","Badminton","Table tennis","Badminton","Badminton is played with rackets and a shuttlecock, not a ball."],
+["z181","SPORT","Which sport uses a bat, a ball and wickets at each end?","Cricket","Baseball","Cricket","Cricket is played with a bat and ball between two sets of wickets."],
 ["z182","SCIENCE","Which has the greater volume at the same mass?","One kilogram of feathers","One kilogram of steel","One kilogram of feathers","At the same mass, feathers take up much more space than steel."],
 ["z183","FOOD","Which usually takes longer to cook until tender?","Dried chickpeas","Fresh peas","Dried chickpeas","Dried chickpeas need soaking and a much longer cooking time than fresh peas."],
 ["z184","HISTORY","Which city opened its underground railway first?","London","Helsinki","London","The London Underground opened in 1863; the Helsinki Metro opened in 1982."],
