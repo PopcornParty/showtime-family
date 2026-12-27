@@ -43,3 +43,8 @@ export function mysteryAnswerMatches(submitted: string, expected: string, varian
     return normalised === guess || normalised.replace(/\s/g, "") === guess.replace(/\s/g, "");
   });
 }
+
+/** A deadline is closed at the exact boundary, not only after the timer callback runs. */
+export function answerDeadlinePassed(deadline: number | null, now: number): boolean {
+  return deadline !== null && now >= deadline;
+}
