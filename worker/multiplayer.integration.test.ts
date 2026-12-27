@@ -327,26 +327,40 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
     value: correctAnswer
   }, 10);
   assert.equal(firstAnswer.ok, true);
-  // A refresh after locking an answer must restore the phone controller's locked state.
-  players[0].close();
-  await delay(150);
-  const answeredPlayerSocket = await openSocket(url.replace("http:", "ws:") + "/ws");
-  sockets.push(answeredPlayerSocket);
-  const lockedEvent = waitForEvent(answeredPlayerSocket, "answer-locked", (data) => data.playerId === playerSessions[0].playerId, "restored answer lock after reconnect");
-  const answeredResume = await send(answeredPlayerSocket, "resume-player", {
-    roomCode: created.roomCode,
-    playerId: playerSessions[0].playerId,
-    token: playerSessions[0].token
-  }, 73);
-  assert.equal(answeredResume.ok, true, "a player who has answered should still be able to reconnect");
-  await lockedEvent;
-  players[0] = answeredPlayerSocket;
-  const duplicateAnswer = await send(players[0], "submit-answer", {
+  // Several phones that have already locked answers can refresh together;
+  // each must recover its own locked state without submitting twice.
+  const secondLockedAnswer = await send(players[1], "submit-answer", {
     roomCode: created.roomCode,
     value: correctAnswer
-  }, 11);
-  assert.equal(duplicateAnswer.ok, true, "a retry after reconnect should acknowledge the existing locked answer");
-  assert.equal(duplicateAnswer.alreadyLocked, true);
+  }, 83);
+  assert.equal(secondLockedAnswer.ok, true, "a second player should be able to lock while another answer is already stored");
+  players[0].close();
+  players[1].close();
+  await delay(150);
+  const answeredPlayerSockets = await Promise.all([0, 1].map(async () => {
+    const socket = await openSocket(url.replace("http:", "ws:") + "/ws");
+    sockets.push(socket);
+    return socket;
+  }));
+  const lockedEvents = answeredPlayerSockets.map((socket, offset) =>
+    waitForEvent(socket, "answer-locked", (data) => data.playerId === playerSessions[offset].playerId, "restored answer lock after simultaneous reconnect")
+  );
+  const answeredResumes = await Promise.all([0, 1].map((index) =>
+    send(answeredPlayerSockets[index], "resume-player", {
+      roomCode: created.roomCode,
+      playerId: playerSessions[index].playerId,
+      token: playerSessions[index].token
+    }, 73 + index)
+  ));
+  assert.ok(answeredResumes.every((result) => result.ok), "both answered players should reconnect successfully");
+  await Promise.all(lockedEvents);
+  players[0] = answeredPlayerSockets[0];
+  players[1] = answeredPlayerSockets[1];
+  const duplicateAnswers = await Promise.all([0, 1].map((index) =>
+    send(players[index], "submit-answer", { roomCode: created.roomCode, value: correctAnswer }, 85 + index)
+  ));
+  assert.ok(duplicateAnswers.every((result) => result.ok && result.alreadyLocked),
+    "retries from both reconnected players must acknowledge their original locked answers");
   const privateState = await privateStatePromise;
   assert.equal(privateState.revealedAnswers, null);
   assert.equal(privateState.correctAnswer, null);
