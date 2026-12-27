@@ -18,4 +18,4 @@ GitHub Actions runs automated tests and builds. It does not receive live room tr
 
 This is privacy-conscious handling, not end-to-end encryption. The server operator and Cloudflare's hosting infrastructure process the room data needed to run the show. Anyone with access to the relevant Cloudflare account or operational infrastructure may have access to stored room data. Answers are hidden from other players until reveal, but they are not secret from the service operator.
 
-For a private family session, share the room code only with the people invited. Do not put real names or sensitive personal information into player names.
+For a private group session, share the room code only with the people invited. Do not put real names or sensitive personal information into player names.
