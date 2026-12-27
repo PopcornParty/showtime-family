@@ -357,10 +357,13 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const finalState = await revealPromise;
   assert.equal(finalState.revealedAnswers?.length, 3, "all three connected answers, including the host-player, should be revealed together");
   assert.ok(finalState.revealedAnswers?.every((answer: any) => answer.correct), "all connected players submitted the correct Big Quiz answer");
-  assert.equal(finalState.revealedAnswers?.find((answer: any) => answer.playerId === playerSessions[0].playerId)?.points, 150, "the first player to answer correctly earns the 50-point speed bonus");
-  assert.ok(finalState.revealedAnswers?.filter((answer: any) => answer.playerId !== playerSessions[0].playerId).every((answer: any) => answer.points === 100), "later correct answers earn the standard 100 points");
-  assert.equal(finalState.players.find((player: any) => player.id === playerSessions[0].playerId)?.score, 150);
-  assert.ok(finalState.players.filter((player: any) => player.connected && player.id !== playerSessions[0].playerId).every((player: any) => player.score === 100), "server-side scoring should update every connected player's leaderboard score");
+  const firstCorrect = finalState.revealedAnswers?.find((answer: any) => answer.playerId === playerSessions[0].playerId);
+  const laterCorrect = finalState.revealedAnswers?.filter((answer: any) => answer.playerId !== playerSessions[0].playerId) || [];
+  assert.ok(firstCorrect?.detail?.includes("FIRST CORRECT"), "the first player to answer correctly must receive the speed-bonus marker");
+  assert.ok(firstCorrect.points > 100, "the first correct answer must earn more than the base award");
+  assert.ok(laterCorrect.every((answer: any) => answer.points >= 100), "later correct answers earn at least the standard 100 points; random events may add more");
+  assert.equal(finalState.players.find((player: any) => player.id === playerSessions[0].playerId)?.score, firstCorrect.points);
+  assert.ok(finalState.players.filter((player: any) => player.connected && player.id !== playerSessions[0].playerId).every((player: any) => player.score >= 100), "server-side scoring should update every connected player's leaderboard score");
   assert.equal(finalState.players.find((player: any) => player.id === disconnectedPlayerId)?.score, 0, "a disconnected player who did not answer should not receive points");
 
   // The frame limit is measured in UTF-8 bytes, not JavaScript UTF-16 code units.
