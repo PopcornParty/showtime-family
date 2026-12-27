@@ -22,10 +22,10 @@ export function countConnectedAnswers(
 }
 
 
-/** Normalise harmless differences in mystery answers without accepting unrelated guesses. */
+/** Normalise harmless differences in Mystery Box answers without accepting unrelated guesses. */
 export function normaliseMysteryAnswer(value: string): string {
-  const words = value.normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase()
-    .replace(/[^a-z0-9]+/g, " ").trim().split(/\\s+/).filter(Boolean);
+  const words = value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
   while (words.length && /^(a|an|the)$/.test(words[0])) words.shift();
   return words.map((word) => {
     if (word.length > 4 && word.endsWith("ies")) return word.slice(0, -3) + "y";
