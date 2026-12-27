@@ -1,6 +1,6 @@
 // Deployment marker: this entry point serves /health, /ws and the built app through one Worker.
 import { ROUNDS, roundQuestions } from "../shared/questions";
-import { allConnectedPlayersAnswered, countConnectedAnswers } from "../shared/answers";
+import { allConnectedPlayersAnswered, countConnectedAnswers, mysteryAnswerMatches } from "../shared/answers";
 import type { GameState, Player, Question } from "../shared/types";
 import { closestWinsPoints, summarizePoll } from "../shared/scoring";
 import { shuffleWith } from "../shared/shuffle";
@@ -365,7 +365,7 @@ export class ShowtimeHub {
       const points = closestWinsPoints(rank.map((a) => a.distance));
       out = rank.map((a, i) => { const first = rank.findIndex((item) => item.distance === a.distance); const tied = rank.filter((item) => item.distance === a.distance).length > 1; const place = first + 1; const ordinal = place === 1 ? "1st" : place === 2 ? "2nd" : place === 3 ? "3rd" : place + "th"; return { playerId: a.playerId, value: a.value, correct: a.distance === 0, points: points[i] ?? 0, detail: `${ordinal} closest · ${a.distance} ${q.unit || "away"}${tied ? " · shared place" : ""}` }; });
     } else if (q.roundId === "mystery-box") {
-      out = list.map((a) => { const bits = a.value.split("|"); const ok = bits.slice(1).join("|") === String(q.answer);
+      out = list.map((a) => { const bits = a.value.split("|"); const ok = mysteryAnswerMatches(bits.slice(1).join("|"), String(q.answer));
         const points = ok ? ([200, 150, 100][Number(bits[0]) - 1] ?? 100) : 0; const clue = Math.min(3, Math.max(1, Number(bits[0]) || 1)); return { playerId: a.playerId, value: bits.slice(1).join("|"), correct: ok, points, detail: ok ? `Solved on clue ${clue} · ${points} point clue bonus` : `Not quite · answer submitted on clue ${clue}` }; });
     } else {
       const poll = q.roundId === "prediction-room" && !q.answer;
