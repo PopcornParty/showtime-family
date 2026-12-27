@@ -337,7 +337,7 @@ export class ShowtimeHub {
     const q = room.q;
     return {
       roomCode: room.code, phase: room.phase, specialEvent: room.specialEvent ?? null, players: room.players.map((p) => ({ ...p, powerUsed: !!p.powerUsed, isHost: p.id === room.hostPlayerId })),
-      roundIndex: room.ri, questionIndex: room.qi, roundId: q?.roundId ?? null, serverTime: Date.now(),
+      roundIndex: room.ri, activeRoundIndex: room.questionSets.slice(0, room.ri).filter((set) => set.length > 0).length, totalRounds: room.questionSets.filter((set) => set.length > 0).length, questionIndex: room.qi, roundId: q?.roundId ?? null, serverTime: Date.now(),
       question: q ? { id: q.id, roundId: q.roundId, category: q.category, prompt: q.prompt, type: q.type,
         options: q.options, timeLimit: q.timeLimit, sliderMax: q.sliderMax, clues: q.clues?.slice(0, room.phase === "reveal" ? 3 : room.clueIndex + 1), unit: q.unit } : null,
       answersReceived: countConnectedAnswers(room.players, room.answers), deadline: room.deadline, paused: room.paused,
