@@ -64,3 +64,30 @@ export function selectSpecialEvent(roll: number, variant: number): SpecialEvent 
 export function firstCorrectPlayer<T extends { playerId: string; correct: boolean }>(results: readonly T[]): string | null {
   return results.find((result) => result.correct)?.playerId ?? null;
 }
+
+export type AnswerPower = "double-up" | "score-swipe" | null;
+
+export function scoreAnswer(
+  basePoints: number,
+  detail: string,
+  isFirstCorrect: boolean,
+  event: SpecialEvent | null,
+  power: AnswerPower
+): { points: number; detail: string } {
+  if (basePoints <= 0) return { points: basePoints, detail };
+  const points = Math.round(
+    basePoints * (event?.multiplier ?? 1) * (power === "double-up" ? 2 : 1)
+    + (event?.correctBonus ?? 0)
+    + (isFirstCorrect ? (event?.firstCorrectBonus ?? 50) : 0)
+  );
+  const bonuses = [
+    isFirstCorrect ? "FIRST CORRECT +" + (event?.firstCorrectBonus ?? 50) : "",
+    power === "double-up" ? "DOUBLE UP ×2" : "",
+    event ? event.title : ""
+  ].filter(Boolean);
+  return { points, detail: detail + (bonuses.length ? " · " + bonuses.join(" · ") : "") };
+}
+
+export function scoreSwipeAmount(leaderScore: number): number {
+  return Math.min(50, Math.max(0, leaderScore)) || 50;
+}
