@@ -357,10 +357,10 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const finalState = await revealPromise;
   assert.equal(finalState.revealedAnswers?.length, 3, "all three connected answers, including the host-player, should be revealed together");
   assert.ok(finalState.revealedAnswers?.every((answer: any) => answer.correct), "all connected players submitted the correct Big Quiz answer");
-  assert.equal(finalState.revealedAnswers?.find((answer: any) => answer.playerId === created.playerId)?.points, 150, "the host was first to answer correctly and earns the 50-point speed bonus");
-  assert.ok(finalState.revealedAnswers?.filter((answer: any) => answer.playerId !== created.playerId).every((answer: any) => answer.points === 100), "later correct answers earn the standard 100 points");
-  assert.equal(finalState.players.find((player: any) => player.id === created.playerId)?.score, 150);
-  assert.ok(finalState.players.filter((player: any) => player.connected && player.id !== created.playerId).every((player: any) => player.score === 100), "server-side scoring should update every connected player's leaderboard score");
+  assert.equal(finalState.revealedAnswers?.find((answer: any) => answer.playerId === playerSessions[0].playerId)?.points, 150, "the first player to answer correctly earns the 50-point speed bonus");
+  assert.ok(finalState.revealedAnswers?.filter((answer: any) => answer.playerId !== playerSessions[0].playerId).every((answer: any) => answer.points === 100), "later correct answers earn the standard 100 points");
+  assert.equal(finalState.players.find((player: any) => player.id === playerSessions[0].playerId)?.score, 150);
+  assert.ok(finalState.players.filter((player: any) => player.connected && player.id !== playerSessions[0].playerId).every((player: any) => player.score === 100), "server-side scoring should update every connected player's leaderboard score");
   assert.equal(finalState.players.find((player: any) => player.id === disconnectedPlayerId)?.score, 0, "a disconnected player who did not answer should not receive points");
 
   // The frame limit is measured in UTF-8 bytes, not JavaScript UTF-16 code units.
