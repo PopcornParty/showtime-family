@@ -56,19 +56,19 @@ test("mystery questions have exactly three usable clues", () => {
   }
 });
 
-test("the curated bank contains exactly 350 curated questions", () => {
+test("the curated bank contains exactly 440 curated questions", () => {
   const expectedCounts = {
-    "big-quiz": 72,
-    "closest-wins": 56,
-    "higher-lower": 57,
-    "prediction-room": 65,
-    "mystery-box": 51,
-    "final-showdown": 49
+    "big-quiz": 87,
+    "closest-wins": 71,
+    "higher-lower": 72,
+    "prediction-room": 80,
+    "mystery-box": 66,
+    "final-showdown": 64
   } as const;
   for (const [roundId, expected] of Object.entries(expectedCounts)) {
     assert.equal(roundQuestions(roundId as keyof typeof expectedCounts).length, expected, `${roundId} should contain exactly ${expected} questions`);
   }
-  assert.equal(QUESTIONS.length, 350, "the complete Full Show bank should contain exactly 350 questions");
+  assert.equal(QUESTIONS.length, 440, "the complete Full Show bank should contain exactly 350 questions");
 });
 
 test("the new bank adds no further space questions", () => {
@@ -77,14 +77,14 @@ test("the new bank adds no further space questions", () => {
 
 test("Herd Mentality has forty-four majority-vote polls", () => {
   const polls = QUESTIONS.filter((question) => question.category === "HERD MENTALITY");
-  assert.equal(polls.length, 44);
+  assert.equal(polls.length, 59);
   assert.ok(polls.every((question) => question.roundId === "prediction-room" && question.type === "prediction" && question.answer === ""));
 });
 
-test("Family Mix selects 75% of each round and Quick Show remains 18 questions", () => {
+test("Group Mix selects 75% of each round and Quick Show remains 18 questions", () => {
   const familyMixCount = ROUNDS.reduce((total, round) => total + Math.ceil(roundQuestions(round.id).length * 0.75), 0);
   const quickShowCount = ROUNDS.reduce((total, round) => total + Math.min(3, roundQuestions(round.id).length), 0);
-  assert.equal(familyMixCount, 264);
+  assert.equal(familyMixCount, 332);
   assert.equal(quickShowCount, 18);
 });
 
