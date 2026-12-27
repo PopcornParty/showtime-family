@@ -295,6 +295,32 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.equal(replacementPlayer.readyState, WebSocket.OPEN, "resuming on the same socket must not close that socket");
   players[0] = replacementPlayer;
 
+  // Several phones can refresh together without losing their player seats or
+  // disturbing the current question.
+  const batchIds = [1, 2];
+  const batchSockets = await Promise.all(batchIds.map(async (index) => {
+    players[index].close();
+    await delay(150);
+    const socket = await openSocket(url.replace("http:", "ws:") + "/ws");
+    sockets.push(socket);
+    return socket;
+  }));
+  const batchState = waitForEvent(resumedHost, "state", (state) =>
+    state.phase === "question" && batchIds.every((index) =>
+      state.players.some((player: any) => player.id === playerSessions[index].playerId && player.connected)
+    ), "all simultaneously refreshed players are reconnected");
+  const batchResumes = await Promise.all(batchIds.map((index, offset) =>
+    send(batchSockets[offset], "resume-player", {
+      roomCode: created.roomCode,
+      playerId: playerSessions[index].playerId,
+      token: playerSessions[index].token
+    }, 82 + index)
+  ));
+  assert.ok(batchResumes.every((result) => result.ok), "every player in a simultaneous reconnect batch should resume");
+  const batchRestored = await batchState;
+  assert.equal(batchRestored.phase, "question", "batch reconnect must not advance or reset the question");
+  for (let offset = 0; offset < batchIds.length; offset += 1) players[batchIds[offset]] = batchSockets[offset];
+
   const privateStatePromise = waitForEvent(resumedHost, "state", (state) => state.phase === "question" && state.answersReceived === 1, "private first-answer state");
   const firstAnswer = await send(players[0], "submit-answer", {
     roomCode: created.roomCode,
