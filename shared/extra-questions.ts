@@ -262,7 +262,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z213","Which long-legged pink bird fits these clues?","A flamingo",["I am a bird.","I am famous for standing on one leg.","My feathers are often pink."],["flamingos","the flamingo"]],
 ["z214","What optical device fits these clues?","A pair of binoculars",["I have two viewing tubes.","I help you see distant things.","People often take me birdwatching."],["binoculars","a binocular"]],
 ["z215","What musical instrument fits these clues?","A tambourine",["I can be shaken or tapped.","I often have small metal jingles.","I am common in music groups."],["tambourines","the tambourine"]],
-["z216","Which small stationery tool fits these clues?","A stapler remover",["I am usually kept near a stapler.","I have two small gripping ends.","I help take metal staples out of paper."],["staple remover","a staple remover","staple removers"]],
+["z216","Which small stationery tool fits these clues?","A staple remover",["I am usually kept near a stapler.","I have two small gripping ends.","I help take metal staples out of paper."],["stapler remover","staple removers"]],
 ["z217","What weather instrument fits these clues?","A barometer",["I measure air pressure.","My readings can help forecast weather.","My name begins with the letter B."],["barometers","the barometer"]],
 ["z218","What fastening device fits these clues?","A zip",["I have interlocking teeth.","I open and close clothing or bags.","A small slider moves along me."],["zipper","zippers","a zipper","fastener"]],
 ["z219","Which upright sentry animal fits these clues?","A meerkat",["I am a small mammal.","I live in groups called mobs or gangs.","I often stand upright to look around."],["meerkats","the meerkat"]],
