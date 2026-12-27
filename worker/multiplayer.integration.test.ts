@@ -117,12 +117,14 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.equal(rejected.ok, false, "the Worker must reject a ninth player");
 
   const invalidCode = created.roomCode === "AAAAA" ? "BBBBB" : "AAAAA";
+  const invalidCodeProbe = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(invalidCodeProbe);
   for (let attempt = 0; attempt < 8; attempt += 1) {
-    const invalid = await send(fifth, "join-room", { roomCode: invalidCode, name: "Invalid" }, 30 + attempt);
+    const invalid = await send(invalidCodeProbe, "join-room", { roomCode: invalidCode, name: "Invalid" }, 30 + attempt);
     assert.equal(invalid.ok, false);
     assert.match(invalid.error || "", /room code not found/i);
   }
-  const rateLimited = await send(fifth, "join-room", { roomCode: invalidCode, name: "Invalid" }, 40);
+  const rateLimited = await send(invalidCodeProbe, "join-room", { roomCode: invalidCode, name: "Invalid" }, 40);
   assert.match(rateLimited.error || "", /too many join attempts/i, "unknown room codes must still be rate limited");
 
   const questionPromise = waitForEvent(players[0], "state", (state) => state.phase === "question", "initial question");
