@@ -10,7 +10,7 @@ export interface Env {
   ASSETS: Fetcher;
 }
 
-type Answer = { playerId: string; value: string; power: boolean };
+type Answer = { playerId: string; value: string; power?: "double-up" | "score-swipe" | null };
 type Room = {
   code: string; hostSocketId: string; hostPlayerId: string; tokenHash: string;
   playerTokens: Record<string, string>; playerSockets: Record<string, string>;
@@ -253,11 +253,11 @@ export class ShowtimeHub {
         const confidence = Number(raw.split("|")[1] || 1);
         if (!Number.isInteger(confidence) || confidence < 1 || confidence > 3) return ack({ ok: false, error: "Choose a valid confidence level." });
       }
-      const usePower = payload.usePower === true;
-      if (usePower && player.powerUsed) return ack({ ok: false, error: "Your Double Up power has already been used." });
-      if (usePower) player.powerUsed = true;
+      const power = payload.power === "double-up" || payload.power === "score-swipe" ? payload.power : null;
+      if (power && player.powerUsed) return ack({ ok: false, error: "Your once-per-game power has already been used." });
+      if (power) player.powerUsed = true;
       const value = q.type === "mystery" ? String(room.clueIndex + 1) + "|" + raw : raw;
-      room.answers.push({ playerId, value, power: usePower });
+      room.answers.push({ playerId, value, power });
       ack({ ok: true }); this.broadcast(room);
       // A disconnected player must not hold the round open indefinitely.
       // Their existing locked answer is still retained if they answered before disconnecting.
@@ -405,12 +405,18 @@ export class ShowtimeHub {
       const answer = list.find((item) => item.playerId === result.playerId);
       const base = result.points, event = room.specialEvent;
       if (base > 0) {
-        result.points = Math.round(base * (event?.multiplier ?? 1) * (answer?.power ? 2 : 1)
+        result.points = Math.round(base * (event?.multiplier ?? 1) * (answer?.power === "double-up" ? 2 : 1)
           + (event?.correctBonus ?? 0) + (result.playerId === firstCorrectId ? (event?.firstCorrectBonus ?? 50) : 0));
-        const bonuses = [result.playerId === firstCorrectId ? "FIRST CORRECT +50" : "", answer?.power ? "DOUBLE UP ×2" : "", event ? event.title : ""].filter(Boolean);
+        const bonuses = [result.playerId === firstCorrectId ? "FIRST CORRECT +50" : "", answer?.power === "double-up" ? "DOUBLE UP ×2" : "", event ? event.title : ""].filter(Boolean);
         result.detail = (result.detail || "Correct") + (bonuses.length ? " · " + bonuses.join(" · ") : "");
       }
       const player = room.players.find((p) => p.id === result.playerId);
+      if (player && answer?.power === "score-swipe" && base > 0) {
+        const leader = room.players.filter((p) => p.id !== player.id).sort((a, b) => b.score - a.score)[0];
+        const stolen = leader ? Math.min(50, Math.max(0, leader.score)) : 0;
+        if (leader && stolen > 0) { leader.score -= stolen; result.points += stolen; result.detail = (result.detail || "") + " · SCORE SWIPE +" + stolen + " from " + leader.name; }
+        else { result.points += 50; result.detail = (result.detail || "") + " · SCORE SWIPE +50 bonus"; }
+      }
       if (player) player.score += result.points;
     }
     room.revealed = out; this.broadcast(room);
