@@ -185,9 +185,9 @@ export class ShowtimeHub {
     if (message.event === "join-room") {
       if (room.phase !== "lobby") return ack({ ok: false, error: "The show has already started." });
       if (room.players.length >= 4) return ack({ ok: false, error: "This room already has four players." });
-      if (room.players.some((player) => clean(player.name) === clean(name))) return ack({ ok: false, error: "That name is already in this room. Use a different name or return to your existing player session." });
       const name = (typeof payload.name === "string" ? payload.name : "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 18);
       if (!name) return ack({ ok: false, error: "Enter a name." });
+      if (room.players.some((player) => clean(player.name) === clean(name))) return ack({ ok: false, error: "That name is already in this room. Use a different name or return to your existing player session." });
       const player: Player = { id: crypto.randomUUID(), name, color: colours[room.players.length], score: 0, connected: true };
       const token = crypto.randomUUID();
       room.players.push(player); room.playerTokens[player.id] = await hash(token);
