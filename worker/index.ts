@@ -23,7 +23,7 @@ type Room = {
 };
 type ClientMessage = { type: "event"; event: string; payload?: any; id?: number } | { type: "ready" };
 
-const colours = ["#F3B94F", "#65B8E8", "#E88B9C", "#8BCB9A"];
+const colours = ["#F3B94F", "#65B8E8", "#E88B9C", "#8BCB9A", "#B69AE8", "#F09A62", "#65C9BE", "#D58BBF"];
 const clean = (value: string) => value.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
 const code = () => { const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const bytes = crypto.getRandomValues(new Uint8Array(5)); return [...bytes].map((value) => alphabet[value % alphabet.length]).join(""); };
 const hash = async (value: string) => {
@@ -184,7 +184,7 @@ export class ShowtimeHub {
 
     if (message.event === "join-room") {
       if (room.phase !== "lobby") return ack({ ok: false, error: "The show has already started." });
-      if (room.players.length >= 4) return ack({ ok: false, error: "This room already has four players." });
+      if (room.players.length >= 8) return ack({ ok: false, error: "This room already has eight players." });
       const name = (typeof payload.name === "string" ? payload.name : "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 18);
       if (!name) return ack({ ok: false, error: "Enter a name." });
       if (room.players.some((player) => clean(player.name) === clean(name))) return ack({ ok: false, error: "That name is already in this room. Use REJOIN YOUR ROOM if this is your existing player." });
