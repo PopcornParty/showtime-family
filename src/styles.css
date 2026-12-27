@@ -554,3 +554,13 @@ header { flex: 0 0 auto; min-width: 0; }
 .tv-kick-button{border:1px solid #e77c70;background:#e77c7018;color:#ffaaa1;border-radius:7px;padding:8px 11px;font:700 10px 'DM Mono';letter-spacing:.08em;cursor:pointer}
 .tv-kick-button:hover{background:#e77c7030}
 .tv-kick-button:disabled{opacity:.35;cursor:not-allowed}
+
+
+/* Player controllers keep a portrait-style single-column layout even when the phone is held sideways. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .phone { width: 100%; max-width: 640px; margin-inline: auto; }
+  .phone .controller { width: min(100%, 560px); max-width: 560px; margin-inline: auto; padding: 10px 0 18px; }
+  .phone .phone-options { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .phone .phone-options > button { min-height: 52px; padding: 12px 15px; }
+  .phone .waiting { min-height: 0; padding: 24px 12px; }
+}
