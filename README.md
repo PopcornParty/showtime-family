@@ -29,7 +29,8 @@ For a local multiplayer test, open `http://PC-LAN-IP:3000` on the host-player ph
 
 ## Game modes
 
-- Full Show: all curated questions across the six rounds.
+- Full Show: all 184 curated questions across the six rounds.
+- Family Mix: a shuffled 75% selection (140 questions) across all six rounds.
 - Quick Show: three randomly selected questions per round (18 questions total).
 - Question order is shuffled once at the start and stays fixed for that room.
 - Family polls reveal the vote distribution; tied top choices share the win.
