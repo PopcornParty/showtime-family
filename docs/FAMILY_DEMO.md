@@ -4,7 +4,7 @@ This is the short run sheet for showing SHOWTIME to your family.
 
 ## Before everyone gathers
 
-The live SHOWTIME URL has passed an initial family smoke test: the LG TV browser, host and two additional players reached the first Quick Show round and completed its three questions. The eight-player expansion, portrait-layout update and complete six-round show still need regression testing.
+The live SHOWTIME URL has passed an initial family smoke test: the LG TV browser, host and two additional players reached the first Quick Show round and completed its three questions. The full eight-player setup, portrait layout and complete six-round show should still be tested on the actual family devices.
 
 A parent or guardian should manage the Cloudflare account and deployment. Open the same HTTPS Worker URL on every device. Devices can be on different Wi-Fi networks, but each needs internet access.
 
@@ -28,7 +28,7 @@ The TV is a display only. It does not count as a player and cannot control the g
 - Use the host phone to pause/resume or continue after a reveal.
 - The final screen shows the scores and champion.
 
-Once the short run works on every device, try **Full Show** for all 150 questions.
+Once the short run works on every device, try **Full Show** for all 202 questions.
 
 ## Quick troubleshooting
 
