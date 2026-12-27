@@ -31,12 +31,18 @@ For a local multiplayer test, open `http://PC-LAN-IP:3000` on the host-player ph
 
 - Full Show: all 338 curated questions across the six rounds.
 - Group Mix: a shuffled 75% selection (257 questions) across all six rounds.
-- Quick Show: three randomly selected questions per round (18 questions total).\n- Blitz: 24 random questions from across the bank.\n- Party Mix: 36 random questions from across the bank.\n- Brain Battle: knowledge, estimation, comparisons and final-round questions, without polls or Mystery Box.\n- Herd Mentality: majority-vote polls only.\n- Mystery Marathon: clue-based Mystery Box questions only.\n- Custom Show: choose which rounds to include and set a question count from 6 to 120.
+- Quick Show: three randomly selected questions per round (18 questions total).
+- Blitz: 24 random questions from across the bank.
+- Party Mix: 36 random questions from across the bank.
+- Brain Battle: knowledge, estimation, comparisons and final-round questions, without polls or Mystery Box.
+- Herd Mentality: majority-vote polls only.
+- Mystery Marathon: clue-based Mystery Box questions only.
+- Custom Show: choose which rounds to include and set a question count from 6 to 120.
 - Question order is shuffled once at the start and stays fixed for that room.
-- Family polls reveal the vote distribution; tied top choices share the win. First correct answers earn a speed bonus, random special events can change scoring, and every player can use one Double Up or Score Swipe power per show.
+- Polls reveal the vote distribution; tied top choices share the win. First-correct bonuses only apply when a question has an objectively correct answer. Every player can use one Double Up or Score Swipe power per show.
 
-The curated question bank contains exactly 202 unique questions: 44 Big Quiz, 33 Closest Wins, 34 Higher or Lower, 37 Prediction Room, 28 Mystery Box, and 26 Final Showdown. Group Mix selects about 75% (153 questions); Quick Show selects 18. The Prediction Room now includes 16 Herd Mentality-style family polls. Correct answers earn a 50-point first-correct bonus; occasional Golden Question, Lightning Fingers and Crowd Favourite events add small twists. Event frequency and bonuses are deliberately limited so knowledge and good decisions remain more important than luck. Every player has one Double Up or Score Swipe power per show. Mystery Box accepts case, article and singular/plural variations.
-
+The curated bank contains 338 unique questions: 70 Big Quiz, 54 Closest Wins, 55 Higher or Lower, 63 Prediction Room, 49 Mystery Box, and 47 Final Showdown. Group Mix selects 257 questions; Quick Show selects 18. The Prediction Room includes 41 Herd Mentality-style polls, with a mix of funny, everyday and opinion-based prompts. Correct answers earn a 50-point first-correct bonus. Golden Question, Lightning Fingers and Crowd Favourite appear occasionally, with restrained scoring effects so knowledge and good decisions remain more important than luck. Mystery Box accepts harmless case, punctuation, article, spacing and singular/plural variations.
+ 
 ## Build
 
 ```bash
