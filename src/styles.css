@@ -544,3 +544,6 @@ header { flex: 0 0 auto; min-width: 0; }
 .lobby-person i,.identity b i{width:9px;height:9px;border-radius:50%;flex:none}
 .lobby-person span{margin-left:auto;color:#8bd4ac;font:700 9px 'DM Mono';letter-spacing:.1em}
 .lobby-keep-open{padding:12px 16px;border:1px solid #f3b94f35;background:#f3b94f0c;border-radius:9px;color:#f3d18d!important;font:700 10px/1.7 'DM Mono'!important;letter-spacing:.08em}
+
+.close-lobby-button{margin-top:22px!important;border:1px solid #e77c70!important;background:#e77c7018!important;color:#ffaaa1!important;padding:14px!important;font-weight:800!important;letter-spacing:.06em}
+.close-lobby-button:hover{background:#e77c7030!important}
