@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { allConnectedPlayersAnswered, countConnectedAnswers, mysteryAnswerMatches, normaliseMysteryAnswer } from "./answers";
+import { allConnectedPlayersAnswered, countConnectedAnswers, mysteryAnswerMatches, normaliseMysteryAnswer, answerDeadlinePassed } from "./answers";
 
 test("reveals when every connected player has answered even if another player disconnected", () => {
   const players = [{ id: "host", connected: true }, { id: "away", connected: false }];
@@ -52,4 +52,11 @@ test("Mystery Box singularisation handles common English plurals", () => {
   assert.equal(normaliseMysteryAnswer("Lighthouses"), normaliseMysteryAnswer("A lighthouse"));
   assert.equal(normaliseMysteryAnswer("Boxes"), "box");
   assert.equal(normaliseMysteryAnswer("Berries"), "berry");
+});
+
+test("the answer deadline closes at the exact boundary even if the timer callback is delayed", () => {
+  assert.equal(answerDeadlinePassed(5000, 4999), false);
+  assert.equal(answerDeadlinePassed(5000, 5000), true);
+  assert.equal(answerDeadlinePassed(5000, 5001), true);
+  assert.equal(answerDeadlinePassed(null, 5001), false);
 });
