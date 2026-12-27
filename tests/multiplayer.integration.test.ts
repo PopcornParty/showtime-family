@@ -48,7 +48,7 @@ async function connect(url: string): Promise<Socket> {
   });
 }
 
-async function startFallbackServer(t: { after: (fn: () => void) => void }): Promise<string> {
+async function startFallbackServer(t: { after: (fn: () => void) => void }): Promise<{ url: string; output: () => string }> {
   let output = "";
   let port = 0;
   const child = spawn(process.execPath, ["--import", "tsx", "server/index.ts"], {
@@ -81,11 +81,11 @@ async function startFallbackServer(t: { after: (fn: () => void) => void }): Prom
     catch { await delay(50); }
   }
   if (!ready) throw new Error("SHOWTIME server health endpoint did not become ready: " + output);
-  return url;
+  return { url, output: () => output };
 }
 
 testCase("eight-player room lifecycle keeps answers private until reveal", async (t) => {
-  const url = await startFallbackServer(t);
+  const { url, output: serverOutput } = await startFallbackServer(t);
   const sockets: Socket[] = [];
   t.after(() => { for (const socket of sockets) socket.disconnect(); });
 
@@ -293,7 +293,7 @@ testCase("eight-player room lifecycle keeps answers private until reveal", async
   assert.equal(new Set(revealed.revealedAnswers?.map((answer) => answer.playerId)).size, 3, "every connected player should have exactly one revealed answer");
   assert.equal(revealed.players?.find((player) => player.id === disconnectedPlayerId)?.score, 0, "the disconnected unanswered player should receive no points");
   assert.notEqual(revealed.correctAnswer, null);
-  assert.equal(serverOutput.includes(JSON.stringify({ roomCode: created.roomCode, value: submittedValue })), false, "server logs must never contain a submitted answer payload");
+  assert.equal(serverOutput().includes(JSON.stringify({ roomCode: created.roomCode, value: submittedValue })), false, "server logs must never contain a submitted answer payload");
   const scoresBeforeDuplicateReveal = revealed.players?.map((player) => player.score);
   const duplicateReveal = await emitAck<Ack>(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "reveal" });
   assert.equal(duplicateReveal.ok, true);
@@ -306,7 +306,7 @@ testCase("eight-player room lifecycle keeps answers private until reveal", async
 
 
 testCase("fallback server handles simultaneous answers from different players exactly once", async (t) => {
-  const url = await startFallbackServer(t);
+  const { url } = await startFallbackServer(t);
   const sockets: Socket[] = [];
   t.after(() => { for (const socket of sockets) socket.disconnect(); });
 
