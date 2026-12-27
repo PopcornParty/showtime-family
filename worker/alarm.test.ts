@@ -314,6 +314,35 @@ test("Higher or Lower awards points only for the correct comparison", () => {
   assert.deepEqual(game.players.map((player: any) => player.score), [150, 0]);
 });
 
+test("Double Up doubles a correct answer and Score Swipe transfers points from the leader", () => {
+  const { hub } = makeHub();
+  const game = room({
+    players: [
+      { id: "p1", name: "Double", color: "#fff", score: 0, connected: true },
+      { id: "p2", name: "Swipe", color: "#fff", score: 0, connected: true }
+    ],
+    answers: [
+      { playerId: "p1", value: "A", power: "double-up" },
+      { playerId: "p2", value: "A", power: "score-swipe" }
+    ]
+  });
+  (hub as any).reveal(game);
+  assert.deepEqual(game.revealed.map((answer: any) => answer.points), [250, 150]);
+  assert.deepEqual(game.players.map((player: any) => player.score), [200, 150]);
+  assert.equal(game.players[0].powerUsed, undefined, "the power-use flag is set at submission, not during scoring");
+});
+
+test("Golden Question doubles correct-answer points while keeping the speed bonus visible", () => {
+  const { hub } = makeHub();
+  const game = room({
+    specialEvent: { id: "golden", title: "GOLDEN QUESTION", description: "Double points", multiplier: 2, correctBonus: 0, firstCorrectBonus: 50 }
+  });
+  (hub as any).reveal(game);
+  assert.equal(game.revealed[0].points, 250);
+  assert.match(game.revealed[0].detail, /FIRST CORRECT \+50/);
+  assert.match(game.revealed[0].detail, /GOLDEN QUESTION/);
+});
+
 test("every game round automatically reveals its answer when its question deadline expires", async () => {
   for (const round of ROUNDS) {
     const question = roundQuestions(round.id)[0];
