@@ -12,7 +12,7 @@ GitHub Actions runs type-checking, unit tests, local and Cloudflare multiplayer 
 
 For a simple family play-through, follow [the family demo guide](docs/FAMILY_DEMO.md). It covers setup, Quick Show, troubleshooting and the final hands-on device checklist.
 
-**Readiness:** 348 automated tests pass, along with type-checking, the production build and a Cloudflare deployment dry-run. A live deployment and physical iPhone/Android/TV browser checks are still outstanding; a parent or guardian must manage the Cloudflare deployment.
+**Readiness:** GitHub Actions runs type-checking, the automated test suite, the production build and a Cloudflare deployment dry-run. A successful run on the latest changes, a live deployment and physical iPhone/Android/TV browser checks still need confirmation; a parent or guardian must manage the Cloudflare deployment.
 
 ## Privacy
 
