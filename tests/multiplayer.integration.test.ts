@@ -326,7 +326,7 @@ testCase("fallback server starts shows with intermediate player counts", async (
 });
 
 
-testCase("fallback TV lobby controls and player leave/rejoin stay permission-safe", async (t) => {
+testCase("fallback TV is read-only and player leave/rejoin stay permission-safe", async (t) => {
   const port = randomInt(42000, 52000);
   const url = `http://127.0.0.1:${port}`;
   const child: ChildProcess = spawn(process.execPath, ["--import", "tsx", "server/index.ts"], {
@@ -377,23 +377,21 @@ testCase("fallback TV lobby controls and player leave/rejoin stay permission-saf
   });
   assert.equal(tvCannotKickHost.ok, false, "the TV must not be able to kick the host");
 
-  const kickedEvent = new Promise<void>((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error("Kicked player did not receive the removal event.")), 5000);
-    player.once("player-kicked", () => { clearTimeout(timeout); resolve(); });
-  });
-  const rosterAfterKick = waitForState(host, (state) => state.players?.length === 1);
-  const kicked = await emitAck<Ack>(tv, "tv-kick-player", {
+  const tvKickAttempt = await emitAck<Ack>(tv, "tv-kick-player", {
     roomCode: created.roomCode, playerId: joined.playerId
   });
-  assert.equal(kicked.ok, true, "the TV should be able to remove a non-host player from the lobby");
-  await Promise.all([kickedEvent, rosterAfterKick]);
+  assert.equal(tvKickAttempt.ok, false, "the TV must not be able to kick players");
+  assert.match(tvKickAttempt.error || "", /display-only/i);
+  const tvCloseAttempt = await emitAck<Ack>(tv, "tv-close-room", { roomCode: created.roomCode });
+  assert.equal(tvCloseAttempt.ok, false, "the TV must not be able to close the room");
+  assert.match(tvCloseAttempt.error || "", /display-only/i);
 
   const replacementPlayer = await connect(url);
   sockets.push(replacementPlayer);
   const replacementJoin = await emitAck<Ack>(replacementPlayer, "join-room", {
-    roomCode: created.roomCode, name: "Player One"
+    roomCode: created.roomCode, name: "Player Two"
   });
-  assert.equal(replacementJoin.ok, true, "a kicked name should be available for a fresh lobby entry");
+  assert.equal(replacementJoin.ok, true, "read-only TV attempts must not mutate the lobby");
 
   const leftState = waitForState(host, (state) =>
     state.players?.some((entry) => entry.id === replacementJoin.playerId && !entry.connected) === true
@@ -420,23 +418,8 @@ testCase("fallback TV lobby controls and player leave/rejoin stay permission-saf
   });
   assert.equal(hostCannotKick.ok, false, "the host phone must not impersonate the TV display");
 
-  const hostClosed = new Promise<void>((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error("Host did not receive the room-closed event.")), 5000);
-    host.once("room-closed", () => { clearTimeout(timeout); resolve(); });
+  const hostStillPresent = await emitAck<Ack>(host, "host-action", {
+    roomCode: created.roomCode, token: created.token, action: "start-short"
   });
-  const playerClosed = new Promise<void>((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error("Player did not receive the room-closed event.")), 5000);
-    resumedPlayer.once("room-closed", () => { clearTimeout(timeout); resolve(); });
-  });
-  const closed = await emitAck<Ack>(tv, "tv-close-room", { roomCode: created.roomCode });
-  assert.equal(closed.ok, true, "the TV should be able to close a lobby before the show starts");
-  await Promise.all([hostClosed, playerClosed]);
-
-  const afterClose = await connect(url);
-  sockets.push(afterClose);
-  const cannotRejoinClosedRoom = await emitAck<Ack>(afterClose, "join-room", {
-    roomCode: created.roomCode, name: "Late Player"
-  });
-  assert.equal(cannotRejoinClosedRoom.ok, false, "a closed room must no longer accept joins");
-  assert.match(cannotRejoinClosedRoom.error || "", /room code not found/i);
+  assert.equal(hostStillPresent.ok, true, "TV display-only controls must not close the host's room");
 });
