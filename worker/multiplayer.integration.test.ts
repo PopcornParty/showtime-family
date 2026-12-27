@@ -385,3 +385,55 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.equal(visitedQuestions.size, 18, "Quick Show should visit exactly 18 unique questions");
   assert.equal(visitedRounds.size, 6, "Quick Show must include all six rounds");
 });
+
+
+testCase("Worker allows shows to start with intermediate player counts", async (t) => {
+  const build = spawnSync(process.execPath, ["node_modules/vite/bin/vite.js", "build"], { cwd: process.cwd(), encoding: "utf8" });
+  assert.equal(build.status, 0, "Vite assets must build before Wrangler starts: " + build.stdout + build.stderr);
+  const port = randomInt(52000, 60000);
+  const url = `http://127.0.0.1:${port}`;
+  const child: ChildProcess = spawn(process.execPath, [
+    "node_modules/wrangler/bin/wrangler.js", "dev", "--local", "--ip", "127.0.0.1", "--port", String(port)
+  ], { cwd: process.cwd(), env: { ...process.env, NO_COLOR: "1" }, stdio: ["ignore", "pipe", "pipe"] });
+  const sockets: WebSocket[] = [];
+  let output = "";
+  child.stdout?.on("data", (chunk: Buffer) => { output += chunk.toString(); });
+  child.stderr?.on("data", (chunk: Buffer) => { output += chunk.toString(); });
+  t.after(() => {
+    for (const socket of sockets) if (socket.readyState < WebSocket.CLOSING) socket.close();
+    child.kill("SIGTERM");
+  });
+
+  let ready = false;
+  const deadline = Date.now() + 30000;
+  while (Date.now() < deadline && !ready) {
+    if (child.exitCode !== null) throw new Error("Wrangler dev exited early: " + output);
+    try { ready = (await fetch(url + "/health")).ok; }
+    catch { await delay(250); }
+  }
+  assert.equal(ready, true, "local Wrangler Worker should become healthy: " + output);
+
+  let messageId = 1;
+  const runRoom = async (count: number) => {
+    const host = await openSocket(url.replace("http:", "ws:") + "/ws");
+    sockets.push(host);
+    const created = await send(host, "create-room", { name: `Host ${count}` }, messageId++);
+    assert.equal(created.ok, true, `${count}-player room should be created`);
+    for (let index = 1; index < count; index += 1) {
+      const player = await openSocket(url.replace("http:", "ws:") + "/ws");
+      sockets.push(player);
+      const joined = await send(player, "join-room", { roomCode: created.roomCode, name: `Player ${count}-${index}` }, messageId++);
+      assert.equal(joined.ok, true, `${count}-player room should accept player ${index + 1}`);
+    }
+    const question = waitForEvent(host, "state", (state) => state.phase === "question", `${count}-player show starts`);
+    const started = await send(host, "host-action", {
+      roomCode: created.roomCode, token: created.token, action: "start-short"
+    }, messageId++);
+    assert.equal(started.ok, true, `${count}-player show should start`);
+    const state = await question;
+    assert.equal(state.players.length, count, `show should start with exactly ${count} players`);
+  };
+
+  await runRoom(2);
+  await runRoom(7);
+});
