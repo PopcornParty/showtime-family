@@ -4,7 +4,7 @@ A family game-show experience with a host-player phone, up to three other privat
 
 ## Status
 
-The current build includes a responsive host display and phone controllers, all six round types, 184 curated questions, Full and Quick Show modes, shuffled question sets, reconnect credentials, server-side scoring, and poll vote breakdowns. Local development uses Node.js + Socket.IO; the Cloudflare production runtime uses a Durable Object and native WebSockets.
+The current build includes a responsive host display and phone controllers, all six round types, 184 curated questions, Full, Family Mix and Quick Show modes, shuffled question sets, reconnect credentials, server-side scoring, and poll vote breakdowns. Local development uses Node.js + Socket.IO; the Cloudflare production runtime uses a Durable Object and native WebSockets.
 
 GitHub Actions runs type-checking, unit tests, local and Cloudflare multiplayer integration tests, a production frontend build, and a Wrangler Worker dry-run. See `docs/DEVICE_SETUP.md` for connecting the host-player phone, other phones and TV, and `docs/DEPLOYMENT.md` for Cloudflare deployment settings.
 
