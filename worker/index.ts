@@ -217,10 +217,11 @@ export class ShowtimeHub {
       if (!this.allow(attachment.ip || attachment.socketId, "host-action", 60, 60000)) return ack({ ok: false, error: "Too many host actions. Try again shortly." });
       if (room.hostSocketId !== attachment.socketId || room.tokenHash !== await hash(String(payload.token || ""))) return ack({ ok: false, error: "Host permission required." });
       const action = String(payload.action || "");
-      if ((action === "start" || action === "start-short") && room.phase === "lobby" && room.players.length) {
+      if ((action === "start" || action === "start-short" || action === "start-medium") && room.phase === "lobby" && room.players.length) {
         room.ri = 0; room.qi = 0;
         room.questionSets = ROUNDS.map((round) => shuffleWith(roundQuestions(round.id), (max) => Math.floor(Math.random() * max)));
         if (action === "start-short") room.questionSets = room.questionSets.map((questions) => questions.slice(0, 3));
+        else if (action === "start-medium") room.questionSets = room.questionSets.map((questions) => questions.slice(0, Math.ceil(questions.length * 0.75)));
         this.ask(room);
       } else if (action === "reveal") this.reveal(room);
       else if (action === "next" && room.phase === "reveal") { room.qi++; this.ask(room); }
@@ -364,7 +365,7 @@ export class ShowtimeHub {
       const points = closestWinsPoints(rank.map((a) => a.distance));
       out = rank.map((a, i) => { const first = rank.findIndex((item) => item.distance === a.distance); const tied = rank.filter((item) => item.distance === a.distance).length > 1; const place = first + 1; const ordinal = place === 1 ? "1st" : place === 2 ? "2nd" : place === 3 ? "3rd" : place + "th"; return { playerId: a.playerId, value: a.value, correct: a.distance === 0, points: points[i] ?? 0, detail: `${ordinal} closest · ${a.distance} ${q.unit || "away"}${tied ? " · shared place" : ""}` }; });
     } else if (q.roundId === "mystery-box") {
-      out = list.map((a) => { const bits = a.value.split("|"); const ok = clean(bits.slice(1).join("|")) === clean(String(q.answer));
+      out = list.map((a) => { const bits = a.value.split("|"); const ok = bits.slice(1).join("|") === String(q.answer);
         const points = ok ? ([200, 150, 100][Number(bits[0]) - 1] ?? 100) : 0; const clue = Math.min(3, Math.max(1, Number(bits[0]) || 1)); return { playerId: a.playerId, value: bits.slice(1).join("|"), correct: ok, points, detail: ok ? `Solved on clue ${clue} · ${points} point clue bonus` : `Not quite · answer submitted on clue ${clue}` }; });
     } else {
       const poll = q.roundId === "prediction-room" && !q.answer;
