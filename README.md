@@ -16,7 +16,7 @@ For a simple group play-through, follow [the group demo guide](docs/FAMILY_DEMO.
 
 ## Privacy
 
-Answers stay in server memory during a round and are not written to application logs or a database. Other players receive only the answer count until reveal. See [the privacy notes](docs/PRIVACY.md) for the exact boundaries and limitations.
+Answers are kept in private server-side room state and included in Cloudflare Durable Object snapshots so active rooms can recover; answer values are not written to application logs or analytics. Other players receive only the answer count until reveal. See [the privacy notes](docs/PRIVACY.md) for the exact boundaries and limitations.
 
 ## Run locally
 
