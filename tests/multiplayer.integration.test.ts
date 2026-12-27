@@ -347,7 +347,7 @@ testCase("fallback server handles simultaneous answers from different players ex
 
 
 testCase("fallback server starts shows with intermediate player counts", async (t) => {
-  const url = await startFallbackServer(t);
+  const { url } = await startFallbackServer(t);
   const sockets: Socket[] = [];
   t.after(() => { for (const socket of sockets) socket.disconnect(); });
 
@@ -379,7 +379,7 @@ testCase("fallback server starts shows with intermediate player counts", async (
 
 
 testCase("fallback TV is read-only and player leave/rejoin stay permission-safe", async (t) => {
-  const url = await startFallbackServer(t);
+  const { url } = await startFallbackServer(t);
   const sockets: Socket[] = [];
   t.after(() => { for (const socket of sockets) socket.disconnect(); });
 
