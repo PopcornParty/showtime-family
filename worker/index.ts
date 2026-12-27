@@ -164,15 +164,17 @@ export class ShowtimeHub {
       }
       if (room.phase !== "lobby") return ack({ ok: false, error: "The lobby can only be closed before the show starts." });
       this.broadcastEvent(roomCode, "room-closed", null);
+      this.rooms.delete(roomCode);
+      await this.persist();
+      // Acknowledge the TV request before closing its socket, otherwise the
+      // client can lose the acknowledgement and incorrectly report failure.
+      ack({ ok: true });
       for (const client of this.state.getWebSockets()) {
         const clientAttachment = (client.deserializeAttachment() || {}) as { roomCode?: string | null };
         if (clientAttachment.roomCode === roomCode) {
           try { client.close(1000, "Lobby closed by TV"); } catch {}
         }
       }
-      this.rooms.delete(roomCode);
-      await this.persist();
-      ack({ ok: true });
       return;
     }
 
