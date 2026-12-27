@@ -111,6 +111,9 @@ testCase("eight-player room lifecycle keeps answers private until reveal", async
     playerSessions.push({ playerId: joined.playerId!, token: joined.token! });
   }
 
+  const extraPlayersDisconnected = waitForState(host, (state) => playerSessions.slice(3).every((session) => state.players?.some((player) => player.id === session.playerId && !player.connected) === true));
+  for (let index = 3; index < players.length; index += 1) players[index].disconnect();
+  await extraPlayersDisconnected;
   const oldPlayer = players[0];
   const disconnectedStatePromise = waitForState(host, (state) => state.players?.some((player) => player.id === playerSessions[0].playerId && !player.connected) ?? false);
   oldPlayer.disconnect();
