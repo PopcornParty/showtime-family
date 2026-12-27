@@ -49,7 +49,7 @@ async function connect(url: string): Promise<Socket> {
   });
 }
 
-testCase("four-player room lifecycle keeps answers private until reveal", async (t) => {
+testCase("eight-player room lifecycle keeps answers private until reveal", async (t) => {
   const port = randomInt(42000, 52000);
   const url = `http://127.0.0.1:${port}`;
   const child: ChildProcess = spawn(process.execPath, ["--import", "tsx", "server/index.ts"], {
@@ -98,7 +98,7 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
 
   const players: Socket[] = [];
   const playerSessions: { playerId: string; token: string }[] = [];
-  for (let index = 0; index < 3; index += 1) {
+  for (let index = 0; index < 7; index += 1) {
     const player = await connect(url);
     sockets.push(player);
     players.push(player);
@@ -111,7 +111,7 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
     playerSessions.push({ playerId: joined.playerId!, token: joined.token! });
   }
 
-  assert.equal((await waitForState(host, (state) => state.phase === "lobby")).players?.length, 4, "the host counts as one of four players");
+  assert.equal((await waitForState(host, (state) => state.phase === "lobby")).players?.length, 8, "the host counts as one of eight players");
   const oldPlayer = players[0];
   const disconnectedStatePromise = waitForState(host, (state) => state.players?.some((player) => player.id === playerSessions[0].playerId && !player.connected) ?? false);
   oldPlayer.disconnect();
@@ -137,10 +137,10 @@ testCase("four-player room lifecycle keeps answers private until reveal", async 
   sockets.push(fifth);
   const rejected = await emitAck<Ack>(fifth, "join-room", {
     roomCode: created.roomCode,
-    name: "Fifth Player"
+    name: "Ninth Player"
   });
   assert.equal(rejected.ok, false);
-  assert.match(rejected.error || "", /four players/i);
+  assert.match(rejected.error || "", /eight players/i);
 
   const questionPromise = waitForState(players[0], (state) => state.phase === "question");
   const started = await emitAck<Ack>(host, "host-action", {
