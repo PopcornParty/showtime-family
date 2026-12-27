@@ -92,12 +92,12 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.ok(created.playerId && created.playerToken, "the host must receive a real player identity and separate player credential");
   const players: WebSocket[] = [];
   const playerSessions: { playerId: string; token: string }[] = [];
-  for (let index = 0; index < 3; index += 1) {
+  for (let index = 0; index < 7; index += 1) {
     const player = await openSocket(url.replace("http:", "ws:") + "/ws");
     sockets.push(player);
     players.push(player);
     const joined = await send(player, "join-room", { roomCode: created.roomCode, name: index === 0 ? "Test\u0000 Player 1" : "Test Player " + (index + 1) }, index + 2);
-    assert.equal(joined.ok, true, "each of four players should join the Durable Object room");
+    assert.equal(joined.ok, true, "each of the seven additional players should join the Durable Object room");
     if (index === 0) assert.equal(joined.playerId.length > 0, true, "joined player should receive a session identity");
     playerSessions.push({ playerId: joined.playerId, token: joined.token });
   }
@@ -113,8 +113,8 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   await tvState;
   const fifth = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(fifth);
-  const rejected = await send(fifth, "join-room", { roomCode: created.roomCode, name: "Player Five" }, 6);
-  assert.equal(rejected.ok, false, "the Worker must reject a fifth player");
+  const rejected = await send(fifth, "join-room", { roomCode: created.roomCode, name: "Player Nine" }, 6);
+  assert.equal(rejected.ok, false, "the Worker must reject a ninth player");
 
   const invalidCode = created.roomCode === "AAAAA" ? "BBBBB" : "AAAAA";
   for (let attempt = 0; attempt < 8; attempt += 1) {
@@ -133,7 +133,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.ok(questionState.question?.options?.length, "first Big Quiz question should have choices");
   assert.equal(questionState.players[0].name, "Host Player", "the host must also appear in the player list");
   assert.equal(questionState.players[1].name, "Test Player 1", "control characters must be removed from player names");
-  assert.equal(questionState.players.length, 4, "the host counts toward the four-player limit");
+  assert.equal(questionState.players.length, 8, "the host counts toward the eight-player limit");
   assert.equal(questionState.question.answer, undefined, "correct answer must remain private");
   assert.equal(questionState.correctAnswer, null);
   tv.close();
