@@ -295,6 +295,68 @@ testCase("eight-player room lifecycle keeps answers private until reveal", async
 });
 
 
+testCase("fallback server handles simultaneous answers from different players exactly once", async (t) => {
+  const port = randomInt(42000, 52000);
+  const url = `http://127.0.0.1:${port}`;
+  const child: ChildProcess = spawn(process.execPath, ["--import", "tsx", "server/index.ts"], {
+    cwd: process.cwd(),
+    env: { ...process.env, PORT: String(port), NODE_ENV: "test" },
+    stdio: ["ignore", "pipe", "pipe"]
+  });
+  const sockets: Socket[] = [];
+  let output = "";
+  child.stdout?.on("data", (chunk: Buffer) => { output += chunk.toString(); });
+  child.stderr?.on("data", (chunk: Buffer) => { output += chunk.toString(); });
+  t.after(() => {
+    for (const socket of sockets) socket.disconnect();
+    child.kill("SIGTERM");
+  });
+
+  let ready = false;
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline && !ready) {
+    if (child.exitCode !== null) throw new Error("SHOWTIME server exited before becoming ready: " + output);
+    try { ready = (await fetch(url + "/health")).ok; }
+    catch { await delay(100); }
+  }
+  assert.equal(ready, true);
+
+  const host = await connect(url);
+  sockets.push(host);
+  const created = await emitAck<Ack>(host, "create-room", { name: "Host" });
+  assert.equal(created.ok, true);
+
+  const player = await connect(url);
+  sockets.push(player);
+  const joined = await emitAck<Ack>(player, "join-room", { roomCode: created.roomCode, name: "Player" });
+  assert.equal(joined.ok, true);
+
+  const questionPromise = waitForState(host, (state) => state.phase === "question");
+  const started = await emitAck<Ack>(host, "host-action", {
+    roomCode: created.roomCode, token: created.token, action: "start-short"
+  });
+  assert.equal(started.ok, true);
+  const question = await questionPromise;
+  const options = question.question?.options;
+  assert.ok(options && options.length >= 2, "the selected question should offer at least two answers");
+
+  const revealPromise = waitForState(host, (state) => state.phase === "reveal");
+  const [hostAnswer, playerAnswer] = await Promise.all([
+    emitAck<Ack>(host, "submit-answer", { roomCode: created.roomCode, value: options[0] }),
+    emitAck<Ack>(player, "submit-answer", { roomCode: created.roomCode, value: options[1] })
+  ]);
+  assert.equal(hostAnswer.ok, true, "the host's concurrent answer should lock");
+  assert.equal(playerAnswer.ok, true, "the other player's concurrent answer should lock");
+
+  const revealed = await revealPromise;
+  assert.equal(revealed.revealedAnswers?.length, 2, "both concurrent answers should be present");
+  assert.equal(new Set(revealed.revealedAnswers?.map((answer) => answer.playerId)).size, 2,
+    "each player should be scored exactly once");
+  assert.ok(revealed.revealedAnswers?.every((answer) => Number.isFinite(answer.points)),
+    "each revealed answer should have a finite score");
+});
+
+
 testCase("fallback server starts shows with intermediate player counts", async (t) => {
   const port = randomInt(42000, 52000);
   const url = `http://127.0.0.1:${port}`;
