@@ -183,9 +183,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z146","MUSIC","Which instrument is played by blowing air through a reed?",["Clarinet","Trumpet","Violin","Drum kit"],"Clarinet","A clarinet is a single-reed woodwind instrument."],
 ["z147","GEOGRAPHY","Which country is home to the city of Porto?",["Portugal","Spain","Italy","France"],"Portugal","Porto is a major city in northern Portugal."],
 ["z148","NATURE","Which process lets plants use sunlight to make sugars?",["Photosynthesis","Respiration","Fermentation","Evaporation"],"Photosynthesis","Photosynthesis uses light energy to make sugars from carbon dioxide and water."]
-] as C[]).map(f)
-
-
+] as C[]).map(f),
 ...([
 ["z149","GEOGRAPHY","Which city is home to the Sagrada Família?",["Barcelona","Madrid","Seville","Valencia"],"Barcelona","The Sagrada Família is a famous basilica in Barcelona."],
 ["z150","SCIENCE","Which metal is liquid at ordinary room temperature?",["Mercury","Iron","Copper","Aluminium"],"Mercury","Mercury is a metal that is liquid at typical room temperature."],
