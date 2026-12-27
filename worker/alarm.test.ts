@@ -47,12 +47,12 @@ test("question deadline alarm reveals answers and awards points only once", asyn
   assert.equal(game.deadline, null);
   assert.equal(game.revealed?.length, 1);
   assert.equal(game.revealed?.[0].correct, true);
-  assert.equal(game.players[0].score, 100);
+  assert.equal(game.players[0].score, 150);
   assert.ok(getSaved());
   assert.ok(getAlarm());
 
   await hub.alarm();
-  assert.equal(game.players[0].score, 100, "a repeated alarm must not award the same answer twice");
+  assert.equal(game.players[0].score, 150, "a repeated alarm must not award the same answer twice");
 });
 
 test("mystery clue alarm reveals one clue at a time", async () => {
@@ -132,11 +132,11 @@ test("an expired question is revealed exactly once after a Durable Object restar
   await recovered.alarm();
   const restored = (recovered as any).rooms.get("ABCDE");
   assert.equal(restored.phase, "reveal");
-  assert.equal(restored.players[0].score, 100);
+  assert.equal(restored.players[0].score, 150);
   assert.equal(restored.revealed.length, 1);
 
   await recovered.alarm();
-  assert.equal(restored.players[0].score, 100, "recovery must not award points twice");
+  assert.equal(restored.players[0].score, 150, "recovery must not award points twice");
   assert.ok(getSaved());
 });
 
@@ -220,9 +220,9 @@ test("closest wins reveal ranks by distance and shares tied places", () => {
   });
   (hub as any).reveal(game);
   assert.deepEqual(game.revealed.map((answer: any) => [answer.playerId, answer.points]), [
-    ["p1", 200], ["p2", 125], ["p3", 125], ["p4", 50]
+    ["p1", 250], ["p2", 125], ["p3", 125], ["p4", 50]
   ]);
-  assert.deepEqual(game.players.map((player: any) => player.score), [200, 125, 125, 50]);
+  assert.deepEqual(game.players.map((player: any) => player.score), [250, 125, 125, 50]);
 });
 
 test("Final Showdown confidence multiplies the award only for correct answers", () => {
@@ -244,9 +244,9 @@ test("Final Showdown confidence multiplies the award only for correct answers", 
   });
   (hub as any).reveal(game);
   assert.deepEqual(game.revealed.map((answer: any) => [answer.playerId, answer.correct, answer.points]), [
-    ["p1", true, 100], ["p2", true, 200], ["p3", false, 0]
+    ["p1", true, 150], ["p2", true, 200], ["p3", false, 0]
   ]);
-  assert.deepEqual(game.players.map((player: any) => player.score), [100, 200, 0]);
+  assert.deepEqual(game.players.map((player: any) => player.score), [150, 200, 0]);
 });
 
 
@@ -269,8 +269,8 @@ test("Mystery Box awards more points for solving with earlier clues", () => {
     ]
   });
   (hub as any).reveal(game);
-  assert.deepEqual(game.revealed.map((answer: any) => answer.points), [200, 150, 100, 0]);
-  assert.deepEqual(game.players.map((player: any) => player.score), [200, 150, 100, 0]);
+  assert.deepEqual(game.revealed.map((answer: any) => answer.points), [250, 150, 100, 0]);
+  assert.deepEqual(game.players.map((player: any) => player.score), [250, 150, 100, 0]);
 });
 
 test("Prediction Room awards points to the most popular family vote", () => {
@@ -294,8 +294,8 @@ test("Prediction Room awards points to the most popular family vote", () => {
   (hub as any).reveal(game);
   assert.equal(game.pollWinner, "A");
   assert.deepEqual(game.pollResults, [{ option: "A", count: 2 }, { option: "B", count: 1 }, { option: "C", count: 1 }]);
-  assert.deepEqual(game.revealed.map((answer: any) => answer.points), [100, 0, 100, 0]);
-  assert.deepEqual(game.players.map((player: any) => player.score), [100, 0, 100, 0]);
+  assert.deepEqual(game.revealed.map((answer: any) => answer.points), [150, 0, 100, 0]);
+  assert.deepEqual(game.players.map((player: any) => player.score), [150, 0, 100, 0]);
 });
 
 test("Higher or Lower awards points only for the correct comparison", () => {
@@ -310,8 +310,8 @@ test("Higher or Lower awards points only for the correct comparison", () => {
     answers: [{ playerId: "p1", value: "Higher" }, { playerId: "p2", value: "Lower" }]
   });
   (hub as any).reveal(game);
-  assert.deepEqual(game.revealed.map((answer: any) => [answer.correct, answer.points]), [[true, 100], [false, 0]]);
-  assert.deepEqual(game.players.map((player: any) => player.score), [100, 0]);
+  assert.deepEqual(game.revealed.map((answer: any) => [answer.correct, answer.points]), [[true, 150], [false, 0]]);
+  assert.deepEqual(game.players.map((player: any) => player.score), [150, 0]);
 });
 
 test("every game round automatically reveals its answer when its question deadline expires", async () => {
