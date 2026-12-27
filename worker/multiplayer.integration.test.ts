@@ -137,6 +137,15 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const tvState = waitForEvent(tv, "state", (state) => state.phase === "lobby", "TV receives lobby state");
   const tvJoined = await send(tv, "join-tv", { roomCode: created.roomCode }, 60);
   assert.equal(tvJoined.ok, true, "a TV should join as a display-only viewer");
+  const tvKickAttempt = await send(tv, "tv-kick-player", { roomCode: created.roomCode, playerId: playerSessions[0].playerId }, 63);
+  assert.equal(tvKickAttempt.ok, false, "the TV must not be able to kick players");
+  assert.match(tvKickAttempt.error || "", /display-only/i);
+  const tvCloseAttempt = await send(tv, "tv-close-room", { roomCode: created.roomCode }, 64);
+  assert.equal(tvCloseAttempt.ok, false, "the TV must not be able to close the room");
+  const roomStillOpen = await send(invalidCodeProbe, "join-room", { roomCode: created.roomCode, name: "Still Open" }, 65);
+  assert.equal(roomStillOpen.ok, true, "read-only TV actions must leave the room available");
+  const removeProbe = await send(invalidCodeProbe, "leave-session", { roomCode: created.roomCode, playerId: roomStillOpen.playerId, role: "player" }, 66);
+  assert.equal(removeProbe.ok, true);
   const tvHostAttempt = await send(tv, "host-action", { roomCode: created.roomCode, token: created.token, action: "start" }, 61);
   assert.equal(tvHostAttempt.ok, false, "a TV viewer must never be allowed to control the show");
   const tvCannotClaimHostPlayer = await send(tv, "resume-player", { roomCode: created.roomCode, playerId: created.playerId, token: created.playerToken }, 62);
