@@ -1,5 +1,5 @@
 // Deployment marker: this entry point serves /health, /ws and the built app through one Worker.
-import { ROUNDS, roundQuestions } from "../shared/questions";
+import { ROUNDS, roundQuestions, buildQuestionSets } from "../shared/questions";
 import { allConnectedPlayersAnswered, countConnectedAnswers, mysteryAnswerMatches } from "../shared/answers";
 import type { GameState, Player, Question } from "../shared/types";
 import { closestWinsPoints, summarizePoll, selectSpecialEvent } from "../shared/scoring";
@@ -217,11 +217,12 @@ export class ShowtimeHub {
       if (!this.allow(attachment.ip || attachment.socketId, "host-action", 60, 60000)) return ack({ ok: false, error: "Too many host actions. Try again shortly." });
       if (room.hostSocketId !== attachment.socketId || room.tokenHash !== await hash(String(payload.token || ""))) return ack({ ok: false, error: "Host permission required." });
       const action = String(payload.action || "");
-      if ((action === "start" || action === "start-short" || action === "start-medium") && room.phase === "lobby" && room.players.length) {
+      if (["start", "start-short", "start-medium", "start-herd", "start-mystery", "start-brain", "start-blitz", "start-party", "start-custom"].includes(action) && room.phase === "lobby" && room.players.length) {
         room.ri = 0; room.qi = 0;
-        room.questionSets = ROUNDS.map((round) => shuffleWith(roundQuestions(round.id), (max) => Math.floor(Math.random() * max)));
-        if (action === "start-short") room.questionSets = room.questionSets.map((questions) => questions.slice(0, 3));
-        else if (action === "start-medium") room.questionSets = room.questionSets.map((questions) => questions.slice(0, Math.ceil(questions.length * 0.75)));
+        room.questionSets = buildQuestionSets(action === "start" ? "start" : action, {
+          rounds: Array.isArray(payload.settings?.rounds) ? payload.settings.rounds.map(String) : undefined,
+          questionCount: Number(payload.settings?.questionCount) || 30
+        });
         this.ask(room);
       } else if (action === "reveal") this.reveal(room);
       else if (action === "next" && room.phase === "reveal") { room.qi++; this.ask(room); }
