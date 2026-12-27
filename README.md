@@ -30,7 +30,7 @@ For a local multiplayer test, open `http://PC-LAN-IP:3000` on the host-player ph
 ## Game modes
 
 - Full Show: all 350 curated questions across the six rounds.
-- Group Mix: a shuffled 75% selection (251 questions) across all six rounds.
+- Group Mix: a shuffled 75% selection (264 questions) across all six rounds.
 - Quick Show: three randomly selected questions per round (18 questions total).
 - Blitz: 24 random questions from across the bank.
 - Party Mix: 36 random questions from across the bank.
@@ -46,7 +46,7 @@ For a local multiplayer test, open `http://PC-LAN-IP:3000` on the host-player ph
 - Question order is shuffled once at the start and stays fixed for that room.
 - Polls reveal the vote distribution; tied top choices share the win. First-correct bonuses only apply when a question has an objectively correct answer. Every player can use one Double Up or Score Swipe power per show.
 
-The curated bank contains 350 unique questions: 72 Big Quiz, 56 Closest Wins, 57 Higher or Lower, 65 Prediction Room, 51 Mystery Box, and 49 Final Showdown. Group Mix selects 251 questions; Quick Show selects 18. The Prediction Room includes 44 Herd Mentality-style polls, with a mix of funny, everyday and opinion-based prompts. Correct answers earn a 50-point first-correct bonus. Golden Question, Lightning Fingers and Crowd Favourite appear occasionally, with restrained scoring effects so knowledge and good decisions remain more important than luck. Mystery Box accepts harmless case, punctuation, article, spacing and singular/plural variations.
+The curated bank contains 350 unique questions: 72 Big Quiz, 56 Closest Wins, 57 Higher or Lower, 65 Prediction Room, 51 Mystery Box, and 49 Final Showdown. Group Mix selects 264 questions; Quick Show selects 18. The Prediction Room includes 44 Herd Mentality-style polls, with a mix of funny, everyday and opinion-based prompts. Correct answers earn a 50-point first-correct bonus. Golden Question, Lightning Fingers and Crowd Favourite appear occasionally, with restrained scoring effects so knowledge and good decisions remain more important than luck. Mystery Box accepts harmless case, punctuation, article, spacing and singular/plural variations.
  
 ## Build
 
