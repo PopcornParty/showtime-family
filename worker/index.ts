@@ -131,7 +131,7 @@ export class ShowtimeHub {
       const hostPlayer = room.players.find((player) => player.id === room.hostPlayerId);
       if (hostPlayer) hostPlayer.connected = true;
       ws.serializeAttachment({ ...attachment, roomCode, playerId: room.hostPlayerId, viewer: false });
-      this.closePreviousSocket(roomCode, previousSocketId, room.hostPlayerId);
+      this.closePreviousSocket(roomCode, previousSocketId, room.hostPlayerId, attachment.socketId);
       this.broadcastEvent(roomCode, "host-reconnected", null);
       ack({ ok: true }); this.broadcast(room);
       if (room.answers.some((answer) => answer.playerId === room.hostPlayerId)) emit("answer-locked", { playerId: room.hostPlayerId });
@@ -148,7 +148,7 @@ export class ShowtimeHub {
       const previousSocketId = room.playerSockets[playerId];
       room.playerSockets[playerId] = attachment.socketId; player.connected = true;
       ws.serializeAttachment({ ...attachment, roomCode, playerId });
-      this.closePreviousSocket(roomCode, previousSocketId, playerId);
+      this.closePreviousSocket(roomCode, previousSocketId, playerId, attachment.socketId);
       ack({ ok: true }); this.broadcast(room); if (room.answers.some((answer) => answer.playerId === playerId)) emit("answer-locked", { playerId }); await this.touch(room); return;
     }
 
@@ -312,8 +312,8 @@ export class ShowtimeHub {
     await this.touch(room);
   }
 
-  private closePreviousSocket(roomCode: string, previousSocketId: string | undefined, playerId: string | null) {
-    if (!previousSocketId) return;
+  private closePreviousSocket(roomCode: string, previousSocketId: string | undefined, playerId: string | null, currentSocketId: string) {
+    if (!previousSocketId || previousSocketId === currentSocketId) return;
     for (const socket of this.state.getWebSockets()) {
       const attachment = (socket.deserializeAttachment() || {}) as { socketId?: string; roomCode?: string | null; playerId?: string | null };
       if (attachment.roomCode === roomCode && attachment.socketId === previousSocketId && attachment.playerId === playerId && socket.readyState === WebSocket.OPEN) {
