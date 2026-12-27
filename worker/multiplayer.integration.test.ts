@@ -408,6 +408,9 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
       socket.addEventListener("close", () => { clearTimeout(timeout); resolve(socket); }, { once: true });
     })
   ));
+  const replacementOnline = waitForEvent(resumedHost, "state", (state) =>
+    state.phase === "question" && state.players.some((player: any) => player.id === disconnectedPlayerId && player.connected),
+    "winning concurrent player resume remains online");
   const concurrentResults = await Promise.all(concurrentResumes.map((socket, index) =>
     send(socket, "resume-player", {
       roomCode: created.roomCode,
@@ -421,9 +424,6 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   await delay(50);
   assert.equal(supersededSocket.readyState, WebSocket.CLOSED, "one concurrent resume must supersede the other connection");
   assert.equal(activeSocket.readyState, WebSocket.OPEN, "the winning concurrent resume must remain connected");
-  const replacementOnline = waitForEvent(resumedHost, "state", (state) =>
-    state.phase === "question" && state.players.some((player: any) => player.id === disconnectedPlayerId && player.connected),
-    "winning concurrent player resume remains online");
   await replacementOnline;
   const finalOffline = waitForEvent(resumedHost, "state", (state) =>
     state.phase === "question" && state.players.some((player: any) => player.id === disconnectedPlayerId && !player.connected),
