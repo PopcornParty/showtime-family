@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn, type ChildProcess } from "node:child_process";
-import { randomInt } from "node:crypto";
+import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { io, type Socket } from "socket.io-client";
 import testCase from "node:test";
@@ -49,35 +48,46 @@ async function connect(url: string): Promise<Socket> {
   });
 }
 
-testCase("eight-player room lifecycle keeps answers private until reveal", async (t) => {
-  const port = randomInt(42000, 52000);
-  const url = `http://127.0.0.1:${port}`;
-  const child: ChildProcess = spawn(process.execPath, ["--import", "tsx", "server/index.ts"], {
+async function startFallbackServer(t: { after: (fn: () => void) => void }): Promise<string> {
+  let output = "";
+  let port = 0;
+  const child = spawn(process.execPath, ["--import", "tsx", "server/index.ts"], {
     cwd: process.cwd(),
-    env: { ...process.env, PORT: String(port), NODE_ENV: "test" },
+    env: { ...process.env, PORT: "0", NODE_ENV: "test" },
     stdio: ["ignore", "pipe", "pipe"]
   });
-  const sockets: Socket[] = [];
-  let serverOutput = "";
-  child.stdout?.on("data", (chunk: Buffer) => { serverOutput += chunk.toString(); });
-  child.stderr?.on("data", (chunk: Buffer) => { serverOutput += chunk.toString(); });
-  t.after(() => {
-    for (const socket of sockets) socket.disconnect();
-    child.kill("SIGTERM");
-  });
+  const capture = (chunk: Buffer) => {
+    output += chunk.toString();
+    const match = output.match(/SHOWTIME server listening on (\\d+)/);
+    if (match) port = Number(match[1]);
+  };
+  child.stdout?.on("data", capture);
+  child.stderr?.on("data", capture);
+  t.after(() => child.kill("SIGTERM"));
 
-  let ready = false;
-  const deadline = Date.now() + 10000;
-  while (Date.now() < deadline && !ready) {
-    if (child.exitCode !== null) throw new Error("SHOWTIME server exited before becoming ready.");
-    try {
-      const response = await fetch(url + "/health");
-      ready = response.ok;
-    } catch {
-      await delay(100);
-    }
+  const startupDeadline = Date.now() + 10000;
+  while (!port && Date.now() < startupDeadline) {
+    if (child.exitCode !== null) throw new Error("SHOWTIME server exited before becoming ready: " + output);
+    await delay(50);
   }
-  assert.equal(ready, true, "server health endpoint should become available");
+  if (!port) throw new Error("SHOWTIME server did not report its ephemeral port: " + output);
+
+  const url = `http://127.0.0.1:${port}`;
+  let ready = false;
+  const healthDeadline = Date.now() + 10000;
+  while (Date.now() < healthDeadline && !ready) {
+    if (child.exitCode !== null) throw new Error("SHOWTIME server exited before becoming ready: " + output);
+    try { ready = (await fetch(url + "/health")).ok; }
+    catch { await delay(50); }
+  }
+  if (!ready) throw new Error("SHOWTIME server health endpoint did not become ready: " + output);
+  return url;
+}
+
+testCase("eight-player room lifecycle keeps answers private until reveal", async (t) => {
+  const url = await startFallbackServer(t);
+  const sockets: Socket[] = [];
+  t.after(() => { for (const socket of sockets) socket.disconnect(); });
 
   // A room must start with fewer than eight players; a solo host is valid.
   const soloHost = await connect(url);
@@ -296,30 +306,9 @@ testCase("eight-player room lifecycle keeps answers private until reveal", async
 
 
 testCase("fallback server handles simultaneous answers from different players exactly once", async (t) => {
-  const port = randomInt(42000, 52000);
-  const url = `http://127.0.0.1:${port}`;
-  const child: ChildProcess = spawn(process.execPath, ["--import", "tsx", "server/index.ts"], {
-    cwd: process.cwd(),
-    env: { ...process.env, PORT: String(port), NODE_ENV: "test" },
-    stdio: ["ignore", "pipe", "pipe"]
-  });
+  const url = await startFallbackServer(t);
   const sockets: Socket[] = [];
-  let output = "";
-  child.stdout?.on("data", (chunk: Buffer) => { output += chunk.toString(); });
-  child.stderr?.on("data", (chunk: Buffer) => { output += chunk.toString(); });
-  t.after(() => {
-    for (const socket of sockets) socket.disconnect();
-    child.kill("SIGTERM");
-  });
-
-  let ready = false;
-  const deadline = Date.now() + 10000;
-  while (Date.now() < deadline && !ready) {
-    if (child.exitCode !== null) throw new Error("SHOWTIME server exited before becoming ready: " + output);
-    try { ready = (await fetch(url + "/health")).ok; }
-    catch { await delay(100); }
-  }
-  assert.equal(ready, true);
+  t.after(() => { for (const socket of sockets) socket.disconnect(); });
 
   const host = await connect(url);
   sockets.push(host);
@@ -358,30 +347,9 @@ testCase("fallback server handles simultaneous answers from different players ex
 
 
 testCase("fallback server starts shows with intermediate player counts", async (t) => {
-  const port = randomInt(42000, 52000);
-  const url = `http://127.0.0.1:${port}`;
-  const child: ChildProcess = spawn(process.execPath, ["--import", "tsx", "server/index.ts"], {
-    cwd: process.cwd(),
-    env: { ...process.env, PORT: String(port), NODE_ENV: "test" },
-    stdio: ["ignore", "pipe", "pipe"]
-  });
+  const url = await startFallbackServer(t);
   const sockets: Socket[] = [];
-  let serverOutput = "";
-  child.stdout?.on("data", (chunk: Buffer) => { serverOutput += chunk.toString(); });
-  child.stderr?.on("data", (chunk: Buffer) => { serverOutput += chunk.toString(); });
-  t.after(() => {
-    for (const socket of sockets) socket.disconnect();
-    child.kill("SIGTERM");
-  });
-
-  let ready = false;
-  const deadline = Date.now() + 10000;
-  while (Date.now() < deadline && !ready) {
-    if (child.exitCode !== null) throw new Error("SHOWTIME server exited before becoming ready: " + serverOutput);
-    try { ready = (await fetch(url + "/health")).ok; }
-    catch { await delay(100); }
-  }
-  assert.equal(ready, true, "fallback server health endpoint should become available");
+  t.after(() => { for (const socket of sockets) socket.disconnect(); });
 
   const runRoom = async (count: number) => {
     const host = await connect(url);
@@ -411,30 +379,9 @@ testCase("fallback server starts shows with intermediate player counts", async (
 
 
 testCase("fallback TV is read-only and player leave/rejoin stay permission-safe", async (t) => {
-  const port = randomInt(42000, 52000);
-  const url = `http://127.0.0.1:${port}`;
-  const child: ChildProcess = spawn(process.execPath, ["--import", "tsx", "server/index.ts"], {
-    cwd: process.cwd(),
-    env: { ...process.env, PORT: String(port), NODE_ENV: "test" },
-    stdio: ["ignore", "pipe", "pipe"]
-  });
+  const url = await startFallbackServer(t);
   const sockets: Socket[] = [];
-  let serverOutput = "";
-  child.stdout?.on("data", (chunk: Buffer) => { serverOutput += chunk.toString(); });
-  child.stderr?.on("data", (chunk: Buffer) => { serverOutput += chunk.toString(); });
-  t.after(() => {
-    for (const socket of sockets) socket.disconnect();
-    child.kill("SIGTERM");
-  });
-
-  let ready = false;
-  const deadline = Date.now() + 10000;
-  while (Date.now() < deadline && !ready) {
-    if (child.exitCode !== null) throw new Error("SHOWTIME server exited before becoming ready: " + serverOutput);
-    try { ready = (await fetch(url + "/health")).ok; }
-    catch { await delay(100); }
-  }
-  assert.equal(ready, true, "fallback server health endpoint should become available");
+  t.after(() => { for (const socket of sockets) socket.disconnect(); });
 
   const host = await connect(url);
   sockets.push(host);
