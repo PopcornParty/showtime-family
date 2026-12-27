@@ -40,7 +40,7 @@ test("counts a reconnected player's existing locked answer", () => {
 
 
 test("Mystery Box accepts harmless case, article, punctuation and plural variations", () => {
-  for (const guess of ["A lighthouse", "a lighthouse", "THE LIGHTHOUSE", "lighthouse", "Lighthouses", "the lighthouses", "lighthouse!", "  a lighthouse  "]) {
+  for (const guess of ["A lighthouse", "a lighthouse", "THE LIGHTHOUSE", "lighthouse", "Lighthouses", "the lighthouses", "lighthouse!", "Light house", "  a lighthouse  "]) {
     assert.equal(mysteryAnswerMatches(guess, "A lighthouse"), true, guess);
   }
   assert.equal(mysteryAnswerMatches("A lightbulb", "A lighthouse"), false);
