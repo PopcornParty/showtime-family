@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { closestWinsPoints, summarizePoll } from "./scoring";
+import { closestWinsPoints, summarizePoll, selectSpecialEvent, firstCorrectPlayer } from "./scoring";
 
 test("closest wins awards descending points when there are no ties", () => {
   assert.deepEqual(closestWinsPoints([0, 2, 5, 9]), [200, 150, 100, 50]);
@@ -29,4 +29,21 @@ test("family polls show the response distribution and share tied wins", () => {
 
 test("empty family poll has no winner or distribution", () => {
   assert.deepEqual(summarizePoll([]), { winners: [], distribution: [] });
+});
+
+test("special events are occasional, deterministic and have distinct effects", () => {
+  assert.equal(selectSpecialEvent(0.9, 0), null);
+  assert.equal(selectSpecialEvent(0.1, 0)?.multiplier, 2);
+  assert.equal(selectSpecialEvent(0.1, 0.5)?.firstCorrectBonus, 100);
+  assert.equal(selectSpecialEvent(0.1, 0.9)?.correctBonus, 50);
+});
+
+test("the speed bonus goes to the first correct answer, not the first answer submitted", () => {
+  const results = [
+    { playerId: "fast-wrong", correct: false },
+    { playerId: "second-right", correct: true },
+    { playerId: "third-right", correct: true }
+  ];
+  assert.equal(firstCorrectPlayer(results), "second-right");
+  assert.equal(firstCorrectPlayer([{ playerId: "wrong", correct: false }]), null);
 });
