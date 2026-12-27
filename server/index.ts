@@ -18,7 +18,7 @@ const poll=q.roundId==="prediction-room"&&!q.answer;let winners:string[]=[];
 if(poll){const summary=summarizePoll(list.map(a=>a.value.split("|")[0]));winners=summary.winners;r.pollWinner=winners.join(" / ");r.pollResults=summary.distribution}
 out=list.map(a=>{const bits=a.value.split("|");const ok=poll?winners.includes(bits[0]):clean(bits[0])===clean(String(q.answer));const confidence=Number(bits[1]||1);const points=ok?(q.roundId==="final-showdown"?[100,150,200][confidence-1]:100):0;const detail=poll?(ok?"Top family vote · shared winners score":"Not among the most popular votes"):q.roundId==="final-showdown"?(ok?["Low","Medium","High"][confidence-1]+" confidence · "+[1,1.5,2][confidence-1]+"× points":"Incorrect answer · no points"):(ok?"Correct answer · 100 points":"Incorrect answer · no points");return{playerId:a.playerId,value:bits[0],correct:ok,points,detail}});
 }
-const firstCorrectId=list.find(answer=>out.some(result=>result.playerId===answer.playerId&&result.correct))?.playerId;
+const firstCorrectId=q.roundId==="prediction-room"&&!q.answer?null:list.find(answer=>out.some(result=>result.playerId===answer.playerId&&result.correct))?.playerId;
 for(const result of out){
 const answer=list.find(item=>item.playerId===result.playerId);const base=result.points;const event=r.specialEvent;
 if(base>0){
