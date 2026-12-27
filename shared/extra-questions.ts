@@ -83,13 +83,13 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z065","GEOGRAPHY","Which is farther west?","Bristol","Norwich","Bristol","Bristol is farther west than Norwich."]
 ] as B[]).map(b),
 ...([
-["z066","Which would be the most chaotic thing to find in your fridge?",["A single shoe","A live penguin","A birthday cake for a stranger","A bowl of spaghetti"]],
+["z066","Which would be the most chaotic thing to find in an elevator?",["A marching band","A live penguin","A full-size tree","A pirate ship's wheel"]],
 ["z067","What is the most suspicious thing someone can say?",["Trust me","I can explain","Don't look in that bag","This is totally normal"]],
 ["z068","Which job would be funniest if a dog did it?",["Headteacher","News presenter","Dentist","Air traffic controller"]],
 ["z069","What is the best thing to find in your pocket?",["A forgotten £10 note","A sweet","A tiny treasure map","The TV remote"]],
 ["z070","Which animal would be the worst roommate?",["Goose","Skunk","Monkey","Crocodile"]],
 ["z071","What is the most likely reason someone is late?",["Could not find their shoes","Lost track of time","Stopped for a snack","Blamed traffic"]],
-["z072","Which superpower would be least useful?",["Turn invisible only while sneezing","Talk to traffic cones","Teleport one sock at a time","Fly at walking speed"]],
+["z072","Which item would be worst to accidentally drop in a swimming pool?",["A TV remote","A paper book","A bag of flour","A phone charger"]],
 ["z073","What would make the worst name for a luxury hotel?",["Damp Carpet Palace","The Slightly Wobbly Inn","Budget Volcano","The Suspicious Pillow"]],
 ["z074","Which food would be funniest to use as a phone?",["A baguette","A watermelon","A baked potato","A giant cheese wheel"]],
 ["z075","What is the most dramatic way to enter a room?",["Slow-motion walk","Trip over nothing","Arrive on a tiny scooter","Announce “I have returned”"]],
@@ -101,7 +101,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z081","Which would be the worst accidental group-chat message?",["A voice note of you singing","A photo of your lunch","A message saying “they are all here”","A 45-minute recording of silence"]],
 ["z082","What would a pigeon probably complain about?",["Not enough chips","Too many statues","People walking slowly","The price of breadcrumbs"]],
 ["z083","Which item would be most useful on a deserted island?",["A working phone with no signal","A lifetime supply of socks","A huge inflatable duck","A very polite butler"]],
-["z084","What is the most suspicious thing to see in a garden?",["A perfectly straight line of ducks","A tiny door in a tree","A single traffic cone","A potato wearing sunglasses"]],
+["z084","What is the most suspicious thing to see on a public bus?",["A tiny desk","A suitcase that keeps beeping","A full mascot costume","A single traffic cone"]],
 ["z085","Which would make the worst school mascot?",["A confused potato","A grumpy turnip","A giant wet sock","A sleepy snail"]],
 ["z086","Which animal would win a dance competition?",["Flamingo","Crab","Penguin","Lemur"]],
 ["z087","What would be the worst prize on a game show?",["A slightly used sponge","A box of air","A coupon for one shoe","A framed photo of the host"]],
@@ -171,7 +171,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ] as B[]).map(b),
 ...([
 ["z140","Which attraction would most people queue for first at a theme park?",["A huge roller coaster","A log flume","A dark ride","A giant observation wheel"]],
-["z141","Which household item is most likely to go missing?",["TV remote","Pen","Phone charger","Scissors"]],
+["z141","Which household appliance makes the most annoying noise?",["Vacuum cleaner","Blender","Washing machine","Microwave"]],
 ["z142","Which is the best thing to find in a packed lunch?",["A surprise treat","A handwritten note","Extra snacks","A favourite sandwich"]]
 ] as P[]).map(p),
 ...([
@@ -241,14 +241,14 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z196","Which animal would make the most chaotic driving instructor?",["Goose","Squirrel","Octopus","Alpaca"]],
 ["z197","What is the most impressive thing to find in someone's shed?",["A working time machine","A tiny bowling alley","A collection of 400 identical spoons","A secret snack cupboard"]],
 ["z198","Which everyday task deserves its own Olympic event?",["Putting on a fitted bedsheet","Finding the TV remote","Carrying every shopping bag at once","Untangling headphones"]],
-["z199","What would be the worst name for a restaurant?",["The Damp Fork","Microwave Mysteries","Floor Sandwich","Definitely Not Food"]],
+["z199","What would be the worst thing to hear from a restaurant waiter?",["The chef has gone home","We are out of plates","Your food is on holiday","The menu is a suggestion"]],
 ["z200","Which fictional sidekick would be best at organising a holiday?",["Donkey from Shrek","Dory from Finding Nemo","Olaf from Frozen","Pikachu"]],
 ["z201","What would make the most confusing museum exhibit?",["A room full of identical doors","The history of the humble sock","A single potato under glass","An empty display labelled 'Invisible things'"]],
 ["z202","Which sound would be most alarming to hear from your suitcase?",["A tiny meow","A loud sneeze","A microwave beep","Someone saying 'Are we there yet?'"]],
 ["z203","What would be the most ridiculous world record to hold?",["Fastest time to stack toast","Most dramatic doorway entrances","Longest staring contest with a potato","Most socks worn on one hand"]],
 ["z204","Which object would be the worst teacher?",["A broken alarm clock","A confused traffic cone","A very strict banana","A sleepy cushion"]],
 ["z205","What would be the funniest thing for a robot butler to misunderstand?",["Bring the whole sofa","Put the house on charge","Make the Wi-Fi stronger","Walk the goldfish"]],
-["z206","Which would be the strangest thing to see on a restaurant menu?",["Surprise-flavoured soup","Invisible toast","Deconstructed water","One extremely confident pea"]],
+["z206","Which object would be strangest to find in a school bag?",["A traffic cone","A garden gnome","A full-size lamp","A beach umbrella"]],
 ["z207","What is the most suspicious thing a garden gnome could be doing?",["Holding a tiny clipboard","Wearing a disguise","Guarding a single crisp","Checking the post"]],
 ["z208","Which would be the best name for a terrible superhero?",["Captain Mild Inconvenience","The Slightly Damp","Invisible Elbow","Professor Average"]]
 ] as P[]).map(p),
