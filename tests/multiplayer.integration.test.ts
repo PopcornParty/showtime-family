@@ -258,3 +258,56 @@ testCase("eight-player room lifecycle keeps answers private until reveal", async
   const nextQuestion = await nextQuestionPromise;
   assert.deepEqual(nextQuestion.players?.map((player) => player.score), scoresBeforeDuplicateReveal);
 });
+
+
+testCase("fallback server starts shows with intermediate player counts", async (t) => {
+  const port = randomInt(42000, 52000);
+  const url = `http://127.0.0.1:${port}`;
+  const child: ChildProcess = spawn(process.execPath, ["--import", "tsx", "server/index.ts"], {
+    cwd: process.cwd(),
+    env: { ...process.env, PORT: String(port), NODE_ENV: "test" },
+    stdio: ["ignore", "pipe", "pipe"]
+  });
+  const sockets: Socket[] = [];
+  let serverOutput = "";
+  child.stdout?.on("data", (chunk: Buffer) => { serverOutput += chunk.toString(); });
+  child.stderr?.on("data", (chunk: Buffer) => { serverOutput += chunk.toString(); });
+  t.after(() => {
+    for (const socket of sockets) socket.disconnect();
+    child.kill("SIGTERM");
+  });
+
+  let ready = false;
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline && !ready) {
+    if (child.exitCode !== null) throw new Error("SHOWTIME server exited before becoming ready: " + serverOutput);
+    try { ready = (await fetch(url + "/health")).ok; }
+    catch { await delay(100); }
+  }
+  assert.equal(ready, true, "fallback server health endpoint should become available");
+
+  const runRoom = async (count: number) => {
+    const host = await connect(url);
+    sockets.push(host);
+    const created = await emitAck<Ack>(host, "create-room", { name: `Host ${count}` });
+    assert.equal(created.ok, true, `${count}-player room should be created`);
+    for (let index = 1; index < count; index += 1) {
+      const player = await connect(url);
+      sockets.push(player);
+      const joined = await emitAck<Ack>(player, "join-room", {
+        roomCode: created.roomCode, name: `Player ${count}-${index}`
+      });
+      assert.equal(joined.ok, true, `${count}-player room should accept player ${index + 1}`);
+    }
+    const question = waitForState(host, (state) => state.phase === "question");
+    const started = await emitAck<Ack>(host, "host-action", {
+      roomCode: created.roomCode, token: created.token, action: "start-short"
+    });
+    assert.equal(started.ok, true, `${count}-player show should start`);
+    const state = await question;
+    assert.equal(state.players?.length, count, `show should start with exactly ${count} players`);
+  };
+
+  await runRoom(2);
+  await runRoom(7);
+});
