@@ -20,13 +20,8 @@ out=list.map(a=>{const bits=a.value.split("|");const ok=poll?winners.includes(bi
 }
 const firstCorrectId=q.roundId==="prediction-room"&&!q.answer?null:list.find(answer=>out.some(result=>result.playerId===answer.playerId&&result.correct))?.playerId;
 for(const result of out){
-const answer=list.find(item=>item.playerId===result.playerId);const base=result.points;const event=r.specialEvent;
-if(base>0){
-result.points=Math.round(base*(event?.multiplier??1)*(answer?.power==="double-up"?2:1)+(event?.correctBonus??0)+(result.playerId===firstCorrectId?(event?.firstCorrectBonus??50):0));
-const bonuses=[result.playerId===firstCorrectId?"FIRST CORRECT +"+(event?.firstCorrectBonus??50):"",answer?.power==="double-up"?"DOUBLE UP ×2":"",event?event.title:""].filter(Boolean);
-result.detail=(result.detail||"Correct")+(bonuses.length?" · "+bonuses.join(" · "):"");
-}
-const p=r.players.find(x=>x.id===result.playerId);if(p&&answer?.power==="score-swipe"&&base>0){const leader=r.players.filter(x=>x.id!==p.id).sort((a,b)=>b.score-a.score)[0];const stolen=leader?Math.min(50,Math.max(0,leader.score)):0;if(leader&&stolen>0){leader.score-=stolen;result.points+=stolen;result.detail=(result.detail||"")+" · SCORE SWIPE +"+stolen+" from "+leader.name}else{result.points+=50;result.detail=(result.detail||"")+" · SCORE SWIPE +50 bonus"}}if(p)p.score+=result.points;
+const answer=list.find(item=>item.playerId===result.playerId);const base=result.points;const event=r.specialEvent;const scored=scoreAnswer(base,result.detail||"Correct",result.playerId===firstCorrectId,event,answer?.power??null);result.points=scored.points;result.detail=scored.detail;
+const p=r.players.find(x=>x.id===result.playerId);if(p&&answer?.power==="score-swipe"&&base>0){const leader=r.players.filter(x=>x.id!==p.id).sort((a,b)=>b.score-a.score)[0];const stolen=leader?scoreSwipeAmount(leader.score):0;if(leader&&stolen>0){leader.score-=stolen;result.points+=stolen;result.detail=(result.detail||"")+" · SCORE SWIPE +"+stolen+" from "+leader.name}else{result.points+=50;result.detail=(result.detail||"")+" · SCORE SWIPE +50 bonus"}}if(p)p.score+=result.points;
 }
 r.revealed=out;send(r)}
 function ask(r:Room){stop(r);const round=ROUNDS[r.ri];if(!round){r.phase="finished";r.q=null;send(r);return}const qs=r.questionSets[r.ri]??roundQuestions(round.id);if(r.qi>=qs.length){r.ri++;r.qi=0;return ask(r)}r.q=qs[r.qi];r.answers.clear();r.revealed=null;r.pollWinner=null;r.pollResults=null;r.specialEvent=hasObjectiveAnswer(r.q)?selectSpecialEvent(Math.random(),Math.random()):null;r.clueIndex=0;r.phase="question";r.paused=false;r.deadline=Date.now()+r.q.timeLimit*1000;r.timer=setTimeout(()=>reveal(r),r.q.timeLimit*1000);startClueTimer(r);send(r)}
