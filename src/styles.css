@@ -522,3 +522,7 @@ header { flex: 0 0 auto; min-width: 0; }
 }
 :fullscreen { background: #101015; }
 .tv-screen .fullscreen-toggle { display: inline-flex !important; }
+
+/* Player exit control */
+.leave-button{margin-left:auto;padding:9px 13px;border:1px solid #e77c7066;border-radius:8px;background:#e77c7015;color:#a83f37;font:700 9px "DM Mono";letter-spacing:.1em;min-height:36px}
+.leave-button:active{transform:scale(.97)}
