@@ -1,6 +1,6 @@
 # SHOWTIME
 
-A family game-show experience with a host-player phone, up to three other private phone controllers, and a read-only TV display.
+A family game-show experience with a host-player phone, up to seven other private phone controllers, and a read-only TV display.
 
 ## Status
 
@@ -33,9 +33,9 @@ For a local multiplayer test, open `http://PC-LAN-IP:3000` on the host-player ph
 - Family Mix: a shuffled 75% selection (153 questions) across all six rounds.
 - Quick Show: three randomly selected questions per round (18 questions total).
 - Question order is shuffled once at the start and stays fixed for that room.
-- Family polls reveal the vote distribution; tied top choices share the win.
+- Family polls reveal the vote distribution; tied top choices share the win. First correct answers earn a speed bonus, random special events can change scoring, and every player can use one Double Up or Score Swipe power per show.
 
-The curated question bank contains exactly 184 unique questions: 44 Big Quiz, 33 Closest Wins, 34 Higher or Lower, 37 Prediction Room, 28 Mystery Box, and 26 Final Showdown. Family Mix selects about 75% (153 questions); Quick Show selects 18. The Prediction Room now includes 16 Herd Mentality-style family polls. Correct answers earn a 50-point first-correct bonus; random Golden Question, Lightning Fingers and Crowd Favourite events add twists. Every player has one Double Up or Score Swipe power per show. Mystery Box accepts case, article and singular/plural variations.
+The curated question bank contains exactly 202 unique questions: 44 Big Quiz, 33 Closest Wins, 34 Higher or Lower, 37 Prediction Room, 28 Mystery Box, and 26 Final Showdown. Family Mix selects about 75% (153 questions); Quick Show selects 18. The Prediction Room now includes 16 Herd Mentality-style family polls. Correct answers earn a 50-point first-correct bonus; random Golden Question, Lightning Fingers and Crowd Favourite events add twists. Every player has one Double Up or Score Swipe power per show. Mystery Box accepts case, article and singular/plural variations.
 
 ## Build
 
