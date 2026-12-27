@@ -2,7 +2,7 @@
 import { ROUNDS, roundQuestions, buildQuestionSets } from "../shared/questions";
 import { allConnectedPlayersAnswered, countConnectedAnswers, mysteryAnswerMatches } from "../shared/answers";
 import type { GameState, Player, Question } from "../shared/types";
-import { closestWinsPoints, summarizePoll, selectSpecialEvent } from "../shared/scoring";
+import { closestWinsPoints, summarizePoll, selectSpecialEvent, hasObjectiveAnswer } from "../shared/scoring";
 import { shuffleWith } from "../shared/shuffle";
 
 export interface Env {
@@ -427,7 +427,7 @@ export class ShowtimeHub {
     if (!round) { room.phase = "finished"; room.q = null; room.deadline = null; room.nextClueAt = null; this.broadcast(room); return; }
     const questions = room.questionSets[room.ri] ?? roundQuestions(round.id);
     if (room.qi >= questions.length) { room.ri++; room.qi = 0; this.ask(room); return; }
-    room.q = questions[room.qi]; room.answers = []; room.revealed = null; room.pollWinner = null; room.pollResults = null; room.specialEvent = selectSpecialEvent(Math.random(), Math.random());
+    room.q = questions[room.qi]; room.answers = []; room.revealed = null; room.pollWinner = null; room.pollResults = null; room.specialEvent = hasObjectiveAnswer(room.q) ? selectSpecialEvent(Math.random(), Math.random()) : null;
     room.clueIndex = 0; room.phase = "question"; room.paused = false;
     room.deadline = Date.now() + room.q.timeLimit * 1000;
     room.nextClueAt = room.q.type === "mystery" ? Date.now() + 15000 : null;
