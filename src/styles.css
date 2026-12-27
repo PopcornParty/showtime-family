@@ -411,9 +411,6 @@ footer i{color:#7657e8}
 @keyframes showtime-tv-question{from{opacity:0;transform:translateY(22px) scale(.985);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 .tv-screen .stage h3,.tv-screen .choices,.tv-screen .category{animation:showtime-tv-question .55s cubic-bezier(.2,.8,.2,1) both}
 .tv-screen .reveal{animation:showtime-tv-question .65s cubic-bezier(.2,.8,.2,1) both}
-@media (orientation:portrait) and (max-width:900px){
-  .phone:after{content:"ROTATE YOUR PHONE TO LANDSCAPE";position:fixed;z-index:9999;inset:0;display:grid;place-items:center;text-align:center;padding:32px;background:#101015;color:#f4c15e;font:800 20px 'Space Grotesk';letter-spacing:.08em}
-}
 @media(prefers-reduced-motion:reduce){.tv-screen .stage h3,.tv-screen .choices,.tv-screen .category,.tv-screen .reveal{animation:none!important}}
 
 /* A TV is a passive audience screen, including while waiting in the lobby. */
@@ -458,3 +455,70 @@ footer i{color:#7657e8}
   .answers,.join-card>small,.qtop,.confidence small,.cluebox small { color: #403d52; }
   .secondary,.phone-options>button,.cluebuttons button,.confidence button { border-width: 2px; }
 }
+
+
+/* Mobile browser chrome, safe-area and fullscreen compatibility */
+html { min-height: 100%; }
+body { min-height: 100vh; min-height: 100svh; min-height: 100dvh; }
+.app {
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  padding-left: calc(max(15px, 4.5vw) + env(safe-area-inset-left, 0px));
+  padding-right: calc(max(15px, 4.5vw) + env(safe-area-inset-right, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+header { flex: 0 0 auto; min-width: 0; }
+.fullscreen-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid #ffffff24;
+  border-radius: 8px;
+  background: #ffffff0a;
+  color: inherit;
+  font: 600 9px 'DM Mono';
+  letter-spacing: .07em;
+  white-space: nowrap;
+}
+.fullscreen-toggle svg { width: 16px; height: 16px; color: var(--gold); }
+.fullscreen-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.fullscreen-notice {
+  position: fixed;
+  z-index: 10001;
+  left: max(12px, env(safe-area-inset-left, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 15px;
+  border: 1px solid #d9c8ff;
+  border-radius: 10px;
+  background: #fff;
+  color: #302b45;
+  box-shadow: 0 12px 35px #0003;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.phone .controller { min-height: 0; }
+.phone .identity { top: calc(env(safe-area-inset-top, 0px) + 4px); }
+.phone .submit { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+.phone .waiting { min-height: clamp(220px, 45dvh, 420px); }
+@media (max-width: 560px) {
+  .fullscreen-toggle { margin-left: auto; width: 38px; padding: 8px; }
+  .fullscreen-toggle span { display: none; }
+  .right { margin-left: 0; gap: 8px; }
+  header { gap: 10px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .phone header { height: auto; min-height: 48px; padding-top: env(safe-area-inset-top, 0px); }
+  .phone .controller { padding-top: 6px; padding-bottom: 8px; }
+  .phone .identity { margin-top: 0; }
+  .phone .waiting { min-height: 0; padding: 20px 12px; }
+  .phone footer { display: none; }
+}
+:fullscreen { background: #101015; }
+.tv-screen .fullscreen-toggle { display: inline-flex !important; }
