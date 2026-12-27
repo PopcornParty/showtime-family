@@ -2,7 +2,7 @@
 import { ROUNDS, roundQuestions, buildQuestionSets } from "../shared/questions";
 import { allConnectedPlayersAnswered, countConnectedAnswers, mysteryAnswerMatches, answerDeadlinePassed } from "../shared/answers";
 import type { GameState, Player, Question } from "../shared/types";
-import { closestWinsPoints, summarizePoll, selectSpecialEvent, hasObjectiveAnswer } from "../shared/scoring";
+import { closestWinsPoints, summarizePoll, selectSpecialEvent, hasObjectiveAnswer, scoreAnswer, scoreSwipeAmount } from "../shared/scoring";
 import { shuffleWith } from "../shared/shuffle";
 
 export interface Env {
@@ -405,13 +405,10 @@ export class ShowtimeHub {
     const firstCorrectId = q.roundId === "prediction-room" && !q.answer ? null : list.find((answer) => out.some((result) => result.playerId === answer.playerId && result.correct))?.playerId;
     for (const result of out) {
       const answer = list.find((item) => item.playerId === result.playerId);
-      const base = result.points, event = room.specialEvent;
-      if (base > 0) {
-        result.points = Math.round(base * (event?.multiplier ?? 1) * (answer?.power === "double-up" ? 2 : 1)
-          + (event?.correctBonus ?? 0) + (result.playerId === firstCorrectId ? (event?.firstCorrectBonus ?? 50) : 0));
-        const bonuses = [result.playerId === firstCorrectId ? "FIRST CORRECT +" + (event?.firstCorrectBonus ?? 50) : "", answer?.power === "double-up" ? "DOUBLE UP ×2" : "", event ? event.title : ""].filter(Boolean);
-        result.detail = (result.detail || "Correct") + (bonuses.length ? " · " + bonuses.join(" · ") : "");
-      }
+      const event = room.specialEvent;
+      const scored = scoreAnswer(result.points, result.detail || "Correct", result.playerId === firstCorrectId, event, answer?.power ?? null);
+      result.points = scored.points;
+      result.detail = scored.detail;
       const player = room.players.find((p) => p.id === result.playerId);
       if (player && answer?.power === "score-swipe" && base > 0) {
         const leader = room.players.filter((p) => p.id !== player.id).sort((a, b) => b.score - a.score)[0];
