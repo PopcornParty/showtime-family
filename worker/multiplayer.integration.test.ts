@@ -387,7 +387,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
 
   // A player who disconnects without answering must not hold the round open.
   // This player was disconnected before the show and rejoins during the question.
-  const disconnectedPlayerId = playerSessions[1].playerId;
+  const disconnectedPlayerId = playerSessions[3].playerId;
 
   // Two tabs can attempt to restore the same player at almost exactly the
   // same time. Only the latest socket may remain active; the superseded
@@ -403,9 +403,6 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
       socket.addEventListener("close", () => { clearTimeout(timeout); resolve(socket); }, { once: true });
     })
   ));
-  const replacementOnline = waitForEvent(resumedHost, "state", (state) =>
-    state.phase === "question" && state.players.some((player: any) => player.id === disconnectedPlayerId && player.connected),
-    "winning concurrent player resume remains online");
   const concurrentResults = await Promise.all(concurrentResumes.map((socket, index) =>
     send(socket, "resume-player", {
       roomCode: created.roomCode,
@@ -419,6 +416,9 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   await delay(50);
   assert.equal(supersededSocket.readyState, WebSocket.CLOSED, "one concurrent resume must supersede the other connection");
   assert.equal(activeSocket.readyState, WebSocket.OPEN, "the winning concurrent resume must remain connected");
+  const replacementOnline = waitForEvent(resumedHost, "state", (state) =>
+    state.phase === "question" && state.players.some((player: any) => player.id === disconnectedPlayerId && player.connected),
+    "winning concurrent player resume remains online");
   const stableResume = await send(activeSocket, "resume-player", {
     roomCode: created.roomCode,
     playerId: disconnectedPlayerId,
@@ -432,7 +432,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   activeSocket.close();
   await finalOffline;
 
-  // The host and two connected players had already locked answers; this final connected player now submits.
+  // The host and two connected players had already locked answers; the final connected player now submits.
   const revealPromise = waitForEvent(players[0], "state", (state) => state.phase === "reveal", "automatic reveal after all connected players answer");
   const lastConnectedAnswer = await send(players[1], "submit-answer", {
     roomCode: created.roomCode,
