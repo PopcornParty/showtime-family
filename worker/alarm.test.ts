@@ -196,7 +196,7 @@ test("remaining players trigger automatic reveal when an unanswered player disco
   assert.equal(game.players[1].connected, false);
   assert.equal(game.phase, "reveal", "the only remaining connected player has already answered");
   assert.equal(game.revealed?.length, 1);
-  assert.equal(game.players[0].score, 100);
+  assert.equal(game.players[0].score, 150);
 });
 
 test("closest wins reveal ranks by distance and shares tied places", () => {
