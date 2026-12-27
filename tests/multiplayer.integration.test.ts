@@ -58,7 +58,7 @@ async function startFallbackServer(t: { after: (fn: () => void) => void }): Prom
   });
   const capture = (chunk: Buffer) => {
     output += chunk.toString();
-    const match = output.match(/SHOWTIME server listening on (\\d+)/);
+    const match = output.match(/SHOWTIME server listening on (\d+)/);
     if (match) port = Number(match[1]);
   };
   child.stdout?.on("data", capture);
