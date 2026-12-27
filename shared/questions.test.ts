@@ -68,14 +68,14 @@ test("the curated bank contains exactly 440 curated questions", () => {
   for (const [roundId, expected] of Object.entries(expectedCounts)) {
     assert.equal(roundQuestions(roundId as keyof typeof expectedCounts).length, expected, `${roundId} should contain exactly ${expected} questions`);
   }
-  assert.equal(QUESTIONS.length, 440, "the complete Full Show bank should contain exactly 350 questions");
+  assert.equal(QUESTIONS.length, 440, "the complete Full Show bank should contain exactly 440 questions");
 });
 
 test("the new bank adds no further space questions", () => {
   assert.equal(QUESTIONS.filter((question) => question.category === "SPACE").length, 3);
 });
 
-test("Herd Mentality has forty-four majority-vote polls", () => {
+test("Herd Mentality has fifty-nine new majority-vote polls", () => {
   const polls = QUESTIONS.filter((question) => question.category === "HERD MENTALITY");
   assert.equal(polls.length, 59);
   assert.ok(polls.every((question) => question.roundId === "prediction-room" && question.type === "prediction" && question.answer === ""));
@@ -102,7 +102,7 @@ test("a shuffled Full Show includes each question once and never repeats one", (
 test("the specialised show formats contain only their advertised question types", () => {
   const random = () => 0.37;
   const herd = buildQuestionSets("start-herd", {}, random).flat();
-  assert.ok(herd.length > 0);
+  assert.equal(herd.length, 61, "include the 59 new polls and two original family polls");
   assert.ok(herd.every((question) => question.roundId === "prediction-room" && question.type === "prediction" && question.answer === ""));
   const mysteries = buildQuestionSets("start-mystery", {}, random).flat();
   assert.ok(mysteries.length > 0);
@@ -140,4 +140,10 @@ test("Speed Run has thirty unique questions with a twelve-second maximum",()=>{
  assert.equal(selected.length,30);
  assert.equal(new Set(selected.map(question=>question.id)).size,30);
  assert.ok(selected.every(question=>question.timeLimit<=12));
+});
+
+test("Group Mix uses the 75% mode and never repeats a question", () => {
+  const selected = buildQuestionSets("start-medium", {}, () => 0.41).flat();
+  assert.equal(selected.length, 332);
+  assert.equal(new Set(selected.map((question) => question.id)).size, selected.length);
 });
