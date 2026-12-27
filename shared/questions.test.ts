@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { QUESTIONS, ROUNDS, roundQuestions } from "./questions";
+import { QUESTIONS, ROUNDS, roundQuestions, buildQuestionSets } from "./questions";
 import { shuffleWith } from "./shuffle";
 
 test("the show contains all six unique rounds", () => {
@@ -58,17 +58,17 @@ test("mystery questions have exactly three usable clues", () => {
 
 test("the curated bank contains exactly the expanded 184 questions", () => {
   const expectedCounts = {
-    "big-quiz": 44,
-    "closest-wins": 33,
-    "higher-lower": 34,
-    "prediction-room": 37,
-    "mystery-box": 28,
-    "final-showdown": 26
+    "big-quiz": 45,
+    "closest-wins": 34,
+    "higher-lower": 35,
+    "prediction-room": 38,
+    "mystery-box": 29,
+    "final-showdown": 27
   } as const;
   for (const [roundId, expected] of Object.entries(expectedCounts)) {
     assert.equal(roundQuestions(roundId as keyof typeof expectedCounts).length, expected, `${roundId} should contain exactly ${expected} questions`);
   }
-  assert.equal(QUESTIONS.length, 202, "the complete Full Show bank should contain exactly 202 questions");
+  assert.equal(QUESTIONS.length, 208, "the complete Full Show bank should contain exactly 208 questions");
 });
 
 test("the new bank adds no further space questions", () => {
@@ -84,7 +84,7 @@ test("Herd Mentality has twelve majority-vote family polls", () => {
 test("Family Mix selects 75% of each round and Quick Show remains 18 questions", () => {
   const familyMixCount = ROUNDS.reduce((total, round) => total + Math.ceil(roundQuestions(round.id).length * 0.75), 0);
   const quickShowCount = ROUNDS.reduce((total, round) => total + Math.min(3, roundQuestions(round.id).length), 0);
-  assert.equal(familyMixCount, 153);
+  assert.equal(familyMixCount, 159);
   assert.equal(quickShowCount, 18);
 });
 
@@ -96,4 +96,32 @@ test("a shuffled Full Show includes each question once and never repeats one", (
     assert.equal(new Set(selected.map((question) => question.id)).size, selected.length, `${round.id} must not repeat a question`);
     assert.deepEqual([...selected.map((question) => question.id)].sort(), [...original.map((question) => question.id)].sort());
   }
+});
+
+
+test("the specialised show formats contain only their advertised question types", () => {
+  const random = () => 0.37;
+  const herd = buildQuestionSets("start-herd", {}, random).flat();
+  assert.ok(herd.length > 0);
+  assert.ok(herd.every((question) => question.roundId === "prediction-room" && question.type === "prediction" && question.answer === ""));
+  const mysteries = buildQuestionSets("start-mystery", {}, random).flat();
+  assert.ok(mysteries.length > 0);
+  assert.ok(mysteries.every((question) => question.type === "mystery"));
+  const brain = buildQuestionSets("start-brain", {}, random).flat();
+  assert.ok(brain.every((question) => !["prediction-room", "mystery-box"].includes(question.roundId)));
+});
+
+test("Blitz and Party Mix have fixed lengths and no duplicate questions", () => {
+  for (const [mode, count] of [["start-blitz", 24], ["start-party", 36]] as const) {
+    const selected = buildQuestionSets(mode, {}, () => 0.41).flat();
+    assert.equal(selected.length, count);
+    assert.equal(new Set(selected.map((question) => question.id)).size, selected.length);
+  }
+});
+
+test("custom shows honour selected rounds and the requested question cap", () => {
+  const selected = buildQuestionSets("start-custom", { rounds: ["big-quiz", "mystery-box"], questionCount: 12 }, () => 0.29).flat();
+  assert.equal(selected.length, 12);
+  assert.ok(selected.every((question) => question.roundId === "big-quiz" || question.roundId === "mystery-box"));
+  assert.equal(new Set(selected.map((question) => question.id)).size, selected.length);
 });
