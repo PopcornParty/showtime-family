@@ -405,14 +405,14 @@ export class ShowtimeHub {
     const firstCorrectId = q.roundId === "prediction-room" && !q.answer ? null : list.find((answer) => out.some((result) => result.playerId === answer.playerId && result.correct))?.playerId;
     for (const result of out) {
       const answer = list.find((item) => item.playerId === result.playerId);
-      const event = room.specialEvent;
-      const scored = scoreAnswer(result.points, result.detail || "Correct", result.playerId === firstCorrectId, event, answer?.power ?? null);
+      const base = result.points, event = room.specialEvent;
+      const scored = scoreAnswer(base, result.detail || "Correct", result.playerId === firstCorrectId, event, answer?.power ?? null);
       result.points = scored.points;
       result.detail = scored.detail;
       const player = room.players.find((p) => p.id === result.playerId);
       if (player && answer?.power === "score-swipe" && base > 0) {
         const leader = room.players.filter((p) => p.id !== player.id).sort((a, b) => b.score - a.score)[0];
-        const stolen = leader ? Math.min(50, Math.max(0, leader.score)) : 0;
+        const stolen = leader ? scoreSwipeAmount(leader.score) : 0;
         if (leader && stolen > 0) { leader.score -= stolen; result.points += stolen; result.detail = (result.detail || "") + " · SCORE SWIPE +" + stolen + " from " + leader.name; }
         else { result.points += 50; result.detail = (result.detail || "") + " · SCORE SWIPE +50 bonus"; }
       }
