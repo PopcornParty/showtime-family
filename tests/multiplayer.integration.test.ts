@@ -124,6 +124,19 @@ testCase("eight-player room lifecycle keeps answers private until reveal", async
     assert.equal(joined.ok, true);
     assert.ok(joined.playerId && joined.token);
     playerSessions.push({ playerId: joined.playerId!, token: joined.token! });
+    if (index === 0) {
+      const duplicateNameSocket = await connect(url);
+      sockets.push(duplicateNameSocket);
+      const duplicateName = await emitAck<Ack>(duplicateNameSocket, "join-room", {
+        roomCode: created.roomCode, name: "player1"
+      });
+      assert.equal(duplicateName.ok, false, "names that differ only by spaces and letter case must not duplicate a player");
+      assert.match(duplicateName.error || "", /already in this room/i);
+      const blankName = await emitAck<Ack>(duplicateNameSocket, "join-room", {
+        roomCode: created.roomCode, name: "   "
+      });
+      assert.equal(blankName.ok, false, "blank player names must be rejected");
+    }
   }
 
   const extraPlayersDisconnected = waitForState(host, (state) => playerSessions.slice(3).every((session) => state.players?.some((player) => player.id === session.playerId && !player.connected) === true));
