@@ -4,7 +4,7 @@ A group game-show experience for friends, families, parties and other groups wit
 
 ## Status
 
-The current build includes a responsive host display and phone controllers, all six round types, 338 curated questions, Full, Group Mix, Quick Show, Blitz, Party Mix, Brain Battle, Herd Mentality, Mystery Marathon and custom show modes, shuffled question sets, reconnect credentials, server-side scoring, and poll vote breakdowns. Local development uses Node.js + Socket.IO; the Cloudflare production runtime uses a Durable Object and native WebSockets.
+The current build includes a responsive host display and phone controllers, all six round types, 332 curated questions, Full, Group Mix, Quick Show, Blitz, Party Mix, Brain Battle, Herd Mentality, Mystery Marathon and custom show modes, shuffled question sets, reconnect credentials, server-side scoring, and poll vote breakdowns. Local development uses Node.js + Socket.IO; the Cloudflare production runtime uses a Durable Object and native WebSockets.
 
 GitHub Actions runs type-checking, unit tests, local and Cloudflare multiplayer integration tests, a production frontend build, and a Wrangler Worker dry-run. See `docs/DEVICE_SETUP.md` for connecting the host-player phone, other phones and TV, and `docs/DEPLOYMENT.md` for Cloudflare deployment settings.
 
@@ -29,8 +29,8 @@ For a local multiplayer test, open `http://PC-LAN-IP:3000` on the host-player ph
 
 ## Game modes
 
-- Full Show: all 338 curated questions across the six rounds.
-- Group Mix: a shuffled 75% selection (257 questions) across all six rounds.
+- Full Show: all 332 curated questions across the six rounds.
+- Group Mix: a shuffled 75% selection (251 questions) across all six rounds.
 - Quick Show: three randomly selected questions per round (18 questions total).
 - Blitz: 24 random questions from across the bank.
 - Party Mix: 36 random questions from across the bank.
@@ -41,7 +41,7 @@ For a local multiplayer test, open `http://PC-LAN-IP:3000` on the host-player ph
 - Question order is shuffled once at the start and stays fixed for that room.
 - Polls reveal the vote distribution; tied top choices share the win. First-correct bonuses only apply when a question has an objectively correct answer. Every player can use one Double Up or Score Swipe power per show.
 
-The curated bank contains 338 unique questions: 70 Big Quiz, 54 Closest Wins, 55 Higher or Lower, 63 Prediction Room, 49 Mystery Box, and 47 Final Showdown. Group Mix selects 257 questions; Quick Show selects 18. The Prediction Room includes 41 Herd Mentality-style polls, with a mix of funny, everyday and opinion-based prompts. Correct answers earn a 50-point first-correct bonus. Golden Question, Lightning Fingers and Crowd Favourite appear occasionally, with restrained scoring effects so knowledge and good decisions remain more important than luck. Mystery Box accepts harmless case, punctuation, article, spacing and singular/plural variations.
+The curated bank contains 332 unique questions: 69 Big Quiz, 53 Closest Wins, 54 Higher or Lower, 62 Prediction Room, 48 Mystery Box, and 46 Final Showdown. Group Mix selects 251 questions; Quick Show selects 18. The Prediction Room includes 41 Herd Mentality-style polls, with a mix of funny, everyday and opinion-based prompts. Correct answers earn a 50-point first-correct bonus. Golden Question, Lightning Fingers and Crowd Favourite appear occasionally, with restrained scoring effects so knowledge and good decisions remain more important than luck. Mystery Box accepts harmless case, punctuation, article, spacing and singular/plural variations.
  
 ## Build
 
