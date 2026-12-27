@@ -53,9 +53,9 @@ export type SpecialEvent = {
 export function selectSpecialEvent(roll: number, variant: number): SpecialEvent | null {
   if (roll >= 0.15) return null;
   const events: SpecialEvent[] = [
-    { id: "golden", title: "GOLDEN QUESTION", description: "Every correct answer earns 1.5× base points.", multiplier: 1.5, correctBonus: 0, firstCorrectBonus: 50 },
+    { id: "golden", title: "GOLDEN QUESTION", description: "All points scored on this question are multiplied by 1.5×.", multiplier: 1.5, correctBonus: 0, firstCorrectBonus: 50 },
     { id: "lightning", title: "LIGHTNING FINGERS", description: "The first correct answer gets a 75-point speed bonus.", multiplier: 1, correctBonus: 0, firstCorrectBonus: 75 },
-    { id: "crowd", title: "CROWD FAVOURITE", description: "Every correct answer earns an extra 25 points.", multiplier: 1, correctBonus: 25, firstCorrectBonus: 50 }
+    { id: "crowd", title: "CROWD FAVOURITE", description: "Everyone who scores earns +25 bonus points.", multiplier: 1, correctBonus: 25, firstCorrectBonus: 50 }
   ];
   return events[Math.max(0, Math.min(events.length - 1, Math.floor(variant * events.length)))];
 }
