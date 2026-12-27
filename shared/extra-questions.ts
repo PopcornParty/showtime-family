@@ -40,7 +40,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ] as C[]).map(c),
 ...([
 ["z026","About how many teeth does a typical adult dog have?",42,80,"teeth","Adult dogs usually have 42 permanent teeth."],
-["z027","How many squares are on a standard Scrabble board?",225,400,"squares","A standard Scrabble board is 15 squares by 15 squares."],
+["z027","How many pins are standing at the start of a standard ten-pin bowling frame?",10,30,"pins","Ten-pin bowling starts with ten pins arranged in a triangle."],
 ["z028","How many minutes are in a full week?",10080,20000,"minutes","Seven days contain 10,080 minutes."],
 ["z029","How many players are on court for one indoor volleyball team?",6,20,"players","Indoor volleyball teams have six players on court."],
 ["z030","How many stripes are on the flag of the United States?",13,30,"stripes","The flag has thirteen stripes representing the original colonies."],
@@ -58,7 +58,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z042","How many players are on the pitch for one rugby union team?",15,30,"players","A rugby union team has 15 players on the field."],
 ["z043","How many letters are in the English alphabet?",26,60,"letters","The modern English alphabet has 26 letters."],
 ["z044","How many colours appear in the traditional rainbow list?",7,15,"colours","The traditional list names red, orange, yellow, green, blue, indigo and violet."],
-["z045","How many squares are on a 12 by 12 grid?",144,300,"squares","Twelve multiplied by twelve is 144."]
+["z045","About how many 330ml cans of cola would fill the air volume of a typical family car?",9000,20000,"cans","A rough cabin volume of 3,000 litres divided by 0.33 litres per can gives about 9,000 cans; real cars vary."]
 ] as N[]).map(n),
 ...([
 ["z046","ANIMALS","Which is generally faster over a short sprint?","Cheetah","Horse","Cheetah","Cheetahs are the fastest land animals over short distances."],
@@ -78,7 +78,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z060","ANIMALS","Which animal has the longer pregnancy?","Elephant","Dog","Elephant","Elephant pregnancies last around 22 months; dog pregnancies last about two months."],
 ["z061","GEOGRAPHY","Which is closer to the equator?","Singapore","Reykjavík","Singapore","Singapore is close to the equator; Reykjavík is far north."],
 ["z062","FOOD","Which one is made up of a greater percentage of water?","Cucumber","Banana","Cucumber","Cucumber is roughly 95% water, while bananas contain less."],
-["z063","SPORT","Which race covers a longer distance?","A marathon","A half marathon","A marathon","A marathon is about 42.2 km; a half marathon is about 21.1 km."],
+["z063","SPORT","Which sport is played with a puck rather than a ball?","Ice hockey","Field hockey","Ice hockey","Ice hockey uses a puck; field hockey uses a ball."],
 ["z064","ANIMALS","Which has more legs: a centipede or a crab?","Centipede","Crab","Centipede","A centipede has many pairs of legs; a crab has ten."],
 ["z065","GEOGRAPHY","Which is farther west?","Bristol","Norwich","Bristol","Bristol is farther west than Norwich."]
 ] as B[]).map(b),
@@ -160,7 +160,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z133","FILM","Which film features a young boy who finds a golden ticket to a chocolate factory?",["Charlie and the Chocolate Factory","Matilda","Paddington","The BFG"],"Charlie and the Chocolate Factory","Charlie finds one of the golden tickets that allows him to visit Willy Wonka’s factory."]
 ] as C[]).map(c),
 ...([
-["z134","How many square faces does a standard cube have?",6,10,"faces","A cube has six square faces."],
+["z134","How many vertices does a standard tetrahedron have?",4,10,"vertices","A tetrahedron has four vertices, where its four triangular faces meet."],
 ["z135","How many seconds are there in five minutes?",300,600,"seconds","Five minutes is 5 × 60 seconds."],
 ["z136","How many degrees are in a right angle?",90,360,"degrees","A right angle measures 90 degrees."]
 ] as N[]).map(n),
@@ -191,18 +191,18 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z152","ANIMALS","What is the collective noun commonly used for a group of lions?",["A pride","A flock","A school","A parliament"],"A pride","A group of lions is commonly called a pride."],
 ["z153","FOOD","Which ingredient is essential in a traditional meringue?",["Egg whites","Potatoes","Yeast","Cream cheese"],"Egg whites","Meringue is made by whipping egg whites with sugar."],
 ["z154","HISTORY","Which ancient civilisation built the city of Tikal?",["Maya","Roman","Inca","Greek"],"Maya","Tikal was a major city of the ancient Maya civilisation."],
-["z155","SPORT","Which sport uses a hoop and backboard for scoring?",["Basketball","Volleyball","Netball","Handball"],"Basketball","Basketball is played by scoring through a raised hoop attached to a backboard."],
+["z155","SPORT","In which sport would an athlete compete on a pommel horse?",["Gymnastics","Swimming","Fencing","Tennis"],"Gymnastics","The pommel horse is an artistic gymnastics apparatus."],
 ["z156","TECHNOLOGY","What does the 'www' in a website address stand for?",["World Wide Web","Web World Window","Wide Web Works","World Web Wire"],"World Wide Web","WWW stands for World Wide Web."],
 ["z157","NATURE","What is the name for a scientist who studies fossils?",["Palaeontologist","Astronomer","Meteorologist","Botanist"],"Palaeontologist","Palaeontologists study fossils and ancient life."],
 ["z158","MUSIC","Which family of instruments does a saxophone belong to?",["Woodwind","Brass","Percussion","Strings"],"Woodwind","The saxophone is classified as a woodwind instrument because it uses a reed."],
 ["z159","FILM","What is the name of the kingdom where the film Shrek is mainly set?",["Far Far Away","Arendelle","Neverland","Narnia"],"Far Far Away","The Shrek films feature the kingdom of Far Far Away."],
 ["z160","LANGUAGE","What is the opposite of a synonym?",["Antonym","Homophone","Acronym","Anagram"],"Antonym","An antonym is a word with the opposite meaning."],
 ["z161","SCIENCE","Which part of the human eye controls how much light enters?",["Iris","Retina","Optic nerve","Cornea"],"Iris","The iris changes the size of the pupil to regulate incoming light."],
-["z162","GEOGRAPHY","Which is the smallest continent by land area?",["Australia","Europe","Antarctica","South America"],"Australia","Australia is the smallest continent by land area."],
-["z163","GAMES","In Monopoly, what is the name of the space where players collect money when passing?",["GO","Jail","Free Parking","Chance"],"GO","Players collect the game's salary when they pass or land on GO, under standard rules."]
+["z162","GEOGRAPHY","Which continent has no permanent native human population?",["Antarctica","Europe","Africa","Asia"],"Antarctica","Antarctica has research stations but no permanent native population."],
+["z163","GAMES","What does a Reverse card do in the standard game of Uno?",["Reverse the direction of play","Skip the next player","Draw two cards","Change the colour"],"Reverse the direction of play","A Reverse card changes the direction in which turns are taken."]
 ] as C[]).map(c),
 ...([
-["z164","How many edges does a standard cube have?",12,30,"edges","A cube has twelve edges where its square faces meet."],
+["z164","How many points is the inner bullseye worth in standard darts?",50,100,"points","The inner bullseye is worth 50 points."],
 ["z165","How many minutes are in 3.5 hours?",210,400,"minutes","Three and a half hours is 210 minutes."],
 ["z166","How many pieces are in a standard double-six domino set?",28,60,"pieces","A double-six domino set contains 28 unique tiles."],
 ["z167","How many keys are on a standard full-size computer keyboard approximately?",104,200,"keys","A common full-size PC keyboard layout has about 104 keys, though layouts vary."],
@@ -221,7 +221,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ...([
 ["z179","GEOGRAPHY","Which city is farther west?","Lisbon","Rome","Lisbon","Lisbon lies farther west than Rome."],
 ["z180","ANIMALS","Which animal is generally taller at the shoulder?","Giraffe","Horse","Giraffe","Giraffes are much taller than horses."],
-["z181","SPORT","Which athletics race covers the greater distance?","A mile","1500 metres","A mile","A mile is about 1,609 metres, slightly longer than 1,500 metres."],
+["z181","SPORT","Which sport uses a ball that is hit over a net with a racket?","Badminton","Table tennis","Badminton","Badminton is played with rackets and a shuttlecock, not a ball."],
 ["z182","SCIENCE","Which has the greater volume at the same mass?","One kilogram of feathers","One kilogram of steel","One kilogram of feathers","At the same mass, feathers take up much more space than steel."],
 ["z183","FOOD","Which usually takes longer to cook until tender?","Dried chickpeas","Fresh peas","Dried chickpeas","Dried chickpeas need soaking and a much longer cooking time than fresh peas."],
 ["z184","HISTORY","Which city opened its underground railway first?","London","Helsinki","London","The London Underground opened in 1863; the Helsinki Metro opened in 1982."],
