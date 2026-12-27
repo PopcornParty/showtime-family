@@ -243,6 +243,27 @@ testCase("eight-player room lifecycle keeps answers private until reveal", async
   });
   assert.equal(deniedHostAction.ok, false);
 
+  // A player can refresh/reconnect during a live question and keep the same seat.
+  const playerOneId = playerSessions[1].playerId;
+  const playerOneDisconnected = waitForState(host, (state) =>
+    state.phase === "question" && state.players?.some((player) => player.id === playerOneId && !player.connected) === true
+  );
+  players[1].disconnect();
+  await playerOneDisconnected;
+  const replacementPlayerOne = await connect(url);
+  sockets.push(replacementPlayerOne);
+  const playerOneRestored = waitForState(host, (state) =>
+    state.phase === "question" && state.players?.some((player) => player.id === playerOneId && player.connected) === true
+  );
+  const playerOneResume = await emitAck<Ack>(replacementPlayerOne, "resume-player", {
+    roomCode: created.roomCode,
+    playerId: playerOneId,
+    token: playerSessions[1].token
+  });
+  assert.equal(playerOneResume.ok, true, "an existing player can reconnect after the show has started");
+  assert.equal((await playerOneRestored).phase, "question", "reconnecting must not reset the active question");
+  players[1] = replacementPlayerOne;
+
   // A disconnected player who has not answered must not block the connected players.
   const disconnectedPlayerId = playerSessions[2].playerId;
   const disconnectedPlayerState = waitForState(host, (state) =>
