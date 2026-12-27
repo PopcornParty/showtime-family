@@ -114,7 +114,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z092","What kitchen item fits these clues?","A colander",["I have lots of small holes.","I am used near a sink.","I help separate water from pasta or vegetables."],["the colander","colanders"]],
 ["z093","What tool helps you observe faraway objects?","A telescope",["I help you see things that are far away.","I often have a long tube.","People use me to observe distant objects."],["telescopes"]],
 ["z094","What food fits these clues?","A pineapple",["I have a spiky crown.","My outside is rough and patterned.","My inside is sweet and yellow."],["pineapples"]],
-["z095","What everyday object fits these clues?","A zip",["I join two edges together.","I have small teeth.","You pull a slider to open or close me."],["zipper","zip fastener","zips"]],
+["z095","Which clothing fastener has interlocking teeth?","A zip",["I join two edges together.","I have small teeth.","You pull a slider to open or close me."],["zipper","zip fastener","zips"]],
 ["z096","Which roadside signal controls traffic?","A traffic light",["I help people travel safely.","I usually have three coloured signals.","Red means stop and green means go."],["traffic lights"]],
 ["z097","What animal fits these clues?","An octopus",["I live in the sea.","I have eight arms.","I can squeeze through surprisingly small gaps."],["octopus","octopuses","octopi"]],
 ["z098","What flying toy can return to its thrower?","A boomerang",["I am often curved.","I am thrown through the air.","Some designs can return to the person who threw them."],["boomerangs"]],
@@ -166,7 +166,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ] as N[]).map(n),
 ...([
 ["z137","GEOGRAPHY","Which city is farther east?","Tokyo","Seoul","Tokyo","Tokyo lies east of Seoul."],
-["z138","ANIMALS","Which is generally heavier?","Polar bear","Red fox","Polar bear","Adult polar bears are far heavier than red foxes."],
+["z138","Between a polar bear and a red fox, which weighs more?","Polar bear","Red fox","Polar bear","Adult polar bears are far heavier than red foxes."],
 ["z139","SPORT","Which sport uses a shuttlecock?","Badminton","Tennis","Badminton","Badminton is played with a shuttlecock; tennis uses a ball."]
 ] as B[]).map(b),
 ...([
