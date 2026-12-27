@@ -36,7 +36,7 @@ export function summarizePoll(answers: string[]): {
 }
 
 
-export type SpecialEvent = {
+export function hasObjectiveAnswer(question: { roundId: string; answer: string | number }): boolean {\n  return !(question.roundId === "prediction-room" && String(question.answer).trim() === "");\n}\n\nexport type SpecialEvent = {
   id: "golden" | "lightning" | "crowd";
   title: string;
   description: string;
