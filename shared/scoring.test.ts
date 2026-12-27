@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { closestWinsPoints, summarizePoll, selectSpecialEvent, firstCorrectPlayer } from "./scoring";
+import { closestWinsPoints, summarizePoll, selectSpecialEvent, firstCorrectPlayer, hasObjectiveAnswer } from "./scoring";
 
 test("closest wins awards descending points when there are no ties", () => {
   assert.deepEqual(closestWinsPoints([0, 2, 5, 9]), [200, 150, 100, 50]);
@@ -46,4 +46,10 @@ test("the speed bonus goes to the first correct answer, not the first answer sub
   ];
   assert.equal(firstCorrectPlayer(results), "second-right");
   assert.equal(firstCorrectPlayer([{ playerId: "wrong", correct: false }]), null);
+});
+
+test("opinion polls do not receive objective-answer speed bonuses or random events", () => {
+  assert.equal(hasObjectiveAnswer({ roundId: "prediction-room", answer: "" }), false);
+  assert.equal(hasObjectiveAnswer({ roundId: "prediction-room", answer: "The same number" }), true);
+  assert.equal(hasObjectiveAnswer({ roundId: "big-quiz", answer: "" }), true);
 });
