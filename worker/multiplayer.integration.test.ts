@@ -122,9 +122,9 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const invalidCode = created.roomCode === "AAAAA" ? "BBBBB" : "AAAAA";
   const invalidCodeProbe = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(invalidCodeProbe);
-  const invalidRoom = await send(invalidCodeProbe, "join-room", { roomCode: invalidCode, name: "Invalid" }, 30);
-  assert.equal(invalidRoom.ok, false);
-  assert.match(invalidRoom.error || "", /room code not found/i, "an unknown room code must return a clear error");
+  const invalid = await send(invalidCodeProbe, "join-room", { roomCode: invalidCode, name: "Invalid" }, 30);
+  assert.equal(invalid.ok, false);
+  assert.match(invalid.error || "", /room code not found/i, "unknown room codes must be rejected");
 
   const questionPromise = waitForEvent(players[0], "state", (state) => state.phase === "question", "initial question");
   const started = await send(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "start-short" }, 7);
