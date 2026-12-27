@@ -526,3 +526,21 @@ header { flex: 0 0 auto; min-width: 0; }
 /* Player exit control */
 .leave-button{margin-left:auto;padding:9px 13px;border:1px solid #e77c7066;border-radius:8px;background:#e77c7015;color:#a83f37;font:700 9px "DM Mono";letter-spacing:.1em;min-height:36px}
 .leave-button:active{transform:scale(.97)}
+
+
+/* Clear player lobby waiting screen */
+.lobby-waiting{min-height:65vh;gap:12px;padding:28px 18px}
+.lobby-check{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#8bd4ac18;border:1px solid #8bd4ac55}
+.lobby-check svg{width:29px;height:29px;color:#8bd4ac}
+.lobby-status{font:700 10px 'DM Mono';letter-spacing:.14em;color:#8bd4ac}
+.lobby-waiting h2{margin:0;font:700 clamp(36px,9vw,48px)/1 'Space Grotesk';letter-spacing:-.05em}
+.lobby-instruction{max-width:330px;margin:0 auto 5px!important;line-height:1.65;color:var(--muted);font-size:13px!important}
+.lobby-room{display:grid;gap:5px;padding:12px 26px;border:1px solid #ffffff20;background:#ffffff08;border-radius:12px}
+.lobby-room small,.lobby-roster>small{font:700 9px 'DM Mono';letter-spacing:.13em;color:var(--muted)}
+.lobby-room strong{font:700 25px 'DM Mono';letter-spacing:.18em;color:var(--gold)}
+.lobby-roster{width:min(100%,330px);display:grid;gap:7px;text-align:left;margin:5px 0}
+.lobby-roster>small{margin-bottom:3px}
+.lobby-person{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid #ffffff14;background:#ffffff06;border-radius:8px;font-size:13px;font-weight:600}
+.lobby-person i,.identity b i{width:9px;height:9px;border-radius:50%;flex:none}
+.lobby-person span{margin-left:auto;color:#8bd4ac;font:700 9px 'DM Mono';letter-spacing:.1em}
+.lobby-keep-open{padding:12px 16px;border:1px solid #f3b94f35;background:#f3b94f0c;border-radius:9px;color:#f3d18d!important;font:700 10px/1.7 'DM Mono'!important;letter-spacing:.08em}
