@@ -37,3 +37,12 @@ test("counts a reconnected player's existing locked answer", () => {
   const answers = [{ playerId: "host" }, { playerId: "guest" }];
   assert.equal(countConnectedAnswers(players, answers), 2);
 });
+
+
+test("mystery answers require exact wording and capitalisation", async () => {
+  const { mysteryAnswerMatches } = await import("./answers");
+  assert.equal(mysteryAnswerMatches("A piano", "A piano"), true);
+  assert.equal(mysteryAnswerMatches("a piano", "A piano"), false);
+  assert.equal(mysteryAnswerMatches("A keyboard", "A piano"), false);
+  assert.equal(mysteryAnswerMatches("A piano ", "A piano"), false);
+});
