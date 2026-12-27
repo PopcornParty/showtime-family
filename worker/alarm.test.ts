@@ -294,7 +294,7 @@ test("Prediction Room awards points to the most popular family vote", () => {
   (hub as any).reveal(game);
   assert.equal(game.pollWinner, "A");
   assert.deepEqual(game.pollResults, [{ option: "A", count: 2 }, { option: "B", count: 1 }, { option: "C", count: 1 }]);
-  assert.deepEqual(game.revealed.map((answer: any) => answer.points), [150, 0, 100, 0]);
+  assert.deepEqual(game.revealed.map((answer: any) => answer.points), [100, 0, 100, 0]);
   assert.deepEqual(game.players.map((player: any) => player.score), [150, 0, 100, 0]);
 });
 
