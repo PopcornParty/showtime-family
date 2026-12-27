@@ -33,9 +33,9 @@ test("empty family poll has no winner or distribution", () => {
 
 test("special events are occasional, deterministic and have distinct effects", () => {
   assert.equal(selectSpecialEvent(0.9, 0), null);
-  assert.equal(selectSpecialEvent(0.1, 0)?.multiplier, 2);
-  assert.equal(selectSpecialEvent(0.1, 0.5)?.firstCorrectBonus, 100);
-  assert.equal(selectSpecialEvent(0.1, 0.9)?.correctBonus, 50);
+  assert.equal(selectSpecialEvent(0.1, 0)?.multiplier, 1.5);
+  assert.equal(selectSpecialEvent(0.1, 0.5)?.firstCorrectBonus, 75);
+  assert.equal(selectSpecialEvent(0.1, 0.9)?.correctBonus, 25);
 });
 
 test("the speed bonus goes to the first correct answer, not the first answer submitted", () => {
