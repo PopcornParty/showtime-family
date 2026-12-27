@@ -45,13 +45,13 @@ export type SpecialEvent = {
   firstCorrectBonus: number;
 };
 
-/** A special event appears on roughly one in five questions. Inputs make it deterministic in tests. */
+/** A special event appears on roughly 15% of questions. Inputs make it deterministic in tests. */
 export function selectSpecialEvent(roll: number, variant: number): SpecialEvent | null {
   if (roll >= 0.15) return null;
   const events: SpecialEvent[] = [
-    { id: "golden", title: "GOLDEN QUESTION", description: "Every correct answer is worth DOUBLE points!", multiplier: 1.5, correctBonus: 0, firstCorrectBonus: 50 },
-    { id: "lightning", title: "LIGHTNING FINGERS", description: "The first correct answer earns an extra 100 points!", multiplier: 1, correctBonus: 0, firstCorrectBonus: 75 },
-    { id: "crowd", title: "CROWD FAVOURITE", description: "Every correct answer earns an extra 50 points!", multiplier: 1, correctBonus: 25, firstCorrectBonus: 50 }
+    { id: "golden", title: "GOLDEN QUESTION", description: "Every correct answer earns 1.5× base points.", multiplier: 1.5, correctBonus: 0, firstCorrectBonus: 50 },
+    { id: "lightning", title: "LIGHTNING FINGERS", description: "The first correct answer earns an extra 75 points.", multiplier: 1, correctBonus: 0, firstCorrectBonus: 75 },
+    { id: "crowd", title: "CROWD FAVOURITE", description: "Every correct answer earns an extra 25 points.", multiplier: 1, correctBonus: 25, firstCorrectBonus: 50 }
   ];
   return events[Math.max(0, Math.min(events.length - 1, Math.floor(variant * events.length)))];
 }
