@@ -56,7 +56,7 @@ test("mystery questions have exactly three usable clues", () => {
   }
 });
 
-test("the curated bank contains exactly the expanded 184 questions", () => {
+test("the curated bank contains exactly 338 curated questions", () => {
   const expectedCounts = {
     "big-quiz": 70,
     "closest-wins": 54,
