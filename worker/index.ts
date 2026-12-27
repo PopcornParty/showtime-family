@@ -2,7 +2,7 @@
 import { ROUNDS, roundQuestions } from "../shared/questions";
 import { allConnectedPlayersAnswered, countConnectedAnswers, mysteryAnswerMatches } from "../shared/answers";
 import type { GameState, Player, Question } from "../shared/types";
-import { closestWinsPoints, summarizePoll } from "../shared/scoring";
+import { closestWinsPoints, summarizePoll, selectSpecialEvent } from "../shared/scoring";
 import { shuffleWith } from "../shared/shuffle";
 
 export interface Env {
@@ -10,7 +10,7 @@ export interface Env {
   ASSETS: Fetcher;
 }
 
-type Answer = { playerId: string; value: string };
+type Answer = { playerId: string; value: string; power: boolean };
 type Room = {
   code: string; hostSocketId: string; hostPlayerId: string; tokenHash: string;
   playerTokens: Record<string, string>; playerSockets: Record<string, string>;
@@ -18,7 +18,7 @@ type Room = {
   ri: number; qi: number; q: Question | null; answers: Answer[];
   revealed: GameState["revealedAnswers"]; deadline: number | null;
   paused: boolean; remaining: number; clueIndex: number;
-  pollWinner: string | null; pollResults: { option: string; count: number }[] | null;
+  pollWinner: string | null; pollResults: { option: string; count: number }[] | null; specialEvent: GameState["specialEvent"];
   lastActivity: number; nextClueAt: number | null;
 };
 type ClientMessage = { type: "event"; event: string; payload?: any; id?: number } | { type: "ready" };
@@ -111,7 +111,7 @@ export class ShowtimeHub {
         playerTokens: { [hostPlayerId]: await hash(playerToken) }, playerSockets: { [hostPlayerId]: attachment.socketId },
         questionSets: [], players: [hostPlayer], phase: "lobby",
         ri: 0, qi: 0, q: null, answers: [], revealed: null, deadline: null, paused: false,
-        remaining: 0, clueIndex: 0, pollWinner: null, pollResults: null,
+        remaining: 0, clueIndex: 0, pollWinner: null, pollResults: null, specialEvent: null,
         lastActivity: Date.now(), nextClueAt: null
       };
       this.rooms.set(roomCode, room);
@@ -153,7 +153,7 @@ export class ShowtimeHub {
     }
 
     if (message.event === "join-room" && !this.allow(attachment.ip || attachment.socketId, "join-room", 12, 60000)) return ack({ ok: false, error: "Too many join attempts. Try again shortly." });
-    if (message.event === "submit-answer" && !this.allow(attachment.ip || attachment.socketId, "submit-answer", 10, 60000)) return ack({ ok: false, error: "Too many answer attempts. Try again shortly." });
+    if (message.event === "submit-answer" && !this.allow(attachment.playerId || attachment.socketId, "submit-answer", 30, 60000)) return ack({ ok: false, error: "Too many answer attempts. Try again shortly." });
     const roomCode = String(payload.roomCode || "").toUpperCase();
     const room = this.rooms.get(roomCode);
     if (!room) return ack({ ok: false, error: message.event === "join-room" ? "Room code not found." : "Room not found." });
@@ -253,8 +253,11 @@ export class ShowtimeHub {
         const confidence = Number(raw.split("|")[1] || 1);
         if (!Number.isInteger(confidence) || confidence < 1 || confidence > 3) return ack({ ok: false, error: "Choose a valid confidence level." });
       }
+      const usePower = payload.usePower === true;
+      if (usePower && player.powerUsed) return ack({ ok: false, error: "Your Double Up power has already been used." });
+      if (usePower) player.powerUsed = true;
       const value = q.type === "mystery" ? String(room.clueIndex + 1) + "|" + raw : raw;
-      room.answers.push({ playerId, value });
+      room.answers.push({ playerId, value, power: usePower });
       ack({ ok: true }); this.broadcast(room);
       // A disconnected player must not hold the round open indefinitely.
       // Their existing locked answer is still retained if they answered before disconnecting.
@@ -332,7 +335,7 @@ export class ShowtimeHub {
   private stateOf(room: Room): GameState {
     const q = room.q;
     return {
-      roomCode: room.code, phase: room.phase, players: room.players.map((p) => ({ ...p, isHost: p.id === room.hostPlayerId })),
+      roomCode: room.code, phase: room.phase, specialEvent: room.specialEvent ?? null, players: room.players.map((p) => ({ ...p, powerUsed: !!p.powerUsed, isHost: p.id === room.hostPlayerId })),
       roundIndex: room.ri, questionIndex: room.qi, roundId: q?.roundId ?? null, serverTime: Date.now(),
       question: q ? { id: q.id, roundId: q.roundId, category: q.category, prompt: q.prompt, type: q.type,
         options: q.options, timeLimit: q.timeLimit, sliderMax: q.sliderMax, clues: q.clues?.slice(0, room.phase === "reveal" ? 3 : room.clueIndex + 1), unit: q.unit } : null,
@@ -363,19 +366,53 @@ export class ShowtimeHub {
     if (q.roundId === "closest-wins") {
       const rank = list.map((a) => ({ ...a, distance: Math.abs(Number(a.value) - Number(q.answer)) })).sort((a, b) => a.distance - b.distance);
       const points = closestWinsPoints(rank.map((a) => a.distance));
-      out = rank.map((a, i) => { const first = rank.findIndex((item) => item.distance === a.distance); const tied = rank.filter((item) => item.distance === a.distance).length > 1; const place = first + 1; const ordinal = place === 1 ? "1st" : place === 2 ? "2nd" : place === 3 ? "3rd" : place + "th"; return { playerId: a.playerId, value: a.value, correct: a.distance === 0, points: points[i] ?? 0, detail: `${ordinal} closest · ${a.distance} ${q.unit || "away"}${tied ? " · shared place" : ""}` }; });
+      out = rank.map((a, i) => {
+        const first = rank.findIndex((item) => item.distance === a.distance);
+        const tied = rank.filter((item) => item.distance === a.distance).length > 1;
+        const place = first + 1, ordinal = place === 1 ? "1st" : place === 2 ? "2nd" : place === 3 ? "3rd" : place + "th";
+        return { playerId: a.playerId, value: a.value, correct: a.distance === 0, points: points[i] ?? 0,
+          detail: ordinal + " closest · " + a.distance + " " + (q.unit || "away") + (tied ? " · shared place" : "") };
+      });
     } else if (q.roundId === "mystery-box") {
-      out = list.map((a) => { const bits = a.value.split("|"); const ok = mysteryAnswerMatches(bits.slice(1).join("|"), String(q.answer));
-        const points = ok ? ([200, 150, 100][Number(bits[0]) - 1] ?? 100) : 0; const clue = Math.min(3, Math.max(1, Number(bits[0]) || 1)); return { playerId: a.playerId, value: bits.slice(1).join("|"), correct: ok, points, detail: ok ? `Solved on clue ${clue} · ${points} point clue bonus` : `Not quite · answer submitted on clue ${clue}` }; });
+      out = list.map((a) => {
+        const bits = a.value.split("|"), guess = bits.slice(1).join("|");
+        const ok = mysteryAnswerMatches(guess, String(q.answer), q.answerVariants || []);
+        const points = ok ? ([200, 150, 100][Number(bits[0]) - 1] ?? 100) : 0;
+        const clue = Math.min(3, Math.max(1, Number(bits[0]) || 1));
+        return { playerId: a.playerId, value: guess, correct: ok, points,
+          detail: ok ? "Solved on clue " + clue + " · " + points + " point clue bonus" : "Not quite · answer submitted on clue " + clue };
+      });
     } else {
       const poll = q.roundId === "prediction-room" && !q.answer;
       let winners: string[] = [];
-      if (poll) { const summary = summarizePoll(list.map((a) => a.value.split("|")[0])); winners = summary.winners; room.pollWinner = winners.join(" / "); room.pollResults = summary.distribution; }
-      out = list.map((a) => { const bits = a.value.split("|"); const ok = poll ? winners.includes(bits[0]) : clean(bits[0]) === clean(String(q.answer));
-        const confidence = Number(bits[1] || 1); const points = ok ? (q.roundId === "final-showdown" ? [100, 150, 200][confidence - 1] : 100) : 0;
-        const detail = poll ? (ok ? "Top family vote · shared winners score" : "Not among the most popular votes") : q.roundId === "final-showdown" ? (ok ? `${["Low", "Medium", "High"][confidence - 1] || "Low"} confidence · ${[1, 1.5, 2][confidence - 1] || 1}× points` : "Incorrect answer · no points") : (ok ? "Correct answer · 100 points" : "Incorrect answer · no points"); return { playerId: a.playerId, value: bits[0], correct: ok, points, detail }; });
+      if (poll) {
+        const summary = summarizePoll(list.map((a) => a.value.split("|")[0]));
+        winners = summary.winners; room.pollWinner = winners.join(" / "); room.pollResults = summary.distribution;
+      }
+      out = list.map((a) => {
+        const bits = a.value.split("|");
+        const ok = poll ? winners.includes(bits[0]) : clean(bits[0]) === clean(String(q.answer));
+        const confidence = Number(bits[1] || 1);
+        const points = ok ? (q.roundId === "final-showdown" ? [100, 150, 200][confidence - 1] : 100) : 0;
+        const detail = poll ? (ok ? "Top family vote · shared winners score" : "Not among the most popular votes")
+          : q.roundId === "final-showdown" ? (ok ? (["Low", "Medium", "High"][confidence - 1] || "Low") + " confidence · " + ([1, 1.5, 2][confidence - 1] || 1) + "× points" : "Incorrect answer · no points")
+          : (ok ? "Correct answer · 100 points" : "Incorrect answer · no points");
+        return { playerId: a.playerId, value: bits[0], correct: ok, points, detail };
+      });
     }
-    for (const result of out) { const player = room.players.find((p) => p.id === result.playerId); if (player) player.score += result.points; }
+    const firstCorrectId = list.find((answer) => out.some((result) => result.playerId === answer.playerId && result.correct))?.playerId;
+    for (const result of out) {
+      const answer = list.find((item) => item.playerId === result.playerId);
+      const base = result.points, event = room.specialEvent;
+      if (base > 0) {
+        result.points = Math.round(base * (event?.multiplier ?? 1) * (answer?.power ? 2 : 1)
+          + (event?.correctBonus ?? 0) + (result.playerId === firstCorrectId ? (event?.firstCorrectBonus ?? 50) : 50));
+        const bonuses = [result.playerId === firstCorrectId ? "FIRST CORRECT +50" : "", answer?.power ? "DOUBLE UP ×2" : "", event ? event.title : ""].filter(Boolean);
+        result.detail = (result.detail || "Correct") + (bonuses.length ? " · " + bonuses.join(" · ") : "");
+      }
+      const player = room.players.find((p) => p.id === result.playerId);
+      if (player) player.score += result.points;
+    }
     room.revealed = out; this.broadcast(room);
   }
   private ask(room: Room) {
@@ -383,7 +420,7 @@ export class ShowtimeHub {
     if (!round) { room.phase = "finished"; room.q = null; room.deadline = null; room.nextClueAt = null; this.broadcast(room); return; }
     const questions = room.questionSets[room.ri] ?? roundQuestions(round.id);
     if (room.qi >= questions.length) { room.ri++; room.qi = 0; this.ask(room); return; }
-    room.q = questions[room.qi]; room.answers = []; room.revealed = null; room.pollWinner = null; room.pollResults = null;
+    room.q = questions[room.qi]; room.answers = []; room.revealed = null; room.pollWinner = null; room.pollResults = null; room.specialEvent = selectSpecialEvent(Math.random(), Math.random());
     room.clueIndex = 0; room.phase = "question"; room.paused = false;
     room.deadline = Date.now() + room.q.timeLimit * 1000;
     room.nextClueAt = room.q.type === "mystery" ? Date.now() + 15000 : null;
