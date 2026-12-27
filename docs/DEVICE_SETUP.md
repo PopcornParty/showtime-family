@@ -36,7 +36,7 @@ The server stores each answer privately until the reveal. The shared state sent 
 
 ## Cross-device playtest checklist
 
-Before a family game night, run one short show with these devices:
+Before a group game night, run one short show with these devices:
 
 - iPhone Safari: create the party, check the host is listed as player one, rotate to landscape, submit an answer, then use Continue.
 - Android Chrome: join the same room code, answer a multiple-choice question and an estimation question, and confirm the phone locks after submission.
