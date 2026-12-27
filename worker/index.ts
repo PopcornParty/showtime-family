@@ -217,7 +217,7 @@ export class ShowtimeHub {
       if (!this.allow(attachment.ip || attachment.socketId, "host-action", 60, 60000)) return ack({ ok: false, error: "Too many host actions. Try again shortly." });
       if (room.hostSocketId !== attachment.socketId || room.tokenHash !== await hash(String(payload.token || ""))) return ack({ ok: false, error: "Host permission required." });
       const action = String(payload.action || "");
-      if (["start", "start-short", "start-medium", "start-herd", "start-mystery", "start-brain", "start-blitz", "start-party", "start-custom"].includes(action) && room.phase === "lobby" && room.players.length) {
+      if (["start", "start-short", "start-medium", "start-herd", "start-mystery", "start-brain", "start-blitz", "start-party", "start-custom", "start-speed", "start-spotlight", "start-estimation", "start-comparison", "start-final"].includes(action) && room.phase === "lobby" && room.players.length) {
         room.ri = 0; room.qi = 0;
         room.questionSets = buildQuestionSets(action === "start" ? "start" : action, {
           rounds: Array.isArray(payload.settings?.rounds) ? payload.settings.rounds.map(String) : undefined,
