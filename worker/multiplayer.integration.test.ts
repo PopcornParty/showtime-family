@@ -347,7 +347,7 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
     waitForEvent(socket, "answer-locked", (data) => data.playerId === playerSessions[answeredIds[offset]].playerId, "restored answer lock after simultaneous reconnect")
   );
   const answeredResumes = await Promise.all(answeredIds.map((index, offset) =>
-    send(answeredPlayerSockets[index], "resume-player", {
+    send(answeredPlayerSockets[offset], "resume-player", {
       roomCode: created.roomCode,
       playerId: playerSessions[index].playerId,
       token: playerSessions[index].token
