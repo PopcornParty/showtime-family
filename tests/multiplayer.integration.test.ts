@@ -79,6 +79,21 @@ testCase("eight-player room lifecycle keeps answers private until reveal", async
   }
   assert.equal(ready, true, "server health endpoint should become available");
 
+  // A room must start with fewer than eight players; a solo host is valid.
+  const soloHost = await connect(url);
+  sockets.push(soloHost);
+  const soloRoom = await emitAck<Ack>(soloHost, "create-room", { name: "Solo Host" });
+  assert.equal(soloRoom.ok, true);
+  const soloQuestion = waitForState(soloHost, (state) => state.phase === "question");
+  const soloStarted = await emitAck<Ack>(soloHost, "host-action", {
+    roomCode: soloRoom.roomCode,
+    token: soloRoom.token,
+    action: "start-short"
+  });
+  assert.equal(soloStarted.ok, true, "a room must not require eight players to start");
+  assert.equal((await soloQuestion).players?.length, 1, "a host-only room should start with one player");
+  soloHost.disconnect();
+
   let host = await connect(url);
   sockets.push(host);
   const created = await emitAck< Ack >(host, "create-room", { name: "Host Player" });
