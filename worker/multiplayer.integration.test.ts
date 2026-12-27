@@ -393,6 +393,44 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const revealPromise = waitForEvent(players[0], "state", (state) => state.phase === "reveal", "automatic reveal after all connected players have already answered");
   players[1].close();
   await disconnectedPlayerState;
+
+  // Two tabs can attempt to restore the same player at almost exactly the
+  // same time. Only the latest socket may remain active; the superseded
+  // connection must not be able to mark the replacement player offline.
+  const concurrentResumes = await Promise.all([0, 1].map(async () => {
+    const socket = await openSocket(url.replace("http:", "ws:") + "/ws");
+    sockets.push(socket);
+    return socket;
+  }));
+  const supersededConnection = Promise.race(concurrentResumes.map((socket) =>
+    new Promise<WebSocket>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error("Concurrent resume did not supersede the older socket.")), 5000);
+      socket.addEventListener("close", () => { clearTimeout(timeout); resolve(socket); }, { once: true });
+    })
+  ));
+  const concurrentResults = await Promise.all(concurrentResumes.map((socket, index) =>
+    send(socket, "resume-player", {
+      roomCode: created.roomCode,
+      playerId: disconnectedPlayerId,
+      token: playerSessions[1].token
+    }, 110 + index)
+  ));
+  assert.ok(concurrentResults.every((result) => result.ok), "both simultaneous valid resume requests should be acknowledged");
+  const supersededSocket = await supersededConnection;
+  const activeSocket = concurrentResumes.find((socket) => socket !== supersededSocket)!;
+  await delay(50);
+  assert.equal(supersededSocket.readyState, WebSocket.CLOSED, "one concurrent resume must supersede the other connection");
+  assert.equal(activeSocket.readyState, WebSocket.OPEN, "the winning concurrent resume must remain connected");
+  const replacementOnline = waitForEvent(resumedHost, "state", (state) =>
+    state.phase === "question" && state.players.some((player: any) => player.id === disconnectedPlayerId && player.connected),
+    "winning concurrent player resume remains online");
+  await replacementOnline;
+  const finalOffline = waitForEvent(resumedHost, "state", (state) =>
+    state.phase === "question" && state.players.some((player: any) => player.id === disconnectedPlayerId && !player.connected),
+    "unanswered player disconnect is reflected after concurrent resume");
+  activeSocket.close();
+  await finalOffline;
+
   // The host and the two remaining connected players had already locked answers.
   const finalState = await revealPromise;
   assert.equal(finalState.revealedAnswers?.length, 3, "all three submitted answers, including the host-player, should be revealed together");
