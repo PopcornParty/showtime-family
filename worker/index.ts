@@ -244,7 +244,7 @@ export class ShowtimeHub {
       const playerId = attachment.playerId || "";
       const player = room.players.find((p) => p.id === playerId);
       if (!player || room.playerSockets[playerId] !== attachment.socketId || room.phase !== "question" || room.paused) return ack({ ok: false, error: "Answers are closed." });
-      if (room.answers.some((a) => a.playerId === playerId)) return ack({ ok: false, error: "Your answer is already locked." });
+      if (room.answers.some((a) => a.playerId === playerId)) return ack({ ok: true, alreadyLocked: true });
       const raw = String(payload.value || "").slice(0, 120), q = room.q;
       if (!raw.trim() || !q) return ack({ ok: false, error: "Choose an answer first." });
       const selected = raw.split("|")[0];
