@@ -111,7 +111,6 @@ testCase("eight-player room lifecycle keeps answers private until reveal", async
     playerSessions.push({ playerId: joined.playerId!, token: joined.token! });
   }
 
-  assert.equal((await waitForState(host, (state) => state.phase === "lobby")).players?.length, 8, "the host counts as one of eight players");
   const oldPlayer = players[0];
   const disconnectedStatePromise = waitForState(host, (state) => state.players?.some((player) => player.id === playerSessions[0].playerId && !player.connected) ?? false);
   oldPlayer.disconnect();
@@ -152,6 +151,7 @@ testCase("eight-player room lifecycle keeps answers private until reveal", async
   const questionState = await questionPromise;
   assert.ok(Number.isFinite(questionState.serverTime), "local question state includes authoritative server time");
   assert.ok(questionState.question?.options?.length);
+  assert.equal(questionState.players?.length, 8, "the host counts as one of eight players");
   assert.equal(questionState.question?.answer, undefined);
   assert.equal(questionState.question?.explanation, undefined);
   assert.equal(questionState.correctAnswer, null);
