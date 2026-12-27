@@ -38,5 +38,8 @@ export function normaliseMysteryAnswer(value: string): string {
 export function mysteryAnswerMatches(submitted: string, expected: string, variants: readonly string[] = []): boolean {
   const guess = normaliseMysteryAnswer(submitted);
   if (!guess) return false;
-  return [expected, ...variants].some((answer) => { const normalised = normaliseMysteryAnswer(answer); return normalised === guess || normalised.replace(/\\s/g, "") === guess.replace(/\\s/g, ""); });
+  return [expected, ...variants].some((answer) => {
+    const normalised = normaliseMysteryAnswer(answer);
+    return normalised === guess || normalised.replace(/\s/g, "") === guess.replace(/\s/g, "");
+  });
 }
