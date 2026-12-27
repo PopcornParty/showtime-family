@@ -158,6 +158,24 @@ export class ShowtimeHub {
     const room = this.rooms.get(roomCode);
     if (!room) return ack({ ok: false, error: message.event === "join-room" ? "Room code not found." : "Room not found." });
 
+    if (message.event === "tv-close-room") {
+      if (!attachment.roomCode || attachment.roomCode !== roomCode || attachment.playerId || (attachment as any).viewer !== true) {
+        return ack({ ok: false, error: "Only the TV display can close this room." });
+      }
+      if (room.phase !== "lobby") return ack({ ok: false, error: "The lobby can only be closed before the show starts." });
+      this.broadcastEvent(roomCode, "room-closed", null);
+      for (const client of this.state.getWebSockets()) {
+        const clientAttachment = (client.deserializeAttachment() || {}) as { roomCode?: string | null };
+        if (clientAttachment.roomCode === roomCode) {
+          try { client.close(1000, "Lobby closed by TV"); } catch {}
+        }
+      }
+      this.rooms.delete(roomCode);
+      await this.persist();
+      ack({ ok: true });
+      return;
+    }
+
     if (message.event === "join-tv") {
       if (!room) return ack({ ok: false, error: "Room code not found." });
       ws.serializeAttachment({ ...attachment, roomCode, playerId: null, viewer: true });
@@ -167,6 +185,7 @@ export class ShowtimeHub {
     if (message.event === "join-room") {
       if (room.phase !== "lobby") return ack({ ok: false, error: "The show has already started." });
       if (room.players.length >= 4) return ack({ ok: false, error: "This room already has four players." });
+      if (room.players.some((player) => clean(player.name) === clean(name))) return ack({ ok: false, error: "That name is already in this room. Use a different name or return to your existing player session." });
       const name = (typeof payload.name === "string" ? payload.name : "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 18);
       if (!name) return ack({ ok: false, error: "Enter a name." });
       const player: Player = { id: crypto.randomUUID(), name, color: colours[room.players.length], score: 0, connected: true };
