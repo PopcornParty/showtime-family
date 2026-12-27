@@ -289,6 +289,10 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.equal(supersededEvent.code, 4001, "the old player connection should be closed as superseded");
   const replacementState = await replacementConnected;
   assert.equal(replacementState.players.find((p: any) => p.id === playerSessions[0].playerId)?.connected, true, "closing the old socket must not mark the replacement session offline");
+  const sameSocketResume = await send(replacementPlayer, "resume-player", { roomCode: created.roomCode, playerId: playerSessions[0].playerId, token: playerSessions[0].token }, 81);
+  assert.equal(sameSocketResume.ok, true, "repeating a resume on the active socket should be harmless");
+  await delay(50);
+  assert.equal(replacementPlayer.readyState, WebSocket.OPEN, "resuming on the same socket must not close that socket");
   players[0] = replacementPlayer;
 
   const privateStatePromise = waitForEvent(resumedHost, "state", (state) => state.phase === "question" && state.answersReceived === 1, "private first-answer state");
