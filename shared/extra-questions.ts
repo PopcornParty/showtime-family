@@ -166,7 +166,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ] as N[]).map(n),
 ...([
 ["z137","GEOGRAPHY","Which city is farther east?","Tokyo","Seoul","Tokyo","Tokyo lies east of Seoul."],
-["z138","Between a polar bear and a red fox, which weighs more?","Polar bear","Red fox","Polar bear","Adult polar bears are far heavier than red foxes."],
+["z138","ANIMALS","Between a polar bear and a red fox, which weighs more?","Polar bear","Red fox","Polar bear","Adult polar bears are far heavier than red foxes."],
 ["z139","SPORT","Which sport uses a shuttlecock?","Badminton","Tennis","Badminton","Badminton is played with a shuttlecock; tennis uses a ball."]
 ] as B[]).map(b),
 ...([
