@@ -79,7 +79,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z061","GEOGRAPHY","Which is closer to the equator?","Singapore","Reykjavík","Singapore","Singapore is close to the equator; Reykjavík is far north."],
 ["z062","FOOD","Which one is made up of a greater percentage of water?","Cucumber","Banana","Cucumber","Cucumber is roughly 95% water, while bananas contain less."],
 ["z063","SPORT","Which sport is played with a puck rather than a ball?","Ice hockey","Field hockey","Ice hockey","Ice hockey uses a puck; field hockey uses a ball."],
-["z064","ANIMALS","Which of these is a mammal?","Dolphin","Shark","Dolphin","Dolphins are mammals; sharks are fish."],
+["z064","ANIMALS","Which of these animals is an amphibian?","Frog","Lizard","Frog","Frogs are amphibians; lizards are reptiles."],
 ["z065","GEOGRAPHY","Which is farther west?","Bristol","Norwich","Bristol","Bristol is farther west than Norwich."]
 ] as B[]).map(b),
 ...([
