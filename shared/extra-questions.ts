@@ -153,4 +153,36 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z129","GENERAL KNOWLEDGE","What is a word that reads the same forwards and backwards called?",["Palindrome","Anagram","Acronym","Synonym"],"Palindrome","“Level” and “radar” are examples of palindromes."],
 ["z130","ANIMALS","What is the largest species of penguin?",["Emperor penguin","King penguin","Adélie penguin","Little penguin"],"Emperor penguin","The emperor penguin is the tallest and heaviest living penguin species."]
 ] as C[]).map(f)
+
+...([
+["z131","SCIENCE","Which part of a plant absorbs most water from the soil?",["Roots","Leaves","Flowers","Fruit"],"Roots","Roots absorb water and minerals from the soil."],
+["z132","FOOD","Which grain is traditionally used to make risotto?",["Rice","Wheat","Oats","Barley"],"Rice","Risotto is made with short-grain rice, often arborio."],
+["z133","FILM","What is the name of the kingdom in the film Frozen?",["Arendelle","Corona","Agrabah","Genovia"],"Arendelle","Arendelle is the fictional kingdom in Frozen."]
+] as C[]).map(c),
+...([
+["z134","How many sides do all the faces of a standard cube have in total?",6,10,"faces","A cube has six square faces."],
+["z135","How many seconds are there in five minutes?",300,600,"seconds","Five minutes is 5 × 60 seconds."],
+["z136","How many degrees are in a right angle?",90,360,"degrees","A right angle measures 90 degrees."]
+] as N[]).map(n),
+...([
+["z137","GEOGRAPHY","Which is further north?","Edinburgh","London","Edinburgh","Edinburgh is farther north than London."],
+["z138","ANIMALS","Which animal has the longer average lifespan?","African elephant","House mouse","African elephant","African elephants generally live far longer than house mice."],
+["z139","SPORT","Which event is longer?","A marathon","A half marathon","A marathon","A marathon is 42.195 km; a half marathon is 21.0975 km."]
+] as B[]).map(b),
+...([
+["z140","Which snack would most people choose for a movie night?",["Popcorn","Crisps","Sweets","Nachos"]],
+["z141","Which household item is most likely to go missing?",["TV remote","Pen","Phone charger","Scissors"]],
+["z142","Which is the best thing to find in a packed lunch?",["A surprise treat","A handwritten note","Extra snacks","A favourite sandwich"]]
+] as P[]).map(p),
+...([
+["z143","What object fits these clues?","A compass",["I can be handheld.","I help people navigate.","My needle points towards magnetic north."],["compasses"]],
+["z144","What animal fits these clues?","An octopus",["I live in the sea.","I have eight arms.","I can squeeze through surprisingly small gaps."],["octopuses","octopi"]],
+["z145","What object fits these clues?","A telescope",["I can stand on a tripod.","I make distant things appear closer.","People use me to observe the night sky."],["telescopes"]]
+] as M[]).map(m),
+...([
+["z146","MUSIC","Which instrument has black and white keys?",["Piano","Trumpet","Violin","Drum kit"],"Piano","A piano is played using a keyboard of black and white keys."],
+["z147","GEOGRAPHY","Which country is home to the city of Kyoto?",["Japan","China","Thailand","South Korea"],"Japan","Kyoto is a historic city in Japan."],
+["z148","NATURE","What is the process called when a caterpillar becomes a butterfly?",["Metamorphosis","Photosynthesis","Migration","Pollination"],"Metamorphosis","Metamorphosis is the transformation from caterpillar to butterfly."]
+] as C[]).map(f)
+
 ];
