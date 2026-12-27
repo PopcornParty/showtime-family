@@ -68,7 +68,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z050","NATURE","Which animal generally lives longer?","African elephant","House mouse","African elephant","Elephants can live for many decades; house mice usually live much shorter lives."],
 ["z051","GEOGRAPHY","Which country has more time zones?","Russia","Canada","Russia","Russia spans eleven time zones; Canada spans six."],
 ["z052","SCIENCE","Which travels faster through air?","Sound","Light","Light","Light travels vastly faster than sound."],
-["z053","NATURE","Which animal carries a hard shell on its back?","Tortoise","Frog","Tortoise","A tortoise has a protective shell; a frog does not."],
+["z053","NATURE","Which animal carries a hard shell on its back?","Tortoise","Rabbit","Tortoise","A tortoise has a protective shell; a rabbit does not."],
 ["z054","GEOGRAPHY","Which mountain has the higher summit?","Ben Nevis","Snowdon","Ben Nevis","Ben Nevis is the highest mountain in the UK, higher than Snowdon (Yr Wyddfa)."],
 ["z055","GAMES","Which chess piece moves diagonally any number of clear squares?","Bishop","Rook","Bishop","The bishop moves diagonally; the rook moves horizontally and vertically."],
 ["z056","MUSIC","Which instrument usually has more strings?","Harp","Violin","Harp","Concert harps have many strings, while a violin has four."],
