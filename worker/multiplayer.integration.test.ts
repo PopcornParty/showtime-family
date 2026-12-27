@@ -315,8 +315,8 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
     roomCode: created.roomCode,
     value: correctAnswer
   }, 11);
-  assert.equal(duplicateAnswer.ok, false, "a reconnected player must not submit a second answer");
-  assert.match(duplicateAnswer.error || "", /already locked/i);
+  assert.equal(duplicateAnswer.ok, true, "a retry after reconnect should acknowledge the existing locked answer");
+  assert.equal(duplicateAnswer.alreadyLocked, true);
   const privateState = await privateStatePromise;
   assert.equal(privateState.revealedAnswers, null);
   assert.equal(privateState.correctAnswer, null);
