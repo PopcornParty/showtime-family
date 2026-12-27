@@ -111,6 +111,9 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const tvCannotClaimHostPlayer = await send(tv, "resume-player", { roomCode: created.roomCode, playerId: created.playerId, token: created.playerToken }, 62);
   assert.equal(tvCannotClaimHostPlayer.ok, false, "the host-player must reconnect through the host credential, not a player credential");
   await tvState;
+  const extraPlayersDisconnected = waitForEvent(tv, "state", (state) => playerSessions.slice(3).every((session) => state.players.some((player: any) => player.id === session.playerId && !player.connected)), "extra capacity-test players disconnected");
+  for (let index = 3; index < players.length; index += 1) players[index].close();
+  await extraPlayersDisconnected;
   const fifth = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(fifth);
   const rejected = await send(fifth, "join-room", { roomCode: created.roomCode, name: "Player Nine" }, 6);
