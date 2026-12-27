@@ -223,7 +223,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ...([
 ["z179","GEOGRAPHY","Which city is farther west?","Lisbon","Rome","Lisbon","Lisbon lies farther west than Rome."],
 ["z180","ANIMALS","Which animal is generally taller at the shoulder?","Giraffe","Horse","Giraffe","Giraffes are much taller than horses."],
-["z181","SPORT","Which race is longer?","A  marathon","A 10K","A marathon","A marathon is about 42.2 kilometres; a 10K is 10 kilometres."],
+["z181","SPORT","Which race is longer?","A marathon","A 10K","A marathon","A marathon is about 42.2 kilometres; a 10K is 10 kilometres."],
 ["z182","SCIENCE","Which is larger?","A kilometre","A mile","A mile","A mile is about 1.609 kilometres."],
 ["z183","FOOD","Which usually takes longer to grow from seed to harvest?","A pumpkin","A radish","A pumpkin","Pumpkins generally need substantially longer to mature than radishes."],
 ["z184","GEOGRAPHY","Which country has the larger land area?","Argentina","France","Argentina","Argentina has a much larger land area than metropolitan France."],
@@ -260,7 +260,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z211","What object fits these clues?","A padlock",["I can be opened with a key or combination.","I often have a U-shaped metal shackle.","I help secure gates, lockers or cases."],["padlocks","a lock"]],
 ["z212","What kitchen appliance fits these clues?","A toaster",["I usually sit on a kitchen counter.","I make bread slices hot and crisp.","My job is finished with a pop."],["toasters","the toaster"]],
 ["z213","What animal fits these clues?","A flamingo",["I am a bird.","I am famous for standing on one leg.","My feathers are often pink."],["flamingos","the flamingo"]],
-["z214","What object fits these clues?","A binocular",["I have two viewing tubes.","I help you see distant things.","People often take me birdwatching."],["binoculars","a pair of binoculars"]],
+["z214","What piece of equipment fits these clues?","A pair of binoculars",["I have two viewing tubes.","I help you see distant things.","People often take me birdwatching."],["binoculars","a binocular"]],
 ["z215","What musical instrument fits these clues?","A tambourine",["I can be shaken or tapped.","I often have small metal jingles.","I am common in music groups."],["tambourines","the tambourine"]],
 ["z216","What object fits these clues?","A stapler remover",["I am usually kept near a stapler.","I have two small gripping ends.","I help take metal staples out of paper."],["staple remover","a staple remover","staple removers"]],
 ["z217","What weather instrument fits these clues?","A barometer",["I measure air pressure.","My readings can help forecast weather.","My name begins with the letter B."],["barometers","the barometer"]],
