@@ -187,7 +187,6 @@ export class ShowtimeHub {
       if (room.players.length >= 4) return ack({ ok: false, error: "This room already has four players." });
       const name = (typeof payload.name === "string" ? payload.name : "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 18);
       if (!name) return ack({ ok: false, error: "Enter a name." });
-      if (room.players.some((player) => clean(player.name) === clean(name))) return ack({ ok: false, error: "That name is already in this room. Use a different name or return to your existing player session." });
       const player: Player = { id: crypto.randomUUID(), name, color: colours[room.players.length], score: 0, connected: true };
       const token = crypto.randomUUID();
       room.players.push(player); room.playerTokens[player.id] = await hash(token);
@@ -196,16 +195,56 @@ export class ShowtimeHub {
       ack({ ok: true, playerId: player.id, token }); this.broadcast(room); await this.touch(room); return;
     }
 
-    if (message.event === "leave-room") {
+    if (message.event === "leave-session" || message.event === "leave-room") {
+      const role = String(payload.role || "player");
       const playerId = String(payload.playerId || "");
-      if (!playerId || playerId === room.hostPlayerId || attachment.playerId !== playerId || room.playerSockets[playerId] !== attachment.socketId) {
-        return ack({ ok: false, error: "This player session cannot leave the room." });
+      if (role === "host") {
+        if (room.hostSocketId !== attachment.socketId || room.tokenHash !== await hash(String(payload.token || "")) || playerId !== room.hostPlayerId) {
+          return ack({ ok: false, error: "This host session cannot leave the room." });
+        }
+        room.hostSocketId = "";
+        delete room.playerSockets[room.hostPlayerId];
+        const hostPlayer = room.players.find((player) => player.id === room.hostPlayerId);
+        if (hostPlayer) hostPlayer.connected = false;
+        ws.serializeAttachment({ ...attachment, roomCode: null, playerId: null });
+      } else {
+        if (!playerId || playerId === room.hostPlayerId || attachment.playerId !== playerId || room.playerSockets[playerId] !== attachment.socketId) {
+          return ack({ ok: false, error: "This player session cannot leave the room." });
+        }
+        delete room.playerSockets[playerId];
+        const player = room.players.find((item) => item.id === playerId);
+        if (player) player.connected = false;
+        ws.serializeAttachment({ ...attachment, roomCode: null, playerId: null });
       }
+      this.broadcast(room);
+      await this.touch(room);
+      ack({ ok: true });
+      return;
+    }
+
+    if (message.event === "tv-kick-player") {
+      if (!attachment.roomCode || attachment.roomCode !== roomCode || attachment.playerId || (attachment as any).viewer !== true) {
+        return ack({ ok: false, error: "Only the TV display can kick players." });
+      }
+      if (room.phase !== "lobby") return ack({ ok: false, error: "Players can only be kicked from the lobby." });
+      const playerId = String(payload.playerId || "");
+      if (!playerId || playerId === room.hostPlayerId || !room.players.some((player) => player.id === playerId)) {
+        return ack({ ok: false, error: "That player cannot be kicked." });
+      }
+      const kickedSocketId = room.playerSockets[playerId];
+      this.broadcastEvent(roomCode, "player-kicked", { playerId });
       room.players = room.players.filter((player) => player.id !== playerId);
       delete room.playerTokens[playerId];
       delete room.playerSockets[playerId];
       room.answers = room.answers.filter((answer) => answer.playerId !== playerId);
-      ws.serializeAttachment({ ...attachment, roomCode: null, playerId: null });
+      if (kickedSocketId) {
+        for (const client of this.state.getWebSockets()) {
+          const clientAttachment = (client.deserializeAttachment() || {}) as { socketId?: string; roomCode?: string | null; playerId?: string | null };
+          if (clientAttachment.socketId === kickedSocketId && clientAttachment.roomCode === roomCode) {
+            try { client.close(4003, "Removed from lobby by TV"); } catch {}
+          }
+        }
+      }
       this.broadcast(room);
       await this.touch(room);
       ack({ ok: true });
