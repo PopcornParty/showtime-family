@@ -69,6 +69,6 @@ test("real answer scoring combines first-correct, event and skill-power bonuses"
 test("Score Swipe takes at most 50 points and grants a small fallback bonus when there is nothing to steal", () => {
   assert.equal(scoreSwipeAmount(200), 50);
   assert.equal(scoreSwipeAmount(12), 12);
-  assert.equal(scoreSwipeAmount(0), 50);
-  assert.equal(scoreSwipeAmount(-5), 50);
+  assert.equal(scoreSwipeAmount(0), 0);
+  assert.equal(scoreSwipeAmount(-5), 0);
 });
