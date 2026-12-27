@@ -547,3 +547,10 @@ header { flex: 0 0 auto; min-width: 0; }
 
 .close-lobby-button{margin-top:22px!important;border:1px solid #e77c70!important;background:#e77c7018!important;color:#ffaaa1!important;padding:14px!important;font-weight:800!important;letter-spacing:.06em}
 .close-lobby-button:hover{background:#e77c7030!important}
+
+.tv-player-row{display:flex;align-items:center;gap:12px}
+.tv-player-row>b{flex:1;min-width:0}
+.tv-player-row>small{white-space:nowrap}
+.tv-kick-button{border:1px solid #e77c70;background:#e77c7018;color:#ffaaa1;border-radius:7px;padding:8px 11px;font:700 10px 'DM Mono';letter-spacing:.08em;cursor:pointer}
+.tv-kick-button:hover{background:#e77c7030}
+.tv-kick-button:disabled{opacity:.35;cursor:not-allowed}
