@@ -78,8 +78,8 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z060","ANIMALS","Which animal has the longer pregnancy?","Elephant","Dog","Elephant","Elephant pregnancies last around 22 months; dog pregnancies last about two months."],
 ["z061","GEOGRAPHY","Which is closer to the equator?","Singapore","Reykjavík","Singapore","Singapore is close to the equator; Reykjavík is far north."],
 ["z062","FOOD","Which one is made up of a greater percentage of water?","Cucumber","Banana","Cucumber","Cucumber is roughly 95% water, while bananas contain less."],
-["z063","SPORT","Which is longer?","A marathon","A half marathon","A marathon","A marathon is about 42.2 km; a half marathon is about 21.1 km."],
-["z064","ANIMALS","Which has more legs?","Centipede","Millipede","Millipede","Millipedes generally have more legs, though the exact number varies by species."],
+["z063","SPORT","Which race covers a longer distance?","A marathon","A half marathon","A marathon","A marathon is about 42.2 km; a half marathon is about 21.1 km."],
+["z064","ANIMALS","Which has more legs: a centipede or a crab?","Centipede","Crab","Centipede","A centipede has many pairs of legs; a crab has ten."],
 ["z065","GEOGRAPHY","Which is farther west?","Bristol","Norwich","Bristol","Bristol is farther west than Norwich."]
 ] as B[]).map(b),
 ...([
