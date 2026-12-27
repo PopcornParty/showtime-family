@@ -226,7 +226,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z181","SPORT","Which athletics race covers the greater distance?","A mile","1500 metres","A mile","A mile is about 1,609 metres, slightly longer than 1,500 metres."],
 ["z182","SCIENCE","Which is larger?","A kilometre","A mile","A mile","A mile is about 1.609 kilometres."],
 ["z183","FOOD","Which usually takes longer to cook until tender?","Dried chickpeas","Fresh peas","Dried chickpeas","Dried chickpeas need soaking and a much longer cooking time than fresh peas."],
-["z184","GEOGRAPHY","Which city is farther north?","Helsinki","Madrid","Helsinki","Helsinki is much farther north than Madrid."],
+["z184","HISTORY","Which city opened its underground railway first?","London","Helsinki","London","The London Underground opened in 1863; the Helsinki Metro opened in 1982."],
 ["z185","HISTORY","Which landmark is older?","The Colosseum","The Eiffel Tower","The Colosseum","The Colosseum was built in ancient Rome, while the Eiffel Tower opened in 1889."],
 ["z186","GAMES","Which chess piece can move any number of squares diagonally?","Bishop","Knight","Bishop","A bishop moves diagonally along the board."],
 ["z187","SCIENCE","Which sound has the higher pitch?","A dog whistle","A bass drum","A dog whistle","Dog whistles produce very high-pitched sounds; bass drums produce low-pitched sounds."],
