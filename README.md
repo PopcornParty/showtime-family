@@ -4,7 +4,7 @@ A family game-show experience with a host-player phone, up to three other privat
 
 ## Status
 
-The current build includes a responsive host display and phone controllers, all six round types, 150 curated questions, Full and Quick Show modes, shuffled question sets, reconnect credentials, server-side scoring, and poll vote breakdowns. Local development uses Node.js + Socket.IO; the Cloudflare production runtime uses a Durable Object and native WebSockets.
+The current build includes a responsive host display and phone controllers, all six round types, 184 curated questions, Full and Quick Show modes, shuffled question sets, reconnect credentials, server-side scoring, and poll vote breakdowns. Local development uses Node.js + Socket.IO; the Cloudflare production runtime uses a Durable Object and native WebSockets.
 
 GitHub Actions runs type-checking, unit tests, local and Cloudflare multiplayer integration tests, a production frontend build, and a Wrangler Worker dry-run. See `docs/DEVICE_SETUP.md` for connecting the host-player phone, other phones and TV, and `docs/DEPLOYMENT.md` for Cloudflare deployment settings.
 
@@ -34,7 +34,7 @@ For a local multiplayer test, open `http://PC-LAN-IP:3000` on the host-player ph
 - Question order is shuffled once at the start and stays fixed for that room.
 - Family polls reveal the vote distribution; tied top choices share the win.
 
-The curated question bank contains exactly 150 unique questions: 34 Big Quiz, 25 Closest Wins, 27 Higher or Lower, 21 Prediction Room, 22 Mystery Box, and 21 Final Showdown.
+The curated question bank contains exactly 184 unique questions: 40 Big Quiz, 30 Closest Wins, 31 Higher or Lower, 33 Prediction Room, 26 Mystery Box, and 24 Final Showdown. Family Mix selects about 75% (140 questions); Quick Show selects 18. The Prediction Room now includes Herd Mentality-style family polls.
 
 ## Build
 
