@@ -401,7 +401,7 @@ export class ShowtimeHub {
         return { playerId: a.playerId, value: bits[0], correct: ok, points, detail };
       });
     }
-    const firstCorrectId = list.find((answer) => out.some((result) => result.playerId === answer.playerId && result.correct))?.playerId;
+    const firstCorrectId = q.roundId === "prediction-room" && !q.answer ? null : list.find((answer) => out.some((result) => result.playerId === answer.playerId && result.correct))?.playerId;
     for (const result of out) {
       const answer = list.find((item) => item.playerId === result.playerId);
       const base = result.points, event = room.specialEvent;
