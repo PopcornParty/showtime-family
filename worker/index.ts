@@ -406,7 +406,7 @@ export class ShowtimeHub {
       const base = result.points, event = room.specialEvent;
       if (base > 0) {
         result.points = Math.round(base * (event?.multiplier ?? 1) * (answer?.power ? 2 : 1)
-          + (event?.correctBonus ?? 0) + (result.playerId === firstCorrectId ? (event?.firstCorrectBonus ?? 50) : 50));
+          + (event?.correctBonus ?? 0) + (result.playerId === firstCorrectId ? (event?.firstCorrectBonus ?? 50) : 0));
         const bonuses = [result.playerId === firstCorrectId ? "FIRST CORRECT +50" : "", answer?.power ? "DOUBLE UP ×2" : "", event ? event.title : ""].filter(Boolean);
         result.detail = (result.detail || "Correct") + (bonuses.length ? " · " + bonuses.join(" · ") : "");
       }
