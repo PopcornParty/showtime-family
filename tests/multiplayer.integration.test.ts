@@ -5,7 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { io, type Socket } from "socket.io-client";
 import testCase from "node:test";
 
-type Ack = { ok: boolean; error?: string; roomCode?: string; token?: string; playerId?: string };
+type Ack = { ok: boolean; error?: string; roomCode?: string; token?: string; playerId?: string; alreadyLocked?: boolean };
 type Snapshot = {
   phase: string;
   questionIndex: number;
@@ -195,7 +195,8 @@ testCase("eight-player room lifecycle keeps answers private until reveal", async
   });
   assert.equal(submitted.ok, true);
   const duplicateSubmission = await emitAck<Ack>(players[0], "submit-answer", { roomCode: created.roomCode, value: questionState.question!.options![1] });
-  assert.equal(duplicateSubmission.ok, false);
+  assert.equal(duplicateSubmission.ok, true);
+  assert.equal(duplicateSubmission.alreadyLocked, true);
   const privateState = await privateStatePromise;
   assert.equal(privateState.phase, "question");
   assert.equal(privateState.revealedAnswers, null);
