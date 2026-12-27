@@ -34,3 +34,29 @@ export function summarizePoll(answers: string[]): {
     distribution
   };
 }
+
+
+export type SpecialEvent = {
+  id: "golden" | "lightning" | "crowd";
+  title: string;
+  description: string;
+  multiplier: number;
+  correctBonus: number;
+  firstCorrectBonus: number;
+};
+
+/** A special event appears on roughly one in five questions. Inputs make it deterministic in tests. */
+export function selectSpecialEvent(roll: number, variant: number): SpecialEvent | null {
+  if (roll >= 0.2) return null;
+  const events: SpecialEvent[] = [
+    { id: "golden", title: "GOLDEN QUESTION", description: "Every correct answer is worth DOUBLE points!", multiplier: 2, correctBonus: 0, firstCorrectBonus: 50 },
+    { id: "lightning", title: "LIGHTNING FINGERS", description: "The first correct answer earns an extra 100 points!", multiplier: 1, correctBonus: 0, firstCorrectBonus: 100 },
+    { id: "crowd", title: "CROWD FAVOURITE", description: "Every correct answer earns an extra 50 points!", multiplier: 1, correctBonus: 50, firstCorrectBonus: 50 }
+  ];
+  return events[Math.max(0, Math.min(events.length - 1, Math.floor(variant * events.length)))];
+}
+
+/** Returns true for the first correct submitted answer, using server receipt order. */
+export function firstCorrectPlayer<T extends { playerId: string; correct: boolean }>(results: readonly T[]): string | null {
+  return results.find((result) => result.correct)?.playerId ?? null;
+}
