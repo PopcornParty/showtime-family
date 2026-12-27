@@ -213,6 +213,15 @@ export function buildQuestionSets(mode:string,settings:{rounds?:string[];questio
  const empty=()=>ROUNDS.map(()=>[] as Question[]);
  if(mode==="start-herd")return ROUNDS.map(round=>round.id==="prediction-room"?shuffled(roundQuestions(round.id).filter(q=>q.type==="prediction"&&!String(q.answer).trim())):[]);
  if(mode==="start-mystery")return ROUNDS.map(round=>round.id==="mystery-box"?shuffled(roundQuestions(round.id)):[]);
+ if(mode==="start-spotlight")return ROUNDS.map(round=>round.id==="big-quiz"?shuffled(roundQuestions(round.id)):[]);
+ if(mode==="start-estimation")return ROUNDS.map(round=>round.id==="closest-wins"?shuffled(roundQuestions(round.id)):[]);
+ if(mode==="start-comparison")return ROUNDS.map(round=>round.id==="higher-lower"?shuffled(roundQuestions(round.id)):[]);
+ if(mode==="start-final")return ROUNDS.map(round=>round.id==="final-showdown"?shuffled(roundQuestions(round.id)):[]);
+ if(mode==="start-speed"){
+  const pool=shuffled(all.flat());
+  const chosen=pool.slice(0,Math.min(30,pool.length)).map(q=>({...q,timeLimit:Math.min(q.timeLimit,12)}));
+  return ROUNDS.map(round=>chosen.filter(q=>q.roundId===round.id));
+ }
  if(mode==="start-brain"){const keep=new Set<RoundId>(["big-quiz","closest-wins","higher-lower","final-showdown"]);return ROUNDS.map((round,i)=>keep.has(round.id)?shuffled(all[i]):[])}
  if(mode==="start-short")return all.map(items=>shuffled(items).slice(0,3));
  if(mode==="start-medium")return all.map(items=>shuffled(items).slice(0,Math.ceil(items.length*.75)));
