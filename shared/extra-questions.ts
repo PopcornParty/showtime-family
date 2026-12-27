@@ -57,7 +57,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z041","How many players are on court for one handball team?",7,20,"players","Indoor handball teams have seven players on court, including the goalkeeper."],
 ["z042","How many players are on the pitch for one rugby union team?",15,30,"players","A rugby union team has 15 players on the field."],
 ["z043","How many letters are in the English alphabet?",26,60,"letters","The modern English alphabet has 26 letters."],
-["z044","How many colours appear in the traditional rainbow list?",7,15,"colours","The traditional list names red, orange, yellow, green, blue, indigo and violet."],
+["z044","How many days are in a fortnight?",14,30,"days","A fortnight is a period of fourteen days."],
 ["z045","About how many 330ml cans of cola would fill the air volume of a typical family car?",9000,20000,"cans","A rough cabin volume of 3,000 litres divided by 0.33 litres per can gives about 9,000 cans; real cars vary."]
 ] as N[]).map(n),
 ...([
@@ -112,24 +112,24 @@ export const EXTRA_QUESTIONS:Question[]=[
 ...([
 ["z091","What piece of furniture fits these clues?","A wardrobe",["I can be tall and stand in a bedroom.","I have doors but I am not a building.","People hang clothes inside me."],["wardrobes","the wardrobe"]],
 ["z092","What kitchen item fits these clues?","A colander",["I have lots of small holes.","I am used near a sink.","I help separate water from pasta or vegetables."],["the colander","colanders"]],
-["z093","What tool helps you observe faraway objects?","A telescope",["I help you see things that are far away.","I often have a long tube.","People use me to observe distant objects."],["telescopes"]],
+["z093","What optical device lets you see around obstacles?","A periscope",["I use mirrors or prisms to redirect light.","I am associated with submarines.","I let someone look over or around something without moving into view."],["periscopes","the periscope"]],
 ["z094","What food fits these clues?","A pineapple",["I have a spiky crown.","My outside is rough and patterned.","My inside is sweet and yellow."],["pineapples"]],
-["z095","Which clothing fastener has interlocking teeth?","A zip",["I join two edges together.","I have small teeth.","You pull a slider to open or close me."],["zipper","zip fastener","zips"]],
+["z095","Which small clothing fastener is pushed through a loop of fabric?","A button",["I am often round and flat.","I am sewn onto clothing.","I pass through a buttonhole to keep fabric closed."],["buttons","the button"]],
 ["z096","Which roadside signal controls traffic?","A traffic light",["I help people travel safely.","I usually have three coloured signals.","Red means stop and green means go."],["traffic lights"]],
 ["z097","What animal fits these clues?","An octopus",["I live in the sea.","I have eight arms.","I can squeeze through surprisingly small gaps."],["octopus","octopuses","octopi"]],
 ["z098","What flying toy can return to its thrower?","A boomerang",["I am often curved.","I am thrown through the air.","Some designs can return to the person who threw them."],["boomerangs"]],
-["z099","What instrument measures temperature?","A thermometer",["I can be digital or contain liquid.","I give a reading using numbers.","I measure how hot or cold something is."],["thermometers"]],
-["z100","What kitchen tool fits these clues?","A whisk",["I have a handle and loops of wire.","I move quickly through a bowl.","I help mix air into eggs or cream."],["whisks"]],
-["z101","Which security device can lock a gate or box?","A padlock",["I am portable.","I often have a metal loop.","I secure something and open with a key or code."],["padlocks"]],
-["z102","What natural feature fits these clues?","A waterfall",["I am made of moving water.","I can be very loud.","A river drops over a steep edge to create me."],["waterfalls"]],
+["z099","What instrument measures the amount of moisture in the air?","A hygrometer",["I am used by weather observers.","I measure humidity.","My readings can help describe how damp the air feels."],["hygrometers","the hygrometer"]],
+["z100","What kitchen tool fits these clues?","A spatula",["I have a broad, flat blade.","I can turn pancakes or scrape a bowl.","I am often made from metal, wood or silicone."],["spatulas","the spatula"]],
+["z101","Which type of lock opens using a sequence of numbers?","A combination lock",["I may have rotating dials or number buttons.","I do not always need a key.","You must enter the correct code to open me."],["combination locks","a code lock"]],
+["z102","What geothermal feature fits these clues?","A geyser",["I can send hot water high into the air.","I am powered by heat beneath Earth's surface.","I erupt at intervals in some volcanic areas."],["geysers","the geyser"]],
 ["z103","What object can attract certain metals?","A magnet",["I can attract certain metals.","I have a north and south pole.","I can make paper clips stick without glue."],["magnets"]],
-["z104","Which springy surface lets people bounce?","A trampoline",["I am found in gardens and sports centres.","I have a springy surface.","People bounce up and down on me."],["trampolines"]],
-["z105","What device captures a voice for a sound system?","A microphone",["I can be handheld or attached to a stand.","I connect to sound equipment.","I capture a person's voice."],["microphones"]],
+["z104","Which bouncing toy has a handlebar and a strong spring?","A pogo stick",["You hold my handles.","You stand on a foot platform.","A spring helps you bounce up and down."],["pogo sticks","the pogo stick"]],
+["z105","What audio device turns an electrical signal into sound?","A speaker",["I may be built into a television.","I contain a part that vibrates.","I let people hear music, voices or other audio."],["speakers","loudspeaker","loudspeakers"]],
 ["z106","What wheeled container carries clothes on a trip?","A suitcase",["I usually have a handle and wheels.","I carry clothes and belongings.","People take me on holiday or business trips."],["suitcases"]],
 ["z107","Which string toy travels up and down?","A yo-yo",["I am attached to a string.","I travel up and down.","A skilled person can make me sleep at the end of the string."],["yoyo","yo yos"]],
 ["z108","What natural object fits these clues?","A pine cone",["I can be found beneath certain trees.","I have overlapping scales.","I contain or protect seeds."],["pinecones"]],
 ["z109","Which safety device helps put out a fire?","A fire extinguisher",["I am often mounted on a wall.","I come in different types for different fires.","I am used to help put out a fire."],["fire extinguishers"]],
-["z110","Which desk tool fastens sheets of paper together?","A stapler",["I usually sit on a desk.","I join several sheets of paper together.","You press down to push a small metal fastener through paper."],["staplers","the stapler"]]
+["z110","Which desk tool makes neat holes through sheets of paper?","A hole punch",["I usually sit on a desk.","You press a handle down.","I create round holes so pages can go into a ring binder."],["hole punches","a paper punch"]]
 ] as M[]).map(m),
 ...([
 ["z111","FILM","Which film features the song “Let It Go”?",["Moana","Frozen","Encanto","Tangled"],"Frozen","“Let It Go” is from Disney's Frozen."],
@@ -253,7 +253,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z208","Which would be the best name for a terrible superhero?",["Captain Mild Inconvenience","The Slightly Damp","Invisible Elbow","Professor Average"]]
 ] as P[]).map(p),
 ...([
-["z209","What household object fits these clues?","A whisk",["I have several loops of thin wire.","I am used in the kitchen.","I help mix air into cream or eggs."],["whisks","a kitchen whisk"]],
+["z209","What serving utensil fits these clues?","A ladle",["I have a deep bowl at the end of a long handle.","I am used to serve soup or sauce.","I let you scoop liquid from a large pot."],["ladles","the ladle"]],
 ["z210","Which spiny mammal fits these clues?","A hedgehog",["I am a small mammal.","I have spines on my back.","I often curl into a ball when threatened."],["hedgehogs","the hedgehog"]],
 ["z211","What security device fits these clues?","A padlock",["I can be opened with a key or combination.","I often have a U-shaped metal shackle.","I help secure gates, lockers or cases."],["padlocks","a lock"]],
 ["z212","What kitchen appliance fits these clues?","A toaster",["I usually sit on a kitchen counter.","I make bread slices hot and crisp.","My job is finished with a pop."],["toasters","the toaster"]],
@@ -261,7 +261,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z214","What optical device fits these clues?","A pair of binoculars",["I have two viewing tubes.","I help you see distant things.","People often take me birdwatching."],["binoculars","a binocular"]],
 ["z215","What musical instrument fits these clues?","A tambourine",["I can be shaken or tapped.","I often have small metal jingles.","I am common in music groups."],["tambourines","the tambourine"]],
 ["z216","Which small stationery tool fits these clues?","A staple remover",["I am usually kept near a stapler.","I have two small gripping ends.","I help take metal staples out of paper."],["stapler remover","staple removers"]],
-["z217","What weather instrument fits these clues?","A barometer",["I measure air pressure.","My readings can help forecast weather.","My name begins with the letter B."],["barometers","the barometer"]],
+["z217","What weather instrument measures wind speed?","An anemometer",["I am often mounted on a pole.","Some versions have cups that spin in the wind.","My readings help measure how fast the air is moving."],["anemometers","the anemometer"]],
 ["z218","What fastening device fits these clues?","A zip",["I have interlocking teeth.","I open and close clothing or bags.","A small slider moves along me."],["zipper","zippers","a zipper","fastener"]],
 ["z219","Which upright sentry animal fits these clues?","A meerkat",["I am a small mammal.","I live in groups called mobs or gangs.","I often stand upright to look around."],["meerkats","the meerkat"]],
 ["z220","Which gardening tool fits these clues?","A watering can",["I have a handle and a spout.","I am filled with water.","Gardeners use me to water plants."],["watering cans","a watering-can"]],
