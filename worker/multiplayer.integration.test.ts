@@ -329,23 +329,24 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.equal(firstAnswer.ok, true);
   // Several phones that have already locked answers can refresh together;
   // each must recover its own locked state without submitting twice.
-  const secondLockedAnswer = await send(players[1], "submit-answer", {
+  const secondLockedAnswer = await send(players[2], "submit-answer", {
     roomCode: created.roomCode,
     value: correctAnswer
   }, 83);
   assert.equal(secondLockedAnswer.ok, true, "a second player should be able to lock while another answer is already stored");
   players[0].close();
-  players[1].close();
+  players[2].close();
   await delay(150);
-  const answeredPlayerSockets = await Promise.all([0, 1].map(async () => {
+  const answeredPlayerSockets = await Promise.all([0, 2].map(async () => {
     const socket = await openSocket(url.replace("http:", "ws:") + "/ws");
     sockets.push(socket);
     return socket;
   }));
+  const answeredIds = [0, 2];
   const lockedEvents = answeredPlayerSockets.map((socket, offset) =>
-    waitForEvent(socket, "answer-locked", (data) => data.playerId === playerSessions[offset].playerId, "restored answer lock after simultaneous reconnect")
+    waitForEvent(socket, "answer-locked", (data) => data.playerId === playerSessions[answeredIds[offset]].playerId, "restored answer lock after simultaneous reconnect")
   );
-  const answeredResumes = await Promise.all([0, 1].map((index) =>
+  const answeredResumes = await Promise.all(answeredIds.map((index, offset) =>
     send(answeredPlayerSockets[index], "resume-player", {
       roomCode: created.roomCode,
       playerId: playerSessions[index].playerId,
@@ -355,8 +356,8 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.ok(answeredResumes.every((result) => result.ok), "both answered players should reconnect successfully");
   await Promise.all(lockedEvents);
   players[0] = answeredPlayerSockets[0];
-  players[1] = answeredPlayerSockets[1];
-  const duplicateAnswers = await Promise.all([0, 1].map((index) =>
+  players[2] = answeredPlayerSockets[1];
+  const duplicateAnswers = await Promise.all([0, 2].map((index) =>
     send(players[index], "submit-answer", { roomCode: created.roomCode, value: correctAnswer }, 85 + index)
   ));
   assert.ok(duplicateAnswers.every((result) => result.ok && result.alreadyLocked),
