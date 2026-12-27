@@ -225,33 +225,8 @@ export class ShowtimeHub {
       return;
     }
 
-    if (message.event === "tv-kick-player") {
-      if (!attachment.roomCode || attachment.roomCode !== roomCode || attachment.playerId || (attachment as any).viewer !== true) {
-        return ack({ ok: false, error: "Only the TV display can kick players." });
-      }
-      if (room.phase !== "lobby") return ack({ ok: false, error: "Players can only be kicked from the lobby." });
-      const playerId = String(payload.playerId || "");
-      if (!playerId || playerId === room.hostPlayerId || !room.players.some((player) => player.id === playerId)) {
-        return ack({ ok: false, error: "That player cannot be kicked." });
-      }
-      const kickedSocketId = room.playerSockets[playerId];
-      room.players = room.players.filter((player) => player.id !== playerId);
-      delete room.playerTokens[playerId];
-      delete room.playerSockets[playerId];
-      room.answers = room.answers.filter((answer) => answer.playerId !== playerId);
-      if (kickedSocketId) {
-        for (const client of this.state.getWebSockets()) {
-          const clientAttachment = (client.deserializeAttachment() || {}) as { socketId?: string; roomCode?: string | null; playerId?: string | null };
-          if (clientAttachment.socketId === kickedSocketId && clientAttachment.roomCode === roomCode) {
-            try { client.send(JSON.stringify({ type: "event", event: "player-kicked", data: { playerId } })); } catch {}
-            try { client.close(4003, "Removed from lobby by TV"); } catch {}
-          }
-        }
-      }
-      this.broadcast(room);
-      await this.touch(room);
-      ack({ ok: true });
-      return;
+    if (message.event === "tv-kick-player" || message.event === "tv-close-room") {
+      return ack({ ok: false, error: "The TV is display-only. Use the host phone to manage the show." });
     }
 
     if (message.event === "host-action") {
