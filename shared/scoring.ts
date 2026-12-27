@@ -89,5 +89,5 @@ export function scoreAnswer(
 }
 
 export function scoreSwipeAmount(leaderScore: number): number {
-  return Math.min(50, Math.max(0, leaderScore)) || 50;
+  return Math.min(50, Math.max(0, leaderScore));
 }
