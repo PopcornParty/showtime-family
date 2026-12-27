@@ -4,9 +4,9 @@ This is the short run sheet for showing SHOWTIME to your family.
 
 ## Before everyone gathers
 
-SHOWTIME is built, and the automated checks currently pass: 348 tests, TypeScript typecheck, production build and Cloudflare deployment dry-run. It has **not** been deployed to a live URL or physically tested on an iPhone, Android phone or TV browser yet.
+The live SHOWTIME URL has passed an initial family smoke test: the LG TV browser, host and two additional players reached the first Quick Show round and completed its three questions. The eight-player expansion, portrait-layout update and complete six-round show still need regression testing.
 
-A parent or guardian needs to manage the Cloudflare account and deployment. Once deployed, open the same HTTPS Worker URL on every device. Devices can be on different Wi-Fi networks, but each needs internet access.
+A parent or guardian should manage the Cloudflare account and deployment. Open the same HTTPS Worker URL on every device. Devices can be on different Wi-Fi networks, but each needs internet access.
 
 ## Set up the room
 
@@ -15,7 +15,7 @@ A parent or guardian needs to manage the Cloudflare account and deployment. Once
 3. Keep this phone open. It is both the host controller and player one.
 4. On the TV browser, open the same URL, choose **TV display only**, enter the five-character room code and connect.
 5. On each other phone, open the URL, choose **Join as player**, enter the room code and a first name or nickname.
-6. Rotate player phones to landscape. The room supports four players total, including the host.
+6. Keep player phones in portrait orientation. The room supports up to eight players total, including the host.
 
 The TV is a display only. It does not count as a player and cannot control the game.
 
@@ -44,10 +44,12 @@ Use first names or nicknames only. No account or personal details are needed. An
 
 ## Final hands-on checklist
 
-Before calling it fully family-night ready, test one Quick Show with the actual devices you intend to use:
+Before calling the eight-player update fully family-night ready, test one Quick Show with the actual devices you intend to use:
 
 - [ ] Host iPhone Safari: create room, submit an answer, pause/resume, continue.
+- [ ] Up to seven additional phones: join successfully, so eight players including the host are present.
 - [ ] At least one other phone: join, answer a multiple-choice question and a numeric estimate.
+- [ ] Keep player phones in portrait orientation; check that the controller stays readable if a phone is accidentally rotated.
 - [ ] TV browser: join as display only and follow a question, reveal and leaderboard.
 - [ ] Confirm the host appears in the player list and scores.
 - [ ] Confirm the TV has no game-control buttons and is not counted as a player.
