@@ -175,7 +175,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z142","Which is the best thing to find in a packed lunch?",["A surprise treat","A handwritten note","Extra snacks","A favourite sandwich"]]
 ] as P[]).map(p),
 ...([
-["z143","What object fits these clues?","A snow globe",["I am often kept as a souvenir.","I contain a tiny scene inside a clear dome.","When shaken, white flakes swirl around."],["snow globes"]],
+["z143","What souvenir fits these clues?","A snow globe",["I am often kept as a souvenir.","I contain a tiny scene inside a clear dome.","When shaken, white flakes swirl around."],["snow globes"]],
 ["z144","What small office object fits these clues?","A paperclip",["I am usually made of bent wire.","I can hold several sheets together temporarily.","I do not need glue or staples."],["paper clips"]],
 ["z145","What outdoor timekeeping object fits these clues?","A sundial",["I usually need sunlight to work.","A shadow moves across marked lines.","I can show the time without batteries."],["sundials"]]
 ] as M[]).map(m),
@@ -193,7 +193,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z152","ANIMALS","What is the collective noun commonly used for a group of lions?",["A pride","A flock","A school","A parliament"],"A pride","A group of lions is commonly called a pride."],
 ["z153","FOOD","Which ingredient is essential in a traditional meringue?",["Egg whites","Potatoes","Yeast","Cream cheese"],"Egg whites","Meringue is made by whipping egg whites with sugar."],
 ["z154","HISTORY","Which ancient civilisation built the city of Tikal?",["Maya","Roman","Inca","Greek"],"Maya","Tikal was a major city of the ancient Maya civilisation."],
-["z155","SPORT","In which sport would you perform a slam dunk?",["Basketball","Volleyball","Netball","Handball"],"Basketball","A slam dunk is a basketball shot scored directly above the rim."],
+["z155","SPORT","Which sport uses a hoop and backboard for scoring?",["Basketball","Volleyball","Netball","Handball"],"Basketball","Basketball is played by scoring through a raised hoop attached to a backboard."],
 ["z156","TECHNOLOGY","What does the 'www' in a website address stand for?",["World Wide Web","Web World Window","Wide Web Works","World Web Wire"],"World Wide Web","WWW stands for World Wide Web."],
 ["z157","NATURE","What is the name for a scientist who studies fossils?",["Palaeontologist","Astronomer","Meteorologist","Botanist"],"Palaeontologist","Palaeontologists study fossils and ancient life."],
 ["z158","MUSIC","Which family of instruments does a saxophone belong to?",["Woodwind","Brass","Percussion","Strings"],"Woodwind","The saxophone is classified as a woodwind instrument because it uses a reed."],
@@ -206,7 +206,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ...([
 ["z164","How many squares are on a standard 10 by 10 grid?",100,200,"squares","A 10 by 10 grid contains 100 squares."],
 ["z165","How many minutes are in 3.5 hours?",210,400,"minutes","Three and a half hours is 210 minutes."],
-["z166","How many days are there in a leap year?",366,500,"days","A leap year has 366 days."],
+["z166","How many pieces are in a standard double-six domino set?",28,60,"pieces","A double-six domino set contains 28 unique tiles."],
 ["z167","How many keys are on a standard full-size computer keyboard approximately?",104,200,"keys","A common full-size PC keyboard layout has about 104 keys, though layouts vary."],
 ["z168","How many centimetres are in 2.4 metres?",240,500,"centimetres","One metre is 100 centimetres, so 2.4 metres is 240 centimetres."],
 ["z169","How many players are on court altogether in a standard doubles tennis match?",4,10,"players","A doubles tennis match has two players on each side."],
@@ -223,18 +223,18 @@ export const EXTRA_QUESTIONS:Question[]=[
 ...([
 ["z179","GEOGRAPHY","Which city is farther west?","Lisbon","Rome","Lisbon","Lisbon lies farther west than Rome."],
 ["z180","ANIMALS","Which animal is generally taller at the shoulder?","Giraffe","Horse","Giraffe","Giraffes are much taller than horses."],
-["z181","SPORT","Which race is longer?","A marathon","A 10K","A marathon","A marathon is about 42.2 kilometres; a 10K is 10 kilometres."],
+["z181","SPORT","Which athletics race covers the greater distance?","A mile","1500 metres","A mile","A mile is about 1,609 metres, slightly longer than 1,500 metres."],
 ["z182","SCIENCE","Which is larger?","A kilometre","A mile","A mile","A mile is about 1.609 kilometres."],
 ["z183","FOOD","Which usually takes longer to cook until tender?","Dried chickpeas","Fresh peas","Dried chickpeas","Dried chickpeas need soaking and a much longer cooking time than fresh peas."],
-["z184","GEOGRAPHY","Which country has the larger land area?","Argentina","France","Argentina","Argentina has a much larger land area than metropolitan France."],
+["z184","GEOGRAPHY","Which city is farther north?","Helsinki","Madrid","Helsinki","Helsinki is much farther north than Madrid."],
 ["z185","HISTORY","Which landmark is older?","The Colosseum","The Eiffel Tower","The Colosseum","The Colosseum was built in ancient Rome, while the Eiffel Tower opened in 1889."],
 ["z186","GAMES","Which chess piece can move any number of squares diagonally?","Bishop","Knight","Bishop","A bishop moves diagonally along the board."],
-["z187","SCIENCE","Which travels faster through air?","Sound","Light","Light","Light travels far faster than sound."],
-["z188","SPORT","Which has more players on the field at one time per team?","Rugby union","Association football","Rugby union","Rugby union has 15 players per team; football has 11."],
-["z189","GEOGRAPHY","Which river is generally considered longer?","Amazon","Thames","Amazon","The Amazon is thousands of kilometres long; the Thames is much shorter."],
+["z187","SCIENCE","Which sound has the higher pitch?","A dog whistle","A bass drum","A dog whistle","Dog whistles produce very high-pitched sounds; bass drums produce low-pitched sounds."],
+["z188","SPORT","Which sport uses a scrum to restart play?","Rugby union","Association football","Rugby union","Scrums are a way to restart play in rugby union."],
+["z189","GEOGRAPHY","Which river flows through Paris?","The Seine","The Thames","The Seine","The Seine flows through Paris; the Thames flows through London."],
 ["z190","ANIMALS","Which animal has more legs?","A lobster","A spider","A lobster","A lobster has ten legs; a spider has eight."],
 ["z191","SCIENCE","Which temperature is colder?","0°C","32°F","They are equal","Zero degrees Celsius and 32 degrees Fahrenheit are the same temperature."],
-["z192","MUSIC","Which instrument usually has more strings?","A standard harp","A standard violin","A standard harp","A concert harp has many more strings than a violin's four."],
+["z192","MUSIC","Which instrument uses a double reed?","Oboe","Flute","Oboe","The oboe uses a double reed; the flute does not use a reed."],
 ["z193","GEOGRAPHY","Which country is farther north?","Norway","Greece","Norway","Norway lies much farther north than Greece."]
 ] as B[]).map(b),
 ...([
@@ -256,20 +256,20 @@ export const EXTRA_QUESTIONS:Question[]=[
 ] as P[]).map(p),
 ...([
 ["z209","What household object fits these clues?","A whisk",["I have several loops of thin wire.","I am used in the kitchen.","I help mix air into cream or eggs."],["whisks","a kitchen whisk"]],
-["z210","What animal fits these clues?","A hedgehog",["I am a small mammal.","I have spines on my back.","I often curl into a ball when threatened."],["hedgehogs","the hedgehog"]],
-["z211","What object fits these clues?","A padlock",["I can be opened with a key or combination.","I often have a U-shaped metal shackle.","I help secure gates, lockers or cases."],["padlocks","a lock"]],
+["z210","Which spiny mammal fits these clues?","A hedgehog",["I am a small mammal.","I have spines on my back.","I often curl into a ball when threatened."],["hedgehogs","the hedgehog"]],
+["z211","What security device fits these clues?","A padlock",["I can be opened with a key or combination.","I often have a U-shaped metal shackle.","I help secure gates, lockers or cases."],["padlocks","a lock"]],
 ["z212","What kitchen appliance fits these clues?","A toaster",["I usually sit on a kitchen counter.","I make bread slices hot and crisp.","My job is finished with a pop."],["toasters","the toaster"]],
-["z213","What animal fits these clues?","A flamingo",["I am a bird.","I am famous for standing on one leg.","My feathers are often pink."],["flamingos","the flamingo"]],
-["z214","What piece of equipment fits these clues?","A pair of binoculars",["I have two viewing tubes.","I help you see distant things.","People often take me birdwatching."],["binoculars","a binocular"]],
+["z213","Which long-legged pink bird fits these clues?","A flamingo",["I am a bird.","I am famous for standing on one leg.","My feathers are often pink."],["flamingos","the flamingo"]],
+["z214","What optical device fits these clues?","A pair of binoculars",["I have two viewing tubes.","I help you see distant things.","People often take me birdwatching."],["binoculars","a binocular"]],
 ["z215","What musical instrument fits these clues?","A tambourine",["I can be shaken or tapped.","I often have small metal jingles.","I am common in music groups."],["tambourines","the tambourine"]],
-["z216","What object fits these clues?","A stapler remover",["I am usually kept near a stapler.","I have two small gripping ends.","I help take metal staples out of paper."],["staple remover","a staple remover","staple removers"]],
+["z216","Which small stationery tool fits these clues?","A stapler remover",["I am usually kept near a stapler.","I have two small gripping ends.","I help take metal staples out of paper."],["staple remover","a staple remover","staple removers"]],
 ["z217","What weather instrument fits these clues?","A barometer",["I measure air pressure.","My readings can help forecast weather.","My name begins with the letter B."],["barometers","the barometer"]],
-["z218","What object fits these clues?","A zip",["I have interlocking teeth.","I open and close clothing or bags.","A small slider moves along me."],["zipper","zippers","a zipper","fastener"]],
-["z219","What animal fits these clues?","A meerkat",["I am a small mammal.","I live in groups called mobs or gangs.","I often stand upright to look around."],["meerkats","the meerkat"]],
-["z220","What object fits these clues?","A watering can",["I have a handle and a spout.","I am filled with water.","Gardeners use me to water plants."],["watering cans","a watering-can"]],
-["z221","What object fits these clues?","A magnifying glass",["I have a lens and a handle.","I make small details look larger.","Detectives are often shown using me."],["magnifying glasses","a magnifier"]],
-["z222","What animal fits these clues?","A puffin",["I am a seabird.","I have a colourful beak during breeding season.","I can dive underwater to catch fish."],["puffins","the puffin"]],
-["z223","What object fits these clues?","A corkscrew",["I have a twisting metal spiral.","I am often kept in a kitchen drawer.","I help remove a cork from a bottle."],["corkscrews","the corkscrew"]]
+["z218","What fastening device fits these clues?","A zip",["I have interlocking teeth.","I open and close clothing or bags.","A small slider moves along me."],["zipper","zippers","a zipper","fastener"]],
+["z219","Which upright sentry animal fits these clues?","A meerkat",["I am a small mammal.","I live in groups called mobs or gangs.","I often stand upright to look around."],["meerkats","the meerkat"]],
+["z220","Which gardening tool fits these clues?","A watering can",["I have a handle and a spout.","I am filled with water.","Gardeners use me to water plants."],["watering cans","a watering-can"]],
+["z221","Which optical tool fits these clues?","A magnifying glass",["I have a lens and a handle.","I make small details look larger.","Detectives are often shown using me."],["magnifying glasses","a magnifier"]],
+["z222","Which seabird fits these clues?","A puffin",["I am a seabird.","I have a colourful beak during breeding season.","I can dive underwater to catch fish."],["puffins","the puffin"]],
+["z223","Which bottle-opening tool fits these clues?","A corkscrew",["I have a twisting metal spiral.","I am often kept in a kitchen drawer.","I help remove a cork from a bottle."],["corkscrews","the corkscrew"]]
 ] as M[]).map(m),
 ...([
 ["z224","HISTORY","Which ancient city was buried by the eruption of Mount Vesuvius in AD 79?",["Pompeii","Athens","Carthage","Sparta"],"Pompeii","Pompeii was buried by the eruption of Mount Vesuvius in AD 79."],
