@@ -38,6 +38,15 @@ class WorkerSocket {
     return this;
   }
 
+  disconnect() {
+    this.closed = true;
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+    this.connected = false;
+    try { this.ws?.close(1000, "Session closed"); } catch { /* Already closed. */ }
+    return this;
+  }
+
   private dispatch(event: string, data?: unknown) {
     for (const handler of this.listeners.get(event) || []) handler(data);
   }
