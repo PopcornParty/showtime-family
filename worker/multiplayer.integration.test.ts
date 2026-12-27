@@ -386,11 +386,13 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   resumedHost = answeredHostSocket;
 
   // A player who disconnects without answering must not hold the round open.
-  const disconnectedPlayerId = playerSessions[2].playerId;
+  // Player 2 has already locked an answer and is intentionally disconnected;
+  // player 3 is the unanswered player used to verify the reveal gate.
+  const disconnectedPlayerId = playerSessions[3].playerId;
   const disconnectedPlayerState = waitForEvent(resumedHost, "state", (state) =>
     state.phase === "question" && state.players.some((player: any) => player.id === disconnectedPlayerId && !player.connected),
     "unanswered player disconnect is reflected in room state");
-  players[2].close();
+  players[3].close();
   await disconnectedPlayerState;
   const revealPromise = waitForEvent(players[0], "state", (state) => state.phase === "reveal", "automatic reveal after all connected players answer");
   const lastConnectedAnswer = await send(players[1], "submit-answer", {
@@ -398,9 +400,9 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
     value: correctAnswer
   }, 11);
   assert.equal(lastConnectedAnswer.ok, true);
-  // The host answer was already locked before its reconnect. The disconnected fourth player is excluded from the reveal gate.
+  // The host answer was already locked before its reconnect. The unanswered disconnected player is excluded from the reveal gate; the previously answered disconnected player keeps their locked answer.
   const finalState = await revealPromise;
-  assert.equal(finalState.revealedAnswers?.length, 3, "all three connected answers, including the host-player, should be revealed together");
+  assert.equal(finalState.revealedAnswers?.length, 4, "all four submitted answers, including the host-player and a previously disconnected player, should be revealed together");
   assert.ok(finalState.revealedAnswers?.every((answer: any) => answer.correct), "all connected players submitted the correct Big Quiz answer");
   const firstCorrect = finalState.revealedAnswers?.find((answer: any) => answer.playerId === playerSessions[0].playerId);
   const laterCorrect = finalState.revealedAnswers?.filter((answer: any) => answer.playerId !== playerSessions[0].playerId) || [];
