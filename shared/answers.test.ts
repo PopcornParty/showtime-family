@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { allConnectedPlayersAnswered, countConnectedAnswers } from "./answers";
+import { allConnectedPlayersAnswered, countConnectedAnswers, mysteryAnswerMatches, normaliseMysteryAnswer } from "./answers";
 
 test("reveals when every connected player has answered even if another player disconnected", () => {
   const players = [{ id: "host", connected: true }, { id: "away", connected: false }];
@@ -39,10 +39,17 @@ test("counts a reconnected player's existing locked answer", () => {
 });
 
 
-test("mystery answers require exact wording and capitalisation", async () => {
-  const { mysteryAnswerMatches } = await import("./answers");
-  assert.equal(mysteryAnswerMatches("A piano", "A piano"), true);
-  assert.equal(mysteryAnswerMatches("a piano", "A piano"), false);
-  assert.equal(mysteryAnswerMatches("A keyboard", "A piano"), false);
-  assert.equal(mysteryAnswerMatches("A piano ", "A piano"), false);
+test("Mystery Box accepts harmless case, article, punctuation and plural variations", () => {
+  for (const guess of ["A lighthouse", "a lighthouse", "THE LIGHTHOUSE", "lighthouse", "Lighthouses", "the lighthouses", "lighthouse!", "  a lighthouse  "]) {
+    assert.equal(mysteryAnswerMatches(guess, "A lighthouse"), true, guess);
+  }
+  assert.equal(mysteryAnswerMatches("A lightbulb", "A lighthouse"), false);
+  assert.equal(mysteryAnswerMatches("", "A lighthouse"), false);
+  assert.equal(mysteryAnswerMatches("game controller", "A controller", ["game controller"]), true);
+});
+
+test("Mystery Box singularisation handles common English plurals", () => {
+  assert.equal(normaliseMysteryAnswer("Lighthouses"), normaliseMysteryAnswer("A lighthouse"));
+  assert.equal(normaliseMysteryAnswer("Boxes"), "box");
+  assert.equal(normaliseMysteryAnswer("Berries"), "berry");
 });
