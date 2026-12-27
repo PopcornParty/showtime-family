@@ -64,11 +64,14 @@ class WorkerSocket {
         }
       } catch { /* Ignore malformed server messages. */ }
     });
-    ws.addEventListener("close", () => {
+    ws.addEventListener("close", (event) => {
       const wasConnected = this.connected;
       this.connected = false;
       if (wasConnected) this.dispatch("disconnect");
       this.callbacks.clear();
+      // A 4001 close means another tab has deliberately resumed this player session.
+      // Do not reconnect the old tab and create a takeover/reconnect loop.
+      if (event.code === 4001) { this.closed = true; this.dispatch("session-taken-over"); return; }
       if (this.closed || this.retryTimer) return;
       this.retryTimer = setTimeout(() => {
         this.retryTimer = null;
