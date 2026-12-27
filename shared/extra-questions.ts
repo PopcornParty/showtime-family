@@ -61,7 +61,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z045","About how many 330ml cans of cola would fill the air volume of a typical family car?",9000,20000,"cans","A rough cabin volume of 3,000 litres divided by 0.33 litres per can gives about 9,000 cans; real cars vary."]
 ] as N[]).map(n),
 ...([
-["z046","ANIMALS","Which is generally faster over a short sprint?","Cheetah","Horse","Cheetah","Cheetahs are the fastest land animals over short distances."],
+["z046","ANIMALS","Which is faster over a short sprint?","Horse","Tortoise","Horse","A horse can run far faster than a tortoise over a short sprint."],
 ["z047","GEOGRAPHY","Which country has the larger population?","Canada","Australia","Canada","Canada has a larger population than Australia."],
 ["z048","FOOD","Which is usually sweeter when ripe?","Mango","Avocado","Mango","Ripe mango flesh is sweet, while avocado is usually savoury and mild."],
 ["z049","SPORT","Which athletics event uses a flexible pole to clear a high bar?","Pole vault","High jump","Pole vault","Pole vaulters use a flexible pole to propel themselves over the bar."],
