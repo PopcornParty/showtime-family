@@ -615,3 +615,21 @@ header { flex: 0 0 auto; min-width: 0; }
 .custom-count{display:flex;align-items:center;justify-content:space-between;gap:12px;font:10px 'DM Mono';color:var(--muted)}
 .custom-count input{width:90px;padding:9px 10px;border:1px solid #ffffff25;border-radius:7px;background:#101015;color:#fff}
 @media(max-width:620px){.custom-rounds{grid-template-columns:1fr 1fr}.custom-mode-panel{padding:13px}}
+
+/* High-contrast final leaderboard and restrained game-show motion */
+.final-others .score{color:#f7f5f2;background:#22212a;border:1px solid #ffffff18;border-radius:9px;padding:13px 15px;margin:7px 0}
+.final-others .score b{color:#fff;font-weight:800}
+.final-others .score strong{color:#f3b94f}
+.mode-heading{animation:mode-fade .35s ease both}
+.custom-mode-panel{animation:mode-rise .45s cubic-bezier(.2,.8,.2,1) both}
+.custom-rounds label{transition:color .16s ease,transform .16s ease}
+.custom-rounds label:has(input:checked){color:#f3d58d}
+.custom-rounds label:active{transform:scale(.98)}
+.special-event-banner{animation:event-arrive .4s cubic-bezier(.2,.8,.2,1) both}
+.power-button.selected{animation:power-pulse .5s ease}
+.reveal{animation:reveal-pop .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes mode-fade{from{opacity:0}to{opacity:1}}
+@keyframes mode-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes event-arrive{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes power-pulse{0%{transform:scale(1)}45%{transform:scale(1.015)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.mode-heading,.custom-mode-panel,.special-event-banner,.power-button.selected,.reveal{animation:none}.custom-rounds label{transition:none}}
