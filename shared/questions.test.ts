@@ -84,7 +84,7 @@ test("Herd Mentality has forty-one majority-vote polls", () => {
 test("Family Mix selects 75% of each round and Quick Show remains 18 questions", () => {
   const familyMixCount = ROUNDS.reduce((total, round) => total + Math.ceil(roundQuestions(round.id).length * 0.75), 0);
   const quickShowCount = ROUNDS.reduce((total, round) => total + Math.min(3, roundQuestions(round.id).length), 0);
-  assert.equal(familyMixCount, 251);
+  assert.equal(familyMixCount, 264);
   assert.equal(quickShowCount, 18);
 });
 
