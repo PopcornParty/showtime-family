@@ -118,6 +118,19 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
     assert.equal(joined.ok, true, "each of the seven additional players should join the Durable Object room");
     if (index === 0) assert.equal(joined.playerId.length > 0, true, "joined player should receive a session identity");
     playerSessions.push({ playerId: joined.playerId, token: joined.token });
+    if (index === 0) {
+      const duplicateNameSocket = await openSocket(url.replace("http:", "ws:") + "/ws");
+      sockets.push(duplicateNameSocket);
+      const duplicateName = await send(duplicateNameSocket, "join-room", {
+        roomCode: created.roomCode, name: "testplayer1"
+      }, 31);
+      assert.equal(duplicateName.ok, false, "names that differ only by spaces and letter case must not duplicate a player");
+      assert.match(duplicateName.error || "", /already in this room/i);
+      const blankName = await send(duplicateNameSocket, "join-room", {
+        roomCode: created.roomCode, name: "   "
+      }, 32);
+      assert.equal(blankName.ok, false, "blank player names must be rejected");
+    }
   }
   const tv = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(tv);
