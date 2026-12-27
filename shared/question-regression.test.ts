@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { QUESTIONS, ROUNDS } from "./questions";
 
-// Two separately reported regression tests per curated question: 300 checks
-// across the complete 150-question bank.
+// Two separately reported regression tests per curated question: 700 checks
+// across the complete 350-question bank.
 for (const question of QUESTIONS) {
   test(`content and round metadata: ${question.id}`, () => {
     assert.ok(question.prompt.trim(), "prompt must not be empty");
