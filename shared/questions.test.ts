@@ -58,33 +58,33 @@ test("mystery questions have exactly three usable clues", () => {
 
 test("the curated bank contains exactly the expanded 184 questions", () => {
   const expectedCounts = {
-    "big-quiz": 45,
-    "closest-wins": 34,
-    "higher-lower": 35,
-    "prediction-room": 38,
-    "mystery-box": 29,
-    "final-showdown": 27
+    "big-quiz": 70,
+    "closest-wins": 54,
+    "higher-lower": 55,
+    "prediction-room": 63,
+    "mystery-box": 49,
+    "final-showdown": 47
   } as const;
   for (const [roundId, expected] of Object.entries(expectedCounts)) {
     assert.equal(roundQuestions(roundId as keyof typeof expectedCounts).length, expected, `${roundId} should contain exactly ${expected} questions`);
   }
-  assert.equal(QUESTIONS.length, 208, "the complete Full Show bank should contain exactly 208 questions");
+  assert.equal(QUESTIONS.length, 338, "the complete Full Show bank should contain exactly 338 questions");
 });
 
 test("the new bank adds no further space questions", () => {
   assert.equal(QUESTIONS.filter((question) => question.category === "SPACE").length, 3);
 });
 
-test("Herd Mentality has twelve majority-vote family polls", () => {
+test("Herd Mentality has forty-one majority-vote polls", () => {
   const polls = QUESTIONS.filter((question) => question.category === "HERD MENTALITY");
-  assert.equal(polls.length, 16);
+  assert.equal(polls.length, 41);
   assert.ok(polls.every((question) => question.roundId === "prediction-room" && question.type === "prediction" && question.answer === ""));
 });
 
 test("Family Mix selects 75% of each round and Quick Show remains 18 questions", () => {
   const familyMixCount = ROUNDS.reduce((total, round) => total + Math.ceil(roundQuestions(round.id).length * 0.75), 0);
   const quickShowCount = ROUNDS.reduce((total, round) => total + Math.min(3, roundQuestions(round.id).length), 0);
-  assert.equal(familyMixCount, 159);
+  assert.equal(familyMixCount, 257);
   assert.equal(quickShowCount, 18);
 });
 
