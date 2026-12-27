@@ -1,6 +1,6 @@
 // Deployment marker: this entry point serves /health, /ws and the built app through one Worker.
 import { ROUNDS, roundQuestions, buildQuestionSets } from "../shared/questions";
-import { allConnectedPlayersAnswered, countConnectedAnswers, mysteryAnswerMatches } from "../shared/answers";
+import { allConnectedPlayersAnswered, countConnectedAnswers, mysteryAnswerMatches, answerDeadlinePassed } from "../shared/answers";
 import type { GameState, Player, Question } from "../shared/types";
 import { closestWinsPoints, summarizePoll, selectSpecialEvent, hasObjectiveAnswer } from "../shared/scoring";
 import { shuffleWith } from "../shared/shuffle";
