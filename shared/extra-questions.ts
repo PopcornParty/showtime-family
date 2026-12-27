@@ -54,7 +54,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z038","How many legs do three spiders have altogether?",24,60,"legs","Each spider has eight legs, so three have 24."],
 ["z039","How many months have 31 days?",7,12,"months","January, March, May, July, August, October and December have 31 days."],
 ["z040","How many points are needed to win a standard table-tennis game?",11,30,"points","A standard table-tennis game is played to 11, with a two-point lead required."],
-["z041","How many keys are on a standard full-size piano?",88,120,"keys","A full-size piano has 88 keys."],
+["z041","How many players are on court for one handball team?",7,20,"players","Indoor handball teams have seven players on court, including the goalkeeper."],
 ["z042","How many players are on the pitch for one rugby union team?",15,30,"players","A rugby union team has 15 players on the field."],
 ["z043","How many letters are in the English alphabet?",26,60,"letters","The modern English alphabet has 26 letters."],
 ["z044","How many colours are traditionally named in a rainbow?",7,15,"colours","The traditional list names red, orange, yellow, green, blue, indigo and violet."],
