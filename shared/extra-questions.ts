@@ -233,7 +233,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z188","SPORT","Which sport uses a scrum to restart play?","Rugby union","Association football","Rugby union","Scrums are a way to restart play in rugby union."],
 ["z189","GEOGRAPHY","Which river flows through Paris?","The Seine","The Thames","The Seine","The Seine flows through Paris; the Thames flows through London."],
 ["z190","ANIMALS","Which animal has more legs?","A lobster","A spider","A lobster","A lobster has ten legs; a spider has eight."],
-["z191","SCIENCE","Which temperature is colder?","0°C","32°F","They are equal","Zero degrees Celsius and 32 degrees Fahrenheit are the same temperature."],
+["z191","SCIENCE","Which temperature is equivalent to 0°C?","32°F","50°F","32°F","Zero degrees Celsius is the same temperature as 32 degrees Fahrenheit."],
 ["z192","MUSIC","Which instrument uses a double reed?","Oboe","Flute","Oboe","The oboe uses a double reed; the flute does not use a reed."],
 ["z193","GEOGRAPHY","Which country is farther north?","Norway","Greece","Norway","Norway lies much farther north than Greece."]
 ] as B[]).map(b),
