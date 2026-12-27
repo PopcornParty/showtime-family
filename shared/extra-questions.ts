@@ -155,34 +155,34 @@ export const EXTRA_QUESTIONS:Question[]=[
 ] as C[]).map(f),
 
 ...([
-["z131","SCIENCE","Which part of a plant absorbs most water from the soil?",["Roots","Leaves","Flowers","Fruit"],"Roots","Roots absorb water and minerals from the soil."],
+["z131","SCIENCE","Which part of a plant carries water from its roots to its leaves?",["Stem","Petal","Seed","Fruit"],"Stem","The stem transports water and dissolved minerals from the roots through the plant."],
 ["z132","FOOD","Which grain is traditionally used to make risotto?",["Rice","Wheat","Oats","Barley"],"Rice","Risotto is made with short-grain rice, often arborio."],
-["z133","FILM","What is the name of the kingdom in the film Frozen?",["Arendelle","Corona","Agrabah","Genovia"],"Arendelle","Arendelle is the fictional kingdom in Frozen."]
+["z133","FILM","Which film features a young boy who finds a golden ticket to a chocolate factory?",["Charlie and the Chocolate Factory","Matilda","Paddington","The BFG"],"Charlie and the Chocolate Factory","Charlie finds one of the golden tickets that allows him to visit Willy Wonka’s factory."]
 ] as C[]).map(c),
 ...([
-["z134","How many sides do all the faces of a standard cube have in total?",6,10,"faces","A cube has six square faces."],
+["z134","How many square faces does a standard cube have?",6,10,"faces","A cube has six square faces."],
 ["z135","How many seconds are there in five minutes?",300,600,"seconds","Five minutes is 5 × 60 seconds."],
 ["z136","How many degrees are in a right angle?",90,360,"degrees","A right angle measures 90 degrees."]
 ] as N[]).map(n),
 ...([
-["z137","GEOGRAPHY","Which is further north?","Edinburgh","London","Edinburgh","Edinburgh is farther north than London."],
-["z138","ANIMALS","Which animal has the longer average lifespan?","African elephant","House mouse","African elephant","African elephants generally live far longer than house mice."],
-["z139","SPORT","Which event is longer?","A marathon","A half marathon","A marathon","A marathon is 42.195 km; a half marathon is 21.0975 km."]
+["z137","GEOGRAPHY","Which city is farther east?","Tokyo","Seoul","Tokyo","Tokyo lies east of Seoul."],
+["z138","ANIMALS","Which is generally heavier?","Polar bear","Red fox","Polar bear","Adult polar bears are far heavier than red foxes."],
+["z139","SPORT","Which sport uses a shuttlecock?","Badminton","Tennis","Badminton","Badminton is played with a shuttlecock; tennis uses a ball."]
 ] as B[]).map(b),
 ...([
-["z140","Which snack would most people choose for a movie night?",["Popcorn","Crisps","Sweets","Nachos"]],
+["z140","Which attraction would most people queue for first at a theme park?",["A huge roller coaster","A log flume","A dark ride","A giant observation wheel"]],
 ["z141","Which household item is most likely to go missing?",["TV remote","Pen","Phone charger","Scissors"]],
 ["z142","Which is the best thing to find in a packed lunch?",["A surprise treat","A handwritten note","Extra snacks","A favourite sandwich"]]
 ] as P[]).map(p),
 ...([
-["z143","What object fits these clues?","A compass",["I can be handheld.","I help people navigate.","My needle points towards magnetic north."],["compasses"]],
-["z144","What animal fits these clues?","An octopus",["I live in the sea.","I have eight arms.","I can squeeze through surprisingly small gaps."],["octopuses","octopi"]],
-["z145","What object fits these clues?","A telescope",["I can stand on a tripod.","I make distant things appear closer.","People use me to observe the night sky."],["telescopes"]]
+["z143","What object fits these clues?","A snow globe",["I am often kept as a souvenir.","I contain a tiny scene inside a clear dome.","When shaken, white flakes swirl around."],["snow globes"]],
+["z144","What small office object fits these clues?","A paperclip",["I am usually made of bent wire.","I can hold several sheets together temporarily.","I do not need glue or staples."],["paper clips"]],
+["z145","What outdoor timekeeping object fits these clues?","A sundial",["I usually need sunlight to work.","A shadow moves across marked lines.","I can show the time without batteries."],["sundials"]]
 ] as M[]).map(m),
 ...([
-["z146","MUSIC","Which instrument has black and white keys?",["Piano","Trumpet","Violin","Drum kit"],"Piano","A piano is played using a keyboard of black and white keys."],
-["z147","GEOGRAPHY","Which country is home to the city of Kyoto?",["Japan","China","Thailand","South Korea"],"Japan","Kyoto is a historic city in Japan."],
-["z148","NATURE","What is the process called when a caterpillar becomes a butterfly?",["Metamorphosis","Photosynthesis","Migration","Pollination"],"Metamorphosis","Metamorphosis is the transformation from caterpillar to butterfly."]
+["z146","MUSIC","Which instrument is played by blowing air through a reed?",["Clarinet","Trumpet","Violin","Drum kit"],"Clarinet","A clarinet is a single-reed woodwind instrument."],
+["z147","GEOGRAPHY","Which country is home to the city of Porto?",["Portugal","Spain","Italy","France"],"Portugal","Porto is a major city in northern Portugal."],
+["z148","NATURE","Which process lets plants use sunlight to make sugars?",["Photosynthesis","Respiration","Fermentation","Evaporation"],"Photosynthesis","Photosynthesis uses light energy to make sugars from carbon dioxide and water."]
 ] as C[]).map(f)
 
 ];
