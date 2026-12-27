@@ -573,3 +573,24 @@ header { flex: 0 0 auto; min-width: 0; }
 .stage.live.finale .final-others .score b,
 .stage.live.finale .final-others .score strong{color:#f4f1ed}
 .stage.live.finale .final-others .score{background:#ffffff0a;border:1px solid #ffffff18;border-radius:8px;padding:11px 14px;margin:7px 0}
+
+
+/* SHOWTIME special-event and player-power UI */
+.special-event-banner{display:flex;align-items:center;gap:14px;padding:14px 18px;margin:14px 0;border:1px solid #f3b94f80;border-radius:14px;background:linear-gradient(110deg,#f3b94f24,#8d5b1b18);color:#fff4d4;box-shadow:0 8px 30px #0002}
+.special-event-banner>svg{width:25px;height:25px;flex:0 0 auto;color:#f3b94f}
+.special-event-banner div{display:flex;flex-direction:column;gap:3px}
+.special-event-banner b{font:800 13px 'Space Grotesk';letter-spacing:.12em}
+.special-event-banner small{font-size:12px;color:#e6d8b8;line-height:1.4}
+.special-event-banner.event-lightning{border-color:#65b8e8a0;background:linear-gradient(110deg,#65b8e82b,#355c8d22);color:#e2f4ff}
+.special-event-banner.event-lightning>svg{color:#65b8e8}
+.special-event-banner.event-crowd{border-color:#e88b9ca0;background:linear-gradient(110deg,#e88b9c2b,#8d355522);color:#ffe9ee}
+.special-event-banner.event-crowd>svg{color:#e88b9c}
+.power-button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px 15px;margin:12px 0;border:1px solid #f3b94f65;border-radius:12px;background:#f3b94f0c;color:#f6e5bd}
+.power-button>svg{width:22px;height:22px;color:#f3b94f;flex:0 0 auto}
+.power-button span{display:flex;flex-direction:column;gap:3px;flex:1}
+.power-button span b{font:800 12px 'Space Grotesk';letter-spacing:.1em}
+.power-button span small{font-size:10px;color:#c5b48e}
+.power-button strong{font:800 11px 'Space Grotesk';padding:7px 10px;border:1px solid #f3b94f55;border-radius:7px}
+.power-button.selected{background:#f3b94f2b;border-color:#f3b94f;box-shadow:0 0 0 2px #f3b94f20}
+.power-button:disabled{opacity:.55}
+@media(max-width:600px){.special-event-banner{padding:11px 13px;gap:10px;margin:10px 0}.special-event-banner small{font-size:11px}.power-button{padding:12px;margin:10px 0}}
