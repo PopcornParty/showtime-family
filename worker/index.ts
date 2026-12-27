@@ -177,6 +177,22 @@ export class ShowtimeHub {
       ack({ ok: true, playerId: player.id, token }); this.broadcast(room); await this.touch(room); return;
     }
 
+    if (message.event === "leave-room") {
+      const playerId = String(payload.playerId || "");
+      if (!playerId || playerId === room.hostPlayerId || attachment.playerId !== playerId || room.playerSockets[playerId] !== attachment.socketId) {
+        return ack({ ok: false, error: "This player session cannot leave the room." });
+      }
+      room.players = room.players.filter((player) => player.id !== playerId);
+      delete room.playerTokens[playerId];
+      delete room.playerSockets[playerId];
+      room.answers = room.answers.filter((answer) => answer.playerId !== playerId);
+      ws.serializeAttachment({ ...attachment, roomCode: null, playerId: null });
+      this.broadcast(room);
+      await this.touch(room);
+      ack({ ok: true });
+      return;
+    }
+
     if (message.event === "host-action") {
       if (!this.allow(attachment.ip || attachment.socketId, "host-action", 60, 60000)) return ack({ ok: false, error: "Too many host actions. Try again shortly." });
       if (room.hostSocketId !== attachment.socketId || room.tokenHash !== await hash(String(payload.token || ""))) return ack({ ok: false, error: "Host permission required." });
