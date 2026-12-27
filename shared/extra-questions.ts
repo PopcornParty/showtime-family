@@ -152,7 +152,7 @@ export const EXTRA_QUESTIONS:Question[]=[
 ["z128","FOOD","Which ingredient helps baker's yeast make bread dough rise?",["Carbon dioxide gas","Oxygen only","Salt crystals","Vinegar"],"Carbon dioxide gas","Yeast produces carbon dioxide, which forms bubbles in dough."],
 ["z129","GENERAL KNOWLEDGE","What is a word that reads the same forwards and backwards called?",["Palindrome","Anagram","Acronym","Synonym"],"Palindrome","“Level” and “radar” are examples of palindromes."],
 ["z130","ANIMALS","What is the largest species of penguin?",["Emperor penguin","King penguin","Adélie penguin","Little penguin"],"Emperor penguin","The emperor penguin is the tallest and heaviest living penguin species."]
-] as C[]).map(f)
+] as C[]).map(f),
 
 ...([
 ["z131","SCIENCE","Which part of a plant absorbs most water from the soil?",["Roots","Leaves","Flowers","Fruit"],"Roots","Roots absorb water and minerals from the soil."],
