@@ -232,7 +232,6 @@ export class ShowtimeHub {
         return ack({ ok: false, error: "That player cannot be kicked." });
       }
       const kickedSocketId = room.playerSockets[playerId];
-      this.broadcastEvent(roomCode, "player-kicked", { playerId });
       room.players = room.players.filter((player) => player.id !== playerId);
       delete room.playerTokens[playerId];
       delete room.playerSockets[playerId];
@@ -241,6 +240,7 @@ export class ShowtimeHub {
         for (const client of this.state.getWebSockets()) {
           const clientAttachment = (client.deserializeAttachment() || {}) as { socketId?: string; roomCode?: string | null; playerId?: string | null };
           if (clientAttachment.socketId === kickedSocketId && clientAttachment.roomCode === roomCode) {
+            try { client.send(JSON.stringify({ type: "event", event: "player-kicked", data: { playerId } })); } catch {}
             try { client.close(4003, "Removed from lobby by TV"); } catch {}
           }
         }
