@@ -102,7 +102,7 @@ test("a shuffled Full Show includes each question once and never repeats one", (
 test("the specialised show formats contain only their advertised question types", () => {
   const random = () => 0.37;
   const herd = buildQuestionSets("start-herd", {}, random).flat();
-  assert.equal(herd.length, 61, "include the 59 new polls and two original family polls");
+  assert.equal(herd.length, 71, "include 59 Herd Mentality polls and 12 original family polls");
   assert.ok(herd.every((question) => question.roundId === "prediction-room" && question.type === "prediction" && question.answer === ""));
   const mysteries = buildQuestionSets("start-mystery", {}, random).flat();
   assert.ok(mysteries.length > 0);
