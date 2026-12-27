@@ -90,6 +90,13 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const created = await send(host, "create-room", { name: "Host Player" }, 1);
   assert.equal(created.ok, true, "host should create a room");
   assert.ok(created.playerId && created.playerToken, "the host must receive a real player identity and separate player credential");
+
+  const invalidCode = created.roomCode === "AAAAA" ? "BBBBB" : "AAAAA";
+  const invalidCodeProbe = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(invalidCodeProbe);
+  const invalid = await send(invalidCodeProbe, "join-room", { roomCode: invalidCode, name: "Invalid" }, 30);
+  assert.equal(invalid.ok, false);
+  assert.match(invalid.error || "", /room code not found/i, "unknown room codes must be rejected");
   const players: WebSocket[] = [];
   const playerSessions: { playerId: string; token: string }[] = [];
   for (let index = 0; index < 7; index += 1) {
@@ -118,13 +125,6 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   sockets.push(fifth);
   const rejected = await send(fifth, "join-room", { roomCode: created.roomCode, name: "Player Nine" }, 6);
   assert.equal(rejected.ok, false, "the Worker must reject a ninth player");
-
-  const invalidCode = created.roomCode === "AAAAA" ? "BBBBB" : "AAAAA";
-  const invalidCodeProbe = await openSocket(url.replace("http:", "ws:") + "/ws");
-  sockets.push(invalidCodeProbe);
-  const invalid = await send(invalidCodeProbe, "join-room", { roomCode: invalidCode, name: "Invalid" }, 30);
-  assert.equal(invalid.ok, false);
-  assert.match(invalid.error || "", /room code not found/i, "unknown room codes must be rejected");
 
   const questionPromise = waitForEvent(players[0], "state", (state) => state.phase === "question", "initial question");
   const started = await send(host, "host-action", { roomCode: created.roomCode, token: created.token, action: "start-short" }, 7);
