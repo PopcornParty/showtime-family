@@ -1,4 +1,4 @@
-import type {Question,RoundId} from "./types";export const ROUNDS:{id:RoundId;title:string;subtitle:string}[]=[{id:"big-quiz",title:"THE BIG QUIZ",subtitle:"Knowledge is power."},{id:"closest-wins",title:"CLOSEST WINS",subtitle:"Trust your instincts."},{id:"higher-lower",title:"HIGHER OR LOWER",subtitle:"Two facts. One choice."},{id:"prediction-room",title:"THE PREDICTION ROOM",subtitle:"What do you reckon?"},{id:"mystery-box",title:"MYSTERY BOX",subtitle:"Three clues. One answer."},{id:"final-showdown",title:"FINAL SHOWDOWN",subtitle:"Make it count."}];export const QUESTIONS:Question[]=[
+import type {Question,RoundId} from "./types";import {shuffleWith} from "./shuffle";export const ROUNDS:{id:RoundId;title:string;subtitle:string}[]=[{id:"big-quiz",title:"THE BIG QUIZ",subtitle:"Knowledge is power."},{id:"closest-wins",title:"CLOSEST WINS",subtitle:"Trust your instincts."},{id:"higher-lower",title:"HIGHER OR LOWER",subtitle:"Two facts. One choice."},{id:"prediction-room",title:"THE PREDICTION ROOM",subtitle:"What do you reckon?"},{id:"mystery-box",title:"MYSTERY BOX",subtitle:"Three clues. One answer."},{id:"final-showdown",title:"FINAL SHOWDOWN",subtitle:"Make it count."}];export const QUESTIONS:Question[]=[
 {id:"b1",roundId:"big-quiz",category:"NATURE",prompt:"Which of these animals is a mammal?",type:"choice",options:["Dolphin","Trout","Frog","Octopus"],answer:"Dolphin",explanation:"Dolphins breathe air, are warm-blooded and feed their young milk.",timeLimit:20},
 {id:"b2",roundId:"big-quiz",category:"GEOGRAPHY",prompt:"What is the capital city of Australia?",type:"choice",options:["Sydney","Melbourne","Canberra","Perth"],answer:"Canberra",explanation:"Canberra was chosen as a compromise between Sydney and Melbourne.",timeLimit:20},
 {id:"b3",roundId:"big-quiz",category:"SCIENCE",prompt:"Which planet is famous for its prominent rings?",type:"choice",options:["Mars","Saturn","Venus","Mercury"],answer:"Saturn",explanation:"Saturn's rings are made mostly of ice and rocky particles.",timeLimit:20},
@@ -205,3 +205,23 @@ import type {Question,RoundId} from "./types";export const ROUNDS:{id:RoundId;ti
 {id:"f26",roundId:"final-showdown",category:"FINAL",prompt:"How many players are on the pitch for one football team at kick-off?",type:"confidence",options:["9","10","11","12"],answer:"11",explanation:"A standard association football team fields eleven players, including the goalkeeper.",timeLimit:25}
 
 ];export const roundQuestions=(id:RoundId)=>QUESTIONS.filter(q=>q.roundId===id);
+
+/** Builds a fresh, no-repeat question set for a named show format. Existing question objects are never modified. */
+export function buildQuestionSets(mode:string,settings:{rounds?:string[];questionCount?:number}={},random:()=>number=Math.random):Question[][]{
+ const all=ROUNDS.map(round=>roundQuestions(round.id));
+ const shuffled=(items:Question[])=>shuffleWith(items,max=>Math.floor(random()*max));
+ const empty=()=>ROUNDS.map(()=>[] as Question[]);
+ if(mode==="start-herd")return ROUNDS.map(round=>round.id==="prediction-room"?shuffled(roundQuestions(round.id).filter(q=>q.type==="prediction"&&!String(q.answer).trim())):[]);
+ if(mode==="start-mystery")return ROUNDS.map(round=>round.id==="mystery-box"?shuffled(roundQuestions(round.id)):[]);
+ if(mode==="start-brain"){const keep=new Set<RoundId>(["big-quiz","closest-wins","higher-lower","final-showdown"]);return ROUNDS.map((round,i)=>keep.has(round.id)?shuffled(all[i]):[])}
+ if(mode==="start-short")return all.map(items=>shuffled(items).slice(0,3));
+ if(mode==="start-medium")return all.map(items=>shuffled(items).slice(0,Math.ceil(items.length*.75)));
+ if(mode==="start-blitz"||mode==="start-party"||mode==="start-custom"){
+  const selected=mode==="start-custom"&&settings.rounds?.length?new Set(settings.rounds):null;
+  const pool=all.flatMap((items,i)=>selected&&!selected.has(ROUNDS[i].id)?[]:items);
+  const count=mode==="start-blitz"?24:mode==="start-party"?36:Math.max(6,Math.min(120,Math.floor(settings.questionCount||30)));
+  const chosen=shuffled(pool).slice(0,Math.min(count,pool.length));
+  return ROUNDS.map(round=>chosen.filter(q=>q.roundId===round.id));
+ }
+ return all.map(items=>shuffled(items));
+}
