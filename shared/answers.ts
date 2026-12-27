@@ -20,3 +20,9 @@ export function countConnectedAnswers(
   const answeredIds = new Set(Array.from(answers, (answer) => answer.playerId));
   return players.reduce((count, player) => count + (player.connected && answeredIds.has(player.id) ? 1 : 0), 0);
 }
+
+
+/** Mystery-box answers are intentionally exact: wording and capitalisation must match. */
+export function mysteryAnswerMatches(submitted: string, expected: string): boolean {
+  return submitted === expected;
+}
