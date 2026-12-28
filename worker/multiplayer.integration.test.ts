@@ -180,8 +180,11 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const tvReconnectHostAttempt = await send(tvReconnect, "host-action", { roomCode: created.roomCode, token: created.token, action: "pause" }, 64);
   assert.equal(tvReconnectHostAttempt.ok, false, "a reconnected TV must remain display-only");
   // A player who manually leaves can reclaim the same seat during the live question.
-  const manualLeaver = players[6];
-  const manualLeave = await send(manualLeaver, "leave-session", { roomCode: created.roomCode, playerId: playerSessions[6].playerId, role: "player" }, 66);
+  const manualLeaver = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(manualLeaver);
+  const firstMidRoundResume = await send(manualLeaver, "resume-player", { roomCode: created.roomCode, playerId: playerSessions[6].playerId, token: playerSessions[6].token }, 66);
+  assert.equal(firstMidRoundResume.ok, true, "a disconnected player can resume during a live question");
+  const manualLeave = await send(manualLeaver, "leave-session", { roomCode: created.roomCode, playerId: playerSessions[6].playerId, role: "player" }, 67);
   assert.equal(manualLeave.ok, true, "a player may leave during a live question");
   const manualRejoinSocket = await openSocket(url.replace("http:", "ws:") + "/ws");
   sockets.push(manualRejoinSocket);
