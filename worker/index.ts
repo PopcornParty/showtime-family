@@ -169,7 +169,7 @@ export class ShowtimeHub {
     }
 
     if (message.event === "leave-tv") {
-      if (!attachment.viewer || attachment.roomCode !== roomCode) return ack({ ok: false, error: "This TV display session is not active." });
+      if (attachment.playerId !== null || attachment.roomCode !== roomCode) return ack({ ok: false, error: "This TV display session is not active." });
       ws.serializeAttachment({ ...attachment, roomCode: null, playerId: null, viewer: false });
       ack({ ok: true }); await this.touch(room); return;
     }
