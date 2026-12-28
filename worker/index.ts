@@ -377,9 +377,10 @@ export class ShowtimeHub {
   }
   private sendSocketEvent(socketId: string, event: string, data: unknown) {
     for (const ws of this.state.getWebSockets()) {
-      const attachment = (ws.deserializeAttachment() || {}) as { socketId?: string };
+      const attachment = (ws.deserializeAttachment() || {}) as { socketId?: string; roomCode?: string | null; playerId?: string | null; viewer?: boolean };
       if (attachment.socketId === socketId && ws.readyState === WebSocket.OPEN) {
         try { ws.send(JSON.stringify({ type: "event", event, data })); } catch {}
+        ws.serializeAttachment({ ...attachment, roomCode: null, playerId: null, viewer: false });
         return;
       }
     }
