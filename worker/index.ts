@@ -168,7 +168,13 @@ export class ShowtimeHub {
       ack({ ok: true, roomCode }); this.broadcast(room); await this.touch(room); return;
     }
 
-    if (message.event === "leave-tv") {\n      if (!attachment.viewer || attachment.roomCode !== roomCode) return ack({ ok: false, error: "This TV display session is not active." });\n      ws.serializeAttachment({ ...attachment, roomCode: null, playerId: null, viewer: false });\n      ack({ ok: true }); await this.touch(room); return;\n    }\n\n    if (message.event === "join-room") {
+    if (message.event === "leave-tv") {
+      if (!attachment.viewer || attachment.roomCode !== roomCode) return ack({ ok: false, error: "This TV display session is not active." });
+      ws.serializeAttachment({ ...attachment, roomCode: null, playerId: null, viewer: false });
+      ack({ ok: true }); await this.touch(room); return;
+    }
+
+    if (message.event === "join-room") {
       if (room.phase !== "lobby") return ack({ ok: false, error: "The show has already started." });
       if (room.players.length >= 8) return ack({ ok: false, error: "This room already has eight players." });
       const name = (typeof payload.name === "string" ? payload.name : "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 18);
