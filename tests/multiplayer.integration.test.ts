@@ -378,7 +378,7 @@ testCase("fallback server starts shows with intermediate player counts", async (
 });
 
 
-testCase("fallback TV is read-only and player leave/rejoin stay permission-safe", async (t) => {
+testCase("fallback TV can remove players and player leave/rejoin stay permission-safe", async (t) => {
   const { url } = await startFallbackServer(t);
   const sockets: Socket[] = [];
   t.after(() => { for (const socket of sockets) socket.disconnect(); });
@@ -408,14 +408,19 @@ testCase("fallback TV is read-only and player leave/rejoin stay permission-safe"
   });
   assert.equal(tvCannotKickHost.ok, false, "the TV must not be able to kick the host");
 
+  const kickedEvent = new Promise<void>((resolve) => player.once("player-kicked", () => resolve()));
+  const kickedState = waitForState(host, (state) => !state.players?.some((entry) => entry.id === joined.playerId));
   const tvKickAttempt = await emitAck<Ack>(tv, "tv-kick-player", {
     roomCode: created.roomCode, playerId: joined.playerId
   });
-  assert.equal(tvKickAttempt.ok, false, "the TV must not be able to kick players");
-  assert.match(tvKickAttempt.error || "", /display-only/i);
+  assert.equal(tvKickAttempt.ok, true, "the connected TV should be able to remove a player");
+  await Promise.all([kickedEvent, kickedState]);
+  const kickedResume = await emitAck<Ack>(player, "resume-player", {
+    roomCode: created.roomCode, playerId: joined.playerId, token: joined.token
+  });
+  assert.equal(kickedResume.ok, false, "a kicked player must not be able to reclaim the removed seat");
   const tvCloseAttempt = await emitAck<Ack>(tv, "tv-close-room", { roomCode: created.roomCode });
   assert.equal(tvCloseAttempt.ok, false, "the TV must not be able to close the room");
-  assert.match(tvCloseAttempt.error || "", /display-only/i);
 
   const replacementPlayer = await connect(url);
   sockets.push(replacementPlayer);
@@ -452,5 +457,5 @@ testCase("fallback TV is read-only and player leave/rejoin stay permission-safe"
   const hostStillPresent = await emitAck<Ack>(host, "host-action", {
     roomCode: created.roomCode, token: created.token, action: "start-short"
   });
-  assert.equal(hostStillPresent.ok, true, "TV display-only controls must not close the host's room");
+  assert.equal(hostStillPresent.ok, true, "TV moderation must not close the host's room");
 });
