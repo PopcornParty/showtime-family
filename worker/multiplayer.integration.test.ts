@@ -137,9 +137,9 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   const tvState = waitForEvent(tv, "state", (state) => state.phase === "lobby", "TV receives lobby state");
   const tvJoined = await send(tv, "join-tv", { roomCode: created.roomCode }, 60);
   assert.equal(tvJoined.ok, true, "a TV should join as a display-only viewer");
-  const tvKickAttempt = await send(tv, "tv-kick-player", { roomCode: created.roomCode, playerId: playerSessions[0].playerId }, 63);
-  assert.equal(tvKickAttempt.ok, false, "the TV must not be able to kick players");
-  assert.match(tvKickAttempt.error || "", /display-only/i);
+  const playerCannotKick = await send(players[0], "tv-kick-player", { roomCode: created.roomCode, playerId: playerSessions[6].playerId }, 63);
+  assert.equal(playerCannotKick.ok, false, "a normal player must not be able to use TV moderation");
+  assert.match(playerCannotKick.error || "", /TV display/i);
   const tvCloseAttempt = await send(tv, "tv-close-room", { roomCode: created.roomCode }, 64);
   assert.equal(tvCloseAttempt.ok, false, "the TV must not be able to close the room");
   const roomStillOpen = await send(tv, "join-tv", { roomCode: created.roomCode }, 65);
@@ -179,6 +179,26 @@ testCase("Cloudflare Worker Durable Object runs a private-answer multiplayer rou
   assert.equal(tvReconnectState.question.answer, undefined, "TV reconnect must not expose the private answer");
   const tvReconnectHostAttempt = await send(tvReconnect, "host-action", { roomCode: created.roomCode, token: created.token, action: "pause" }, 64);
   assert.equal(tvReconnectHostAttempt.ok, false, "a reconnected TV must remain display-only");
+  // A player who manually leaves can reclaim the same seat during the live question.
+  const manualLeaver = players[6];
+  const manualLeave = await send(manualLeaver, "leave-session", { roomCode: created.roomCode, playerId: playerSessions[6].playerId, role: "player" }, 66);
+  assert.equal(manualLeave.ok, true, "a player may leave during a live question");
+  const manualRejoinSocket = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(manualRejoinSocket);
+  const manualRejoinedState = waitForEvent(tvReconnect, "state", (state) => state.phase === "question" && state.players.some((player: any) => player.id === playerSessions[6].playerId && player.connected), "manual player rejoined during round");
+  const manualRejoin = await send(manualRejoinSocket, "resume-player", { roomCode: created.roomCode, playerId: playerSessions[6].playerId, token: playerSessions[6].token }, 67);
+  assert.equal(manualRejoin.ok, true, "a player who left manually can rejoin mid-round");
+  await manualRejoinedState;
+  const kickedEvent = waitForEvent(manualRejoinSocket, "player-kicked", (data) => data.playerId === playerSessions[6].playerId, "TV kick notification reaches removed player");
+  const kickState = waitForEvent(tvReconnect, "state", (state) => !state.players.some((player: any) => player.id === playerSessions[6].playerId), "TV kick removes player from live room");
+  const tvKick = await send(tvReconnect, "tv-kick-player", { roomCode: created.roomCode, playerId: playerSessions[6].playerId }, 68);
+  assert.equal(tvKick.ok, true, "the connected TV may remove a player during a live round");
+  await Promise.all([kickedEvent, kickState]);
+  const kickedRejoinSocket = await openSocket(url.replace("http:", "ws:") + "/ws");
+  sockets.push(kickedRejoinSocket);
+  const kickedRejoin = await send(kickedRejoinSocket, "resume-player", { roomCode: created.roomCode, playerId: playerSessions[6].playerId, token: playerSessions[6].token }, 69);
+  assert.equal(kickedRejoin.ok, false, "a removed player cannot reclaim their old seat");
+
   const bankQuestion = QUESTIONS.find((question) => question.id === questionState.question.id);
   assert.ok(bankQuestion, "the active question must exist in the curated bank");
   const correctAnswer = String(bankQuestion.answer);
