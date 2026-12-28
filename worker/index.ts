@@ -215,8 +215,25 @@ export class ShowtimeHub {
       return;
     }
 
-    if (message.event === "tv-kick-player" || message.event === "tv-close-room") {
-      return ack({ ok: false, error: "The TV is display-only. Use the host phone to manage the show." });
+    if (message.event === "tv-kick-player") {
+      if (!attachment.viewer || attachment.roomCode !== roomCode) return ack({ ok: false, error: "Only the connected TV display can remove players." });
+      if (!this.allow(attachment.socketId, "tv-kick-player", 20, 60000)) return ack({ ok: false, error: "Too many player removals. Try again shortly." });
+      const playerId = String(payload.playerId || "");
+      const player = room.players.find((item) => item.id === playerId);
+      if (!player || playerId === room.hostPlayerId) return ack({ ok: false, error: "That player cannot be removed." });
+      const playerSocketId = room.playerSockets[playerId];
+      if (playerSocketId) this.sendSocketEvent(playerSocketId, "player-kicked", { playerId });
+      delete room.playerSockets[playerId]; delete room.playerTokens[playerId];
+      room.players = room.players.filter((item) => item.id !== playerId);
+      room.answers = room.answers.filter((answer) => answer.playerId !== playerId);
+      room.revealed = room.revealed?.filter((answer) => answer.playerId !== playerId) ?? null;
+      this.broadcast(room);
+      if (room.phase === "question" && allConnectedPlayersAnswered(room.players, room.answers)) this.reveal(room);
+      await this.touch(room); ack({ ok: true }); return;
+    }
+
+    if (message.event === "tv-close-room") {
+      return ack({ ok: false, error: "The TV cannot close the room." });
     }
 
     if (message.event === "host-action") {
@@ -357,6 +374,15 @@ export class ShowtimeHub {
   private broadcast(room: Room) {
     room.lastActivity = Date.now();
     this.broadcastEvent(room.code, "state", this.stateOf(room));
+  }
+  private sendSocketEvent(socketId: string, event: string, data: unknown) {
+    for (const ws of this.state.getWebSockets()) {
+      const attachment = (ws.deserializeAttachment() || {}) as { socketId?: string };
+      if (attachment.socketId === socketId && ws.readyState === WebSocket.OPEN) {
+        try { ws.send(JSON.stringify({ type: "event", event, data })); } catch {}
+        return;
+      }
+    }
   }
   private broadcastEvent(roomCode: string, event: string, data: unknown) {
     for (const ws of this.state.getWebSockets()) {
