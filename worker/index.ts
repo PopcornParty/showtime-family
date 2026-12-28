@@ -92,7 +92,7 @@ export class ShowtimeHub {
     catch { return; }
     if (message.type === "ready") return;
     if (message.type !== "event" || typeof message.event !== "string" || (message.id !== undefined && (!Number.isSafeInteger(message.id) || message.id < 0))) return;
-    const attachment = (ws.deserializeAttachment() || {}) as { socketId: string; ip?: string; roomCode?: string | null; playerId?: string | null };
+    const attachment = (ws.deserializeAttachment() || {}) as { socketId: string; ip?: string; roomCode?: string | null; playerId?: string | null; viewer?: boolean };
     const payload = object(message.payload);
     const ack = (data: unknown) => {
       if (message.id !== undefined) ws.send(JSON.stringify({ type: "ack", id: message.id, data }));
